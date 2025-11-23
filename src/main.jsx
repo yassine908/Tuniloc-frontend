@@ -7,10 +7,10 @@ import NotfoundPage from './components/frontend/notfoundpage.jsx';
 import Partnership from './components/frontend/Partnership.jsx';
 import ContactPage from './components/frontend/contactPage.jsx';
 import LoginPage from './components/frontend/loginPage.jsx';
-import Signin from './components/backend/SignIn.jsx';
-import Signup from './components/backend/Signup.jsx';
-
-
+import Signin from './components/authentication/SignIn.jsx';
+import Signup from './components/authentication/Signup.jsx';
+import Dashboard from './components/adminInterface/Dashboard.jsx';
+import Main from './components/clientInterface/mainInterface.jsx';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './assets/style.scss';
 
@@ -36,6 +36,8 @@ const router = createBrowserRouter([
       },
     ],
   },
+  {path:'dashboard',element:<Dashboard/>},
+  {path:'main',element:<Main/>},
   
 
   

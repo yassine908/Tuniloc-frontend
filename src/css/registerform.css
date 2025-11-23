@@ -2,8 +2,8 @@
 
 
 .register-wrapper {
-  width: 100%;
-  max-width: 480px;
+  width: 80%;
+  max-width: 300px;
 }
 
 /* Formulaire */
@@ -308,7 +308,7 @@ select:focus {
 /* Responsive */
 @media (max-width: 768px) {
   .register-container {
-    padding: 15px;
+    padding: 10px;
   }
 
   .form-header {

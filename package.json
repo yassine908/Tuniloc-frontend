@@ -21,6 +21,7 @@
     "react-dom": "^19.2.0",
     "react-hook-form": "^7.66.1",
     "react-router-dom": "^7.9.6",
+    "react-toastify": "^11.0.5",
     "sass-embedded": "^1.93.3",
     "three": "^0.181.2"
   },

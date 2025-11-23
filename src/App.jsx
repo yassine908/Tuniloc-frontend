@@ -5,9 +5,15 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import "./assets/style.scss";
 import Notfoundpage from "./components/frontend/notfoundpage";
 
+
 function App() {
   return (
-    <Home/>
+    <>
+     <Home/>
+    
+    </>
+   
+
   );
 }
 

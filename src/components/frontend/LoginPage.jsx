@@ -3,6 +3,8 @@ import { Outlet, useLocation, Navigate } from 'react-router-dom';
 import '../../css/loginpage.css';
 import Silk_effect from '../effects/silk_effect';
 import Header from '../common/Header';
+import { ToastContainer } from "react-toastify";
+import 'react-toastify/dist/ReactToastify.css'
 
 function LoginPage() {
     const location = useLocation();
@@ -17,8 +19,8 @@ function LoginPage() {
             {/* Background Silk Effect - Couleurs harmonisées avec le thème */}
             <div className="silk-background">
                 <Silk_effect
-                    speed={1}
-                    scale={0.5}
+                    speed={1.2}
+                    scale={0.7}
                     color="#7B9FB1"
                     noiseIntensity={0.5}
                     rotation={0.07}
@@ -30,7 +32,9 @@ function LoginPage() {
             <div className="login-page-content">
                 <main className="login-page-main">
                     <Outlet />
+                    
                 </main>
+                <ToastContainer/>
             </div>
         </div>
     );

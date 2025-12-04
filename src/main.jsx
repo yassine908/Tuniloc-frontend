@@ -1,50 +1,152 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
-import Home from './components/frontend/home.jsx';
+
+import Home from './components/frontend/Home.jsx';
 import About from './components/frontend/About.jsx';
 import NotfoundPage from './components/frontend/notfoundpage.jsx';
 import Partnership from './components/frontend/Partnership.jsx';
 import ContactPage from './components/frontend/contactPage.jsx';
+
 import LoginPage from './components/frontend/loginPage.jsx';
 import Signin from './components/authentication/SignIn.jsx';
 import Signup from './components/authentication/Signup.jsx';
-import Dashboard from './components/adminInterface/Dashboard.jsx';
-import Main from './components/clientInterface/mainInterface.jsx';
+
+import AdminLayout from './components/adminInterface/adminLayout.jsx'; // ⚠️ Import Layout
+import AdminDashboard from './components/adminInterface/dashboard.jsx'; // ⚠️ Import Dashboard
+import ListingsTable from './components/adminInterface/Listingstable.jsx';
+import ClientLayout from './components/clientInterface/ClientLayout.jsx'; // ⚠️ Import Layout
+import ClientListingsPage from './components/clientInterface/ClientListingsPage.jsx'; // ⚠️ Import Client Dashboard
+import ClientReservation from './components/clientInterface/ClientReservation.jsx';
+
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './assets/style.scss';
 
+import RequireAuth from './components/common/RequireAuth.jsx';
+import { AuthProvider } from './components/authentication/Auth.jsx';
+import Create from './components/adminInterface/create.jsx';
+import Edit from './components/adminInterface/edit.jsx';
+import ListeHomes from './components/frontend/ListeHomes.jsx';
+import HomeDetails from './components/common/HomeDetails.jsx';
+import ClientdetailsPage from './components/clientInterface/ClientdetailsPage.jsx';
+import ClientList from './components/adminInterface/ClientsListe.jsx';
+
+
+
+// ------------------------------
+// ROUTER
+// ------------------------------
 
 const router = createBrowserRouter([
-  { path: '/', element: <Home /> },
+
+  // ------------------------------
+  // 🍀 Frontend pages
+  // ------------------------------
+  { path: '/', element: <Home/> },
   { path: '/about', element: <About /> },
-  { path: '*', element: <NotfoundPage /> },
-  {path: '/partnership', element: <Partnership /> },
-  {path: '/contactPage', element: <ContactPage /> },
-  {path: '/auth',
-    element: <LoginPage />, // LoginPage sera le conteneur principal
+  { path: '/partnership', element: <Partnership /> },
+  { path: '/contactPage', element: <ContactPage /> },
+  {path:'/homes',element:<ListeHomes/>},
+  {path:"/service/:id" ,element:<HomeDetails/>} ,
+  
+
+
+  
+
+  // ------------------------------
+  // 🔐 AUTH pages WITH CHILDREN
+  // ------------------------------
+  {
+    path: '/auth',
+    element: <LoginPage />,
     children: [
-      // Route pour l'INSCRIPTION (Create Account)
-      {
-        path: 'signup', // URL finale: /auth/signup
-        element: <Signup />, // Votre composant Login contient le formulaire d'inscription
-      },
-      // Route pour la CONNEXION (Sign In)
-      {
-        path: 'signin', // URL finale: /auth/signin
-        element: <Signin />, // Votre composant SignIn contient le formulaire de connexion
-      },
+      { path: 'signin', element: <Signin /> },
+      { path: 'signup', element: <Signup /> },
     ],
   },
-  {path:'dashboard',element:<Dashboard/>},
-  {path:'main',element:<Main/>},
-  
 
-  
+  // ------------------------------
+  // 👤 Client Interface (Main) - PROTÉGÉ
+  // ------------------------------
+  {
+    path: '/client',
+    element: (
+      <RequireAuth role="client">
+        <ClientLayout /> {/* ⚠️ Layout qui contient Sidebar + Navbar */}
+      </RequireAuth>
+    ),
+    children: [
+      { 
+        path: 'clienthomepage', 
+        element: <ClientListingsPage /> // ⚠️ Dashboard s'affiche dans <Outlet />
+      },
+      { 
+        path: 'reservations', 
+        element: <ClientReservation /> // ⚠️ ListingsTable s'affiche dans <Outlet />
+      },
+      { 
+      path: 'service/:id',  // ⚠️ Nouvelle route pour les détails
+      element: <ClientdetailsPage />
+      },
+      
+      
+      
+    ],
+  },
+
+  // ------------------------------
+  // 🛡️ Admin Interface (Protected) - AVEC LAYOUT
+  // ------------------------------
+  {
+    path: '/admin',
+    element: (
+      <RequireAuth role="admin">
+        <AdminLayout /> {/* ⚠️ Layout qui contient Sidebar + Navbar */}
+      </RequireAuth>
+    ),
+    children: [
+      { 
+        path: 'adminhomepage', 
+        element: <AdminDashboard /> // ⚠️ Dashboard s'affiche dans <Outlet />
+      },
+      { 
+        path: 'listings', 
+        element: <ListingsTable /> // ⚠️ ListingsTable s'affiche dans <Outlet />
+      },
+      { 
+        path: 'listings/create', 
+        element: <Create /> // ⚠️ ListingsTable s'affiche dans <Outlet />
+      },
+      { 
+        path: 'listings/edit/:id', 
+        element: <Edit /> // ⚠️ ListingsTable s'affiche dans <Outlet />
+      },
+      { 
+        path: 'clients', 
+        element: <ClientList /> // ⚠️ ListingsTable s'affiche dans <Outlet />
+      },
+      // ⚠️ Ajoutez d'autres routes ici
+      { path: 'testimonials', element: <h1>Testimonials Page</h1> },
+      { path: 'clients', element: <h1>Clients Page</h1> },
+      { path: 'partners', element: <h1>Partners Page</h1> },
+      { path: 'settings', element: <h1>Settings Page</h1> },
+    ],
+  },
+
+  // ------------------------------
+  // ❌ 404
+  // ------------------------------
+  { path: '*', element: <NotfoundPage /> },
+
 ]);
 
+
+// ------------------------------
+// RENDER
+// ------------------------------
+
 createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
+  <AuthProvider>
     <RouterProvider router={router} />
-  </React.StrictMode>
+  </AuthProvider>
 );

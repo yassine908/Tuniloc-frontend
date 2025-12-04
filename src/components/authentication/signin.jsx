@@ -1,10 +1,13 @@
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 import { ToastContainer, toast } from "react-toastify";
+import { useContext } from "react";
+import { Authcontext } from "./Auth";
 import 'react-toastify/dist/ReactToastify.css';
 
 const Signin = () => {
-  const navigate=useNavigate();
+  const navigate = useNavigate();
+  const { login } = useContext(Authcontext);
   const { register, handleSubmit } = useForm();
 
   const onSubmit = async (data) => {
@@ -20,34 +23,43 @@ const Signin = () => {
       });
       
       const result = await res.json();
-      console.log(result);
+      console.log("API Response:", result);
       
-      // Vérifier le statut HTTP
       if (res.ok) {
-      toast.success("Connexion réussie!");
+        toast.success("Connexion réussie!");
 
-      // 👉 Stocker le token (optionnel)
-      localStorage.setItem("token", result.token);
+        // Stocker les infos utilisateur
+        const userData = {
+          id: result.id,
+          token: result.token,
+          role: result.role,
+          email: data.email,
+        };
 
-      // 👉 Vérifier le rôle
-      if (result.role === "admin") {
-        navigate("/dashboard");      // page admin
+        console.log("Logging in with userData:", userData);
+        login(userData);
+
+        // Naviguer vers la bonne route selon le rôle
+        if (result.role === "admin") {
+          navigate("/admin/adminhomepage");  // ✅ Route protégée admin
+        } else if (result.role === "client") {
+          navigate("/client/clienthomepage");  // ✅ Route protégée client
+        } else {
+          toast.error("Rôle utilisateur non reconnu");
+        }
+
       } else {
-        navigate("/main");         // page client
+        toast.error(result.message || "Email ou mot de passe invalide");
       }
-
-    } else {
-      toast.error("Email ou mot de passe invalide");
+    } catch (error) {
+      toast.error("Erreur de connexion au serveur");
+      console.error("Login error:", error);
     }
-  } catch (error) {
-    toast.error("Erreur de connexion au serveur");
-    console.error(error);
-  }
   };
 
   return (
     <div className="signin-container">
-      
+      <ToastContainer />
       <div className="signin-header">
         <h1 className="signin-title">Welcome Back</h1>
         <p className="signin-subtitle">Sign in to your account</p>
@@ -89,9 +101,7 @@ const Signin = () => {
         <div className="signup-link">
           Don't have an account? <Link to="/auth/signup">Create account</Link>
         </div>
-        <ToastContainer />
       </form>
-      
     </div>
   );
 };

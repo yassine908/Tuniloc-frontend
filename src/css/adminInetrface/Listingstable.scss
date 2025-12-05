@@ -101,7 +101,7 @@ $text-light: #94a3b8;
   .listings-table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 1500px;
+    min-width: 900px;
 
     // En-têtes
     thead {
@@ -350,7 +350,7 @@ $text-light: #94a3b8;
 
     .listings-table {
       .td-property .property-info .property-title {
-        max-width: 200px;
+        max-width: 150px;
       }
     }
   }

@@ -1,5 +1,8 @@
 import React from 'react';
 import '../../css/team.css';
+import im1 from '../../assets/im1.jpg';
+import im2 from '../../assets/im2.jpg';
+import im3 from '../../assets/im3.jpg';
 
 function Team() {
     const teamMembers = [
@@ -7,7 +10,7 @@ function Team() {
             id: 1,
             name: "Yassine Charcheri",
             role: "Chief Executive Officer",
-            image: "https://randomuser.me/api/portraits/men/75.jpg",
+            image: im1,
             description: "The CEO's role in raising a company's corporate IQ is to establish an atmosphere that promotes knowledge sharing and collaboration.",
             github: "#",
             twitter: "#",
@@ -15,9 +18,9 @@ function Team() {
         },
         {
             id: 2,
-            name: "Amira Ben Salem",
+            name: "Yassine charcheri",
             role: "Property Manager",
-            image: "https://randomuser.me/api/portraits/women/68.jpg",
+            image: im2,
             description: "The emphasis on innovation and technology in our platform has resulted in establishing global benchmarks in property management and development.",
             github: "#",
             twitter: "#",
@@ -25,9 +28,9 @@ function Team() {
         },
         {
             id: 3,
-            name: "Mehdi Trabelsi",
+            name: "Yassine charcheri",
             role: "Development Manager",
-            image: "https://randomuser.me/api/portraits/men/46.jpg",
+            image: im3,
             description: "Our services encompass the assessment and management of property solutions. We can also be a part of the digital transformation in real estate.",
             github: "#",
             twitter: "#",

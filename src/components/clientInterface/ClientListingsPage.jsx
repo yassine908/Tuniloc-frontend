@@ -72,20 +72,7 @@ const ClientListingsPage = () => {
                         <i className="bi bi-house-check"></i>
                         <span>{services.length} {services.length > 1 ? 'hébergements disponibles' : 'hébergement disponible'}</span>
                     </div>
-                    <div className="filters-actions">
-                        <select className="filter-select">
-                            <option value="">Tous les types</option>
-                            <option value="apartment">Appartement</option>
-                            <option value="house">Maison</option>
-                            <option value="villa">Villa</option>
-                        </select>
-                        <select className="filter-select">
-                            <option value="">Trier par</option>
-                            <option value="price-asc">Prix croissant</option>
-                            <option value="price-desc">Prix décroissant</option>
-                            <option value="recent">Plus récent</option>
-                        </select>
-                    </div>
+                    
                 </div>
 
                 {/* Properties Grid */}

@@ -16,13 +16,13 @@
 }
 
 .breadcrumb-item a {
-    color: #5070ff;
+    color: #ffffff;
     text-decoration: none;
     transition: color 0.3s ease;
 }
 
 .breadcrumb-item a:hover {
-    color: #764ba2;
+    color: #234d95;
 }
 
 .breadcrumb-item.active {
@@ -83,7 +83,7 @@
 }
 
 .badge-type {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #1c2550 0%, #19335b 100%);
     color: white;
     padding: 10px 24px;
     border-radius: 50px;
@@ -140,14 +140,14 @@
 }
 
 .property-location i {
-    color: #667eea;
+    color: #212c5b;
     font-size: 1.2rem;
 }
 
 .property-price-tag {
     text-align: right;
     padding: 20px 30px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #1c2550 0%, #19335b 100%);
     border-radius: 12px;
     box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
     min-width: 180px;
@@ -196,7 +196,7 @@
 }
 
 .section-title i {
-    color: #667eea;
+    color: #ffffff;
 }
 
 .description-content {
@@ -244,7 +244,7 @@
 
 .feature-item i {
     font-size: 1.5rem;
-    color: #667eea;
+    color: #ebebec;
 }
 
 .feature-item span {
@@ -268,7 +268,7 @@
 }
 
 .reservation-card .card-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #1c2550 0%, #19335b 100%);
     color: white;
     padding: 25px;
     text-align: center;
@@ -296,7 +296,7 @@
     display: block;
     font-size: 2.5rem;
     font-weight: 800;
-    color: #667eea;
+    color: #132058;
     line-height: 1;
 }
 
@@ -314,7 +314,7 @@
     justify-content: center;
     gap: 10px;
     width: 100%;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #66acea 0%, #764ba2 100%);
     color: white;
     padding: 18px 30px;
     border-radius: 50px;

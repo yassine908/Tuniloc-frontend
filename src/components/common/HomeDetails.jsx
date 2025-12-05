@@ -90,18 +90,7 @@ const HomeDetails = () => {
         <>
             <Header />
             
-            {/* Breadcrumb */}
-            <div className="breadcrumb-section">
-                <div className="container">
-                    <nav aria-label="breadcrumb">
-                        <ol className="breadcrumb">
-                            <li className="breadcrumb-item"><Link to="/">Accueil</Link></li>
-                            <li className="breadcrumb-item"><Link to="/homes">Hébergements</Link></li>
-                            <li className="breadcrumb-item active">{homeDetails.title}</li>
-                        </ol>
-                    </nav>
-                </div>
-            </div>
+            
 
             {/* Main Content */}
             <div className="home-details-page">
@@ -159,18 +148,17 @@ const HomeDetails = () => {
                                 )}
 
                                 {/* Full Description */}
-                                <div className="full-description">
-                                    <h3 className="section-title">
-                                        <i className="bi bi-text-paragraph"></i>
-                                        Description complète
-                                    </h3>
-                                    <div 
-                                        className="description-content"
-                                        dangerouslySetInnerHTML={{ 
-                                            __html: homeDetails.full_description || homeDetails.content || 'Aucune description disponible.' 
-                                        }}
-                                    />
-                                </div>
+                                {homeDetails.content && (
+                                    <div className="full-description">
+                                        <h3 className="section-title">
+                                            <i className="bi bi-text-paragraph"></i>
+                                            Description complète
+                                        </h3>
+                                        <div className="description-content">
+                                            <p>{homeDetails.content}</p>
+                                        </div>
+                                    </div>
+                                )}
 
                                 {/* Features */}
                                 <div className="property-features">
@@ -238,7 +226,7 @@ const HomeDetails = () => {
                                         <h4>Besoin d'aide ?</h4>
                                         <a href="tel:+21612345678" className="contact-link">
                                             <i className="bi bi-telephone-fill"></i>
-                                            +216 12 345 678
+                                            +216 92037668
                                         </a>
                                         <a href="mailto:contact@tuniloc.tn" className="contact-link">
                                             <i className="bi bi-envelope-fill"></i>
@@ -248,24 +236,7 @@ const HomeDetails = () => {
                                 </div>
                             </div>
 
-                            {/* Share Card */}
-                            <div className="share-card">
-                                <h4>Partager</h4>
-                                <div className="share-buttons">
-                                    <button className="share-btn facebook">
-                                        <i className="bi bi-facebook"></i>
-                                    </button>
-                                    <button className="share-btn twitter">
-                                        <i className="bi bi-twitter"></i>
-                                    </button>
-                                    <button className="share-btn whatsapp">
-                                        <i className="bi bi-whatsapp"></i>
-                                    </button>
-                                    <button className="share-btn link">
-                                        <i className="bi bi-link-45deg"></i>
-                                    </button>
-                                </div>
-                            </div>
+                            
                         </div>
                     </div>
                 </div>

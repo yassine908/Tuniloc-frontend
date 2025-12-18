@@ -15,8 +15,8 @@ import {
 } from "lucide-react";
 
 const ClientSidebar = () => {
-  const navigate = useNavigate(); // ⚠️ Hook de navigation
-  const { logout } = useContext(Authcontext); // ⚠️ Fonction de déconnexion
+  const navigate = useNavigate(); //  Hook de navigation
+  const { logout } = useContext(Authcontext); //  Fonction de déconnexion
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [activeLink, setActiveLink] = useState("dashboard");
 
@@ -28,14 +28,14 @@ const ClientSidebar = () => {
 
   const handleLinkClick = (id, path) => {
     setActiveLink(id);
-    navigate(path); // ⚠️ Navigation vers le path
+    navigate(path); //  Navigation vers le path
     console.log(`Navigation vers: ${path}`);
   };
 
   const handleLogout = () => {
     if (window.confirm("Êtes-vous sûr de vouloir vous déconnecter ?")) {
-      logout(); // ⚠️ Déconnexion
-      navigate("/"); // ⚠️ Redirection vers home
+      logout(); // Déconnexion
+      navigate("/"); // Redirection vers home
     }
   };
 
@@ -64,7 +64,7 @@ const ClientSidebar = () => {
           return (
             <button
               key={item.id}
-              onClick={() => handleLinkClick(item.id, item.path)} // ⚠️ Passer le path
+              onClick={() => handleLinkClick(item.id, item.path)} //  Passer le path
               style={{
                 ...styles.menuItem,
                 backgroundColor: isActive ? "rgba(102, 126, 234, 0.15)" : "transparent",
@@ -101,7 +101,7 @@ const ClientSidebar = () => {
         <button 
           style={styles.menuItem} 
           title={isCollapsed ? "Paramètres" : ""}
-          onClick={() => navigate("/admin/settings")} // ⚠️ Navigation settings
+          onClick={() => navigate("/admin/settings")} //  Navigation settings
         >
           <Settings style={styles.menuIcon} size={22} />
           {!isCollapsed && <span style={styles.menuLabel}>Paramètres</span>}
@@ -110,7 +110,7 @@ const ClientSidebar = () => {
         <button 
           style={styles.logoutButton} 
           title={isCollapsed ? "Déconnexion" : ""}
-          onClick={handleLogout} // ⚠️ Déconnexion
+          onClick={handleLogout} // Déconnexion
         >
           <LogOut style={styles.logoutIcon} size={22} />
           {!isCollapsed && <span style={styles.logoutLabel}>Déconnexion</span>}

@@ -58,13 +58,7 @@ const ClientListingsPage = () => {
         <div className="listings-page">
             <div className="container">
                 {/* Page Header */}
-                <div className="page-header">
-                    <h1>
-                        <i className="bi bi-buildings"></i>
-                        Tous les hébergements
-                    </h1>
-                    <p>Découvrez notre sélection d'hébergements disponibles à la location</p>
-                </div>
+                
 
                 {/* Filters Bar */}
                 <div className="filters-bar">

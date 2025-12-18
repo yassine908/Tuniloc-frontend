@@ -6,14 +6,12 @@ import { Link ,useParams} from 'react-router-dom';
 import { toast } from 'react-toastify';
 
 
- // si tu as une fonction token() à importer
 
 const ListingsTable = () => {
 
   const [services, setServices] = useState([]);
   const paramas=useParams();
 
-  // Fonction de création (placeholder)
   const handleCreate = () => {
     console.log("Créer une annonce");
   };
@@ -58,7 +56,6 @@ const ListingsTable = () => {
 
       if (result.status === true) {
         
-        // Mettre à jour la liste des services après suppression
         const NewServices=services.filter(service => service.id !== id);
         setServices(NewServices);
         toast.success("Annonce supprimée avec succès !");

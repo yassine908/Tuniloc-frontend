@@ -9,7 +9,7 @@ import "../../css/adminInetrface/create.css";
 const Create = ({ placeholder }) => {
   const editor = useRef(null);
   const [content, setContent] = useState("");
-  const [isDisabled, setIsDisable] = useState(false); // Changed to false - allow submission without image
+  const [isDisabled, setIsDisable] = useState(false);
   const [imageId, setImageId] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
 
@@ -29,19 +29,16 @@ const Create = ({ placeholder }) => {
 
   const navigate = useNavigate();
 
-  // 🔥 Upload fichier → temp-images
   const handleFile = async (e) => {
     const file = e.target.files?.[0];
     
     if (!file) return;
 
-    // Validate file type
     if (!file.type.startsWith('image/')) {
       toast.error("Veuillez sélectionner une image valide");
       return;
     }
 
-    // Validate file size (max 5MB)
     if (file.size > 5 * 1024 * 1024) {
       toast.error("L'image ne doit pas dépasser 5MB");
       return;
@@ -89,9 +86,7 @@ const Create = ({ placeholder }) => {
     }
   };
 
-  // 🔥 Soumission du formulaire
   const onSubmit = async (data) => {
-    // Validate content
     if (!content || content.trim() === "" || content === "<p><br></p>") {
       toast.error("La description complète est requise");
       return;
@@ -100,7 +95,6 @@ const Create = ({ placeholder }) => {
     setIsDisable(true);
 
     try {
-      // Ajouter imageId au payload
       const payload = {
         ...data,
         temp_image_id: imageId,

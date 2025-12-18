@@ -39,12 +39,19 @@ const Signin = () => {
         console.log("Logging in with userData:", userData);
         login(userData);
 
-        // Naviguer vers la bonne route selon le rôle
+        
         if (result.role === "admin") {
-          navigate("/admin/adminhomepage");  // ✅ Route protégée admin
+          navigate("/admin/adminhomepage"); 
+
+          
         } else if (result.role === "client") {
-          navigate("/client/clienthomepage");  // ✅ Route protégée client
-        } else {
+          navigate("/client/clienthomepage");
+        }
+        else if(result.role== "partner"){
+          navigate("/partner/partnerhomepage")
+
+        }
+        else {
           toast.error("Rôle utilisateur non reconnu");
         }
 

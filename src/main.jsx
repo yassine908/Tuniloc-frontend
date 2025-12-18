@@ -30,6 +30,10 @@ import ListeHomes from './components/frontend/ListeHomes.jsx';
 import HomeDetails from './components/common/HomeDetails.jsx';
 import ClientdetailsPage from './components/clientInterface/ClientdetailsPage.jsx';
 import ClientList from './components/adminInterface/ClientsListe.jsx';
+import PartnerLayout from './components/partnerInterface/LayoutPartner.jsx';
+import PartnerDashboard from './components/partnerInterface/PartnerDashboard.jsx';
+
+
 
 
 
@@ -48,6 +52,7 @@ const router = createBrowserRouter([
   { path: '/contactPage', element: <ContactPage /> },
   {path:'/homes',element:<ListeHomes/>},
   {path:"/service/:id" ,element:<HomeDetails/>} ,
+ 
   
 
 
@@ -87,11 +92,28 @@ const router = createBrowserRouter([
       { 
       path: 'service/:id',  // ⚠️ Nouvelle route pour les détails
       element: <ClientdetailsPage />
-      },
+    },
       
       
       
     ],
+  },
+  // ------------------------------
+  // 👤 Partner Interface (Main) - PROTÉGÉ
+  // ------------------------------
+  {
+    path: '/Partner',
+    element: (
+      <RequireAuth role="partner">
+        <PartnerLayout /> {/* ⚠️ Layout qui contient Sidebar + Navbar */}
+      </RequireAuth>
+    ),
+    children: [
+      { 
+        path: 'partnerhomepage', 
+        element: <PartnerDashboard /> // ⚠️ Dashboard s'affiche dans <Outlet />
+      },]
+    
   },
 
   // ------------------------------
@@ -125,6 +147,7 @@ const router = createBrowserRouter([
         path: 'clients', 
         element: <ClientList /> // ⚠️ ListingsTable s'affiche dans <Outlet />
       },
+      
       // ⚠️ Ajoutez d'autres routes ici
       { path: 'testimonials', element: <h1>Testimonials Page</h1> },
       { path: 'clients', element: <h1>Clients Page</h1> },

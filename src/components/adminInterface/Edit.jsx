@@ -10,7 +10,7 @@ const Edit = ({ placeholder }) => {
   const editor = useRef(null);
   const [content, setContent] = useState("");
   const [service, setService] = useState(null);
-  const [isDisabled, setIsDisable] = useState(false); // ✅ false par défaut
+  const [isDisabled, setIsDisable] = useState(false); 
   const [imageId, setImageId] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -32,7 +32,6 @@ const Edit = ({ placeholder }) => {
     formState: { errors },
   } = useForm();
 
-  // ✅ Charger les données du service
   useEffect(() => {
     const fetchService = async () => {
       try {
@@ -55,16 +54,15 @@ const Edit = ({ placeholder }) => {
           setService(result.data);
           setContent(result.data.full_description || result.data.content || "");
           
-          // ✅ Remplir le formulaire avec les données
           reset({
             title: result.data.title,
             slug: result.data.slug,
-            short_description: result.data.short_description || "", // ✅ Ajouté
+            short_description: result.data.short_description || "",  
             type: result.data.type,
             status: result.data.status?.toString() || "1",
             price: result.data.price,
             localisation: result.data.localisation,
-            availability: result.data.availability || "available", // ✅ Corrigé
+            availability: result.data.availability || "available", 
           });
         } else {
           toast.error("Service non trouvé");
@@ -88,7 +86,6 @@ const Edit = ({ placeholder }) => {
 
     if (!file) return;
 
-    // Validation
     if (!file.type.startsWith("image/")) {
       toast.error("Veuillez sélectionner une image valide");
       return;
@@ -139,9 +136,7 @@ const Edit = ({ placeholder }) => {
     }
   };
 
-  // ✅ Soumission du formulaire
   const onSubmit = async (data) => {
-    // Validation du contenu
     if (!content || content.trim() === "" || content === "<p><br></p>") {
       toast.error("La description complète est requise");
       return;
@@ -150,10 +145,9 @@ const Edit = ({ placeholder }) => {
     setIsDisable(true);
 
     try {
-      // ✅ Préparer le payload
       const payload = {
         ...data,
-        imageId: imageId, // ✅ Envoyé seulement si nouvelle image uploadée
+        imageId: imageId, //
         full_description: content,
       };
 

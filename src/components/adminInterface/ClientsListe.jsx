@@ -67,7 +67,6 @@ const ClientList = () => {
     fetchClients();
   }, []);
 
-  // Filtrer les clients par recherche
   const filteredClients = clients.filter(client =>
     client.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     client.email?.toLowerCase().includes(searchTerm.toLowerCase())
@@ -112,9 +111,7 @@ const ClientList = () => {
       {/* Stats Cards */}
       <div className="stats-cards">
         <div className="stat-card">
-          <div className="stat-icon">
-            <i className="bi bi-people-fill"></i>
-          </div>
+          
           <div className="stat-content">
             <h3>{clients.length}</h3>
             <p>Total Clients</p>
@@ -122,9 +119,7 @@ const ClientList = () => {
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon active">
-            <i className="bi bi-person-check-fill"></i>
-          </div>
+         
           <div className="stat-content">
             <h3>{clients.length}</h3>
             <p>Clients Actifs</p>
@@ -132,9 +127,7 @@ const ClientList = () => {
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon new">
-            <i className="bi bi-person-plus-fill"></i>
-          </div>
+         
           <div className="stat-content">
             <h3>
               {clients.filter(c => {

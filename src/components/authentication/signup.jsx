@@ -1,10 +1,15 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { ToastContainer, toast } from "react-toastify";
-import 'react-toastify/dist/ReactToastify.css';
+import "react-toastify/dist/ReactToastify.css";
+import { Users, Briefcase } from "lucide-react";
 
 const Signup = () => {
+  const [loading, setLoading] = useState(false);
+  const [selectedRole, setSelectedRole] = useState("client"); // ✅ État pour le rôle
+  const navigate = useNavigate();
+
   const {
     register,
     handleSubmit,
@@ -15,46 +20,83 @@ const Signup = () => {
   const password = watch("password");
 
   const onSubmit = async (data) => {
-    console.log("Form submitted:", data);
+    setLoading(true);
 
     try {
       const res = await fetch("http://127.0.0.1:8000/api/signup", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: data.fullname,
           email: data.email,
           password: data.password,
           password_confirmation: data.confirmPassword,
+          role: selectedRole, // ✅ Envoi du rôle sélectionné
         }),
       });
 
       const result = await res.json();
-      console.log(result);
 
       if (result.status === "success") {
-        toast.success("account creeated")
+        toast.success("Compte créé avec succès ! Redirection...");
+        
+        setTimeout(() => {
+          navigate("/auth/signin");
+        }, 1500);
+
       } else {
-        toast.error(result.errors);
+        const errorMessage = result.errors 
+          ? Object.values(result.errors).flat().join(", ")
+          : "Erreur inconnue";
+        toast.error(errorMessage);
       }
     } catch (error) {
-      console.log(error);
-      toast.error("Server error");
+      toast.error("Erreur serveur");
     }
+
+    setLoading(false);
   };
 
   return (
     <div className="register-container">
-      
       <div className="register-wrapper">
         <div className="register-form">
           <div className="form-header">
-            <h2>Create Account</h2>
-            <p>Join us today - it's quick and easy</p>
+            <h2>Créer un compte</h2>
+            <p>Rejoignez-nous aujourd'hui</p>
           </div>
-          <ToastContainer/>
+
+          <ToastContainer />
+
+          {/* ✅ SECTION SÉLECTION DE RÔLE */}
+          <div className="role-selection">
+            <p className="role-label">Je m'inscris en tant que :</p>
+            <div className="role-buttons">
+              <button
+                type="button"
+                onClick={() => setSelectedRole("client")}
+                className={`role-button ${selectedRole === "client" ? "active-client" : ""}`}
+              >
+                <Users size={24} />
+                <div className="role-content">
+                  <span className="role-title">Client</span>
+                  <span className="role-description">Je cherche à louer</span>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSelectedRole("partner")}
+                className={`role-button ${selectedRole === "partner" ? "active-partner" : ""}`}
+              >
+                <Briefcase size={24} />
+                <div className="role-content">
+                  <span className="role-title">Partenaire</span>
+                  <span className="role-description">Je propose des biens</span>
+                </div>
+              </button>
+            </div>
+          </div>
 
           <form onSubmit={handleSubmit(onSubmit)}>
             <div className="form-body">
@@ -62,12 +104,12 @@ const Signup = () => {
               <div className="input-group">
                 <input
                   type="text"
-                  placeholder="Full Name"
+                  placeholder="Nom complet"
                   {...register("fullname", {
-                    required: "Full name is required",
+                    required: "Le nom complet est requis",
                     minLength: {
                       value: 2,
-                      message: "Full name must be at least 2 characters",
+                      message: "Le nom doit contenir au moins 2 caractères",
                     },
                   })}
                 />
@@ -82,10 +124,8 @@ const Signup = () => {
               <div className="input-group">
                 <input
                   type="email"
-                  placeholder="Email address"
-                  {...register("email", {
-                    required: "Email is required",
-                  })}
+                  placeholder="Adresse email"
+                  {...register("email", { required: "L'email est requis" })}
                 />
                 {errors.email && (
                   <span className="error-message">{errors.email.message}</span>
@@ -96,12 +136,12 @@ const Signup = () => {
               <div className="input-group">
                 <input
                   type="password"
-                  placeholder="Password"
+                  placeholder="Mot de passe"
                   {...register("password", {
-                    required: "Password is required",
+                    required: "Le mot de passe est requis",
                     minLength: {
                       value: 6,
-                      message: "Password must be at least 6 characters",
+                      message: "Le mot de passe doit contenir au moins 6 caractères",
                     },
                   })}
                 />
@@ -116,11 +156,11 @@ const Signup = () => {
               <div className="input-group">
                 <input
                   type="password"
-                  placeholder="Confirm Password"
+                  placeholder="Confirmer le mot de passe"
                   {...register("confirmPassword", {
-                    required: "Please confirm your password",
+                    required: "Veuillez confirmer votre mot de passe",
                     validate: (value) =>
-                      value === password || "Passwords do not match",
+                      value === password || "Les mots de passe ne correspondent pas",
                   })}
                 />
                 {errors.confirmPassword && (
@@ -130,12 +170,21 @@ const Signup = () => {
                 )}
               </div>
 
-              <button type="submit" className="signup-btn">
-                Create Account
+              {/* BUTTON WITH LOADER */}
+              <button 
+                type="submit" 
+                className={`signup-btn ${selectedRole === "partner" ? "partner-btn" : ""}`}
+                disabled={loading}
+              >
+                {loading ? (
+                  <div className="loader"></div>
+                ) : (
+                  "Créer mon compte"
+                )}
               </button>
 
               <p className="login-link">
-                Already have an account? <Link to="/auth/signin">Sign in</Link>
+                Vous avez déjà un compte ? <Link to="/auth/signin">Se connecter</Link>
               </p>
             </div>
           </form>

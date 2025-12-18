@@ -15,14 +15,14 @@ import {
 } from "lucide-react";
 
 const AdminSidebar = () => {
-  const navigate = useNavigate(); // ⚠️ Hook de navigation
-  const { logout } = useContext(Authcontext); // ⚠️ Fonction de déconnexion
+  const navigate = useNavigate(); 
+  const { logout } = useContext(Authcontext);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [activeLink, setActiveLink] = useState("dashboard");
 
   const menuItems = [
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, path: "/admin/adminhomepage" },
-    { id: "listings", label: "Listings", icon: Home, path: "/admin/listings" }, // ⚠️ Corrigé en minuscule
+    { id: "listings", label: "Listings", icon: Home, path: "/admin/listings" }, 
     { id: "testimonials", label: "Testimonials", icon: MessageSquare, path: "/admin/testimonials" },
     { id: "clients", label: "Clients", icon: Users, path: "/admin/clients" },
     { id: "partners", label: "Partners", icon: Handshake, path: "/admin/partners" },
@@ -30,14 +30,14 @@ const AdminSidebar = () => {
 
   const handleLinkClick = (id, path) => {
     setActiveLink(id);
-    navigate(path); // ⚠️ Navigation vers le path
+    navigate(path);
     console.log(`Navigation vers: ${path}`);
   };
 
   const handleLogout = () => {
     if (window.confirm("Êtes-vous sûr de vouloir vous déconnecter ?")) {
-      logout(); // ⚠️ Déconnexion
-      navigate("/"); // ⚠️ Redirection vers home
+      logout(); 
+      navigate("/"); 
     }
   };
 
@@ -70,7 +70,7 @@ const AdminSidebar = () => {
           return (
             <button
               key={item.id}
-              onClick={() => handleLinkClick(item.id, item.path)} // ⚠️ Passer le path
+              onClick={() => handleLinkClick(item.id, item.path)} 
               style={{
                 ...styles.menuItem,
                 backgroundColor: isActive ? "rgba(102, 126, 234, 0.15)" : "transparent",
@@ -107,7 +107,7 @@ const AdminSidebar = () => {
         <button 
           style={styles.menuItem} 
           title={isCollapsed ? "Paramètres" : ""}
-          onClick={() => navigate("/admin/settings")} // ⚠️ Navigation settings
+          onClick={() => navigate("/admin/settings")} 
         >
           <Settings style={styles.menuIcon} size={22} />
           {!isCollapsed && <span style={styles.menuLabel}>Paramètres</span>}
@@ -116,7 +116,7 @@ const AdminSidebar = () => {
         <button 
           style={styles.logoutButton} 
           title={isCollapsed ? "Déconnexion" : ""}
-          onClick={handleLogout} // ⚠️ Déconnexion
+          onClick={handleLogout}
         >
           <LogOut style={styles.logoutIcon} size={22} />
           {!isCollapsed && <span style={styles.logoutLabel}>Déconnexion</span>}

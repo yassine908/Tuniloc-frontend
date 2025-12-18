@@ -337,3 +337,96 @@ select:focus {
     grid-template-columns: 1fr;
   }
 }
+/* Role Selection Styles */
+.role-selection {
+  margin-bottom: 2rem;
+}
+
+.role-label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+.role-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.role-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  background-color: white;
+  border: 2px solid #e5e7eb;
+  border-radius: 0.75rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.role-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.role-button.active-client {
+  border-color: #0A3D62;
+  background-color: rgba(10, 61, 98, 0.05);
+  box-shadow: 0 4px 6px -1px rgba(10, 61, 98, 0.1);
+}
+
+.role-button.active-client svg {
+  color: #0A3D62;
+}
+
+.role-button.active-partner {
+  border-color: #059669;
+  background-color: rgba(5, 150, 105, 0.05);
+  box-shadow: 0 4px 6px -1px rgba(5, 150, 105, 0.1);
+}
+
+.role-button.active-partner svg {
+  color: #059669;
+}
+
+.role-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.role-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.role-button.active-client .role-title {
+  color: #0A3D62;
+}
+
+.role-button.active-partner .role-title {
+  color: #059669;
+}
+
+.role-description {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+/* Partner button style */
+.signup-btn.partner-btn {
+  background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+}
+
+@media (max-width: 640px) {
+  .role-buttons {
+    grid-template-columns: 1fr;
+  }
+}

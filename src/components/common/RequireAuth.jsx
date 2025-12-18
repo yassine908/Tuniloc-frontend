@@ -16,7 +16,7 @@ const RequireAuth = ({ children, role }) => {
 
     // Si pas connecté, rediriger vers la page de connexion
     if (!user) {
-        console.log("❌ NO USER - Redirecting to /auth/signin");
+        console.log(" NO USER - Redirecting to /auth/signin");
         return <Navigate to="/auth/signin" replace />;
     }
 

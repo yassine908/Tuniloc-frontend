@@ -32,6 +32,7 @@ import ClientdetailsPage from './components/clientInterface/ClientdetailsPage.js
 import ClientList from './components/adminInterface/ClientsListe.jsx';
 import PartnerLayout from './components/partnerInterface/LayoutPartner.jsx';
 import PartnerDashboard from './components/partnerInterface/PartnerDashboard.jsx';
+import ClientFavoris from './components/clientInterface/ClientFavoris.jsx';
 
 
 
@@ -46,17 +47,17 @@ const router = createBrowserRouter([
   // ------------------------------
   // 🍀 Frontend pages
   // ------------------------------
-  { path: '/', element: <Home/> },
+  { path: '/', element: <Home /> },
   { path: '/about', element: <About /> },
   { path: '/partnership', element: <Partnership /> },
   { path: '/contactPage', element: <ContactPage /> },
-  {path:'/homes',element:<ListeHomes/>},
-  {path:"/service/:id" ,element:<HomeDetails/>} ,
- 
-  
+  { path: '/homes', element: <ListeHomes /> },
+  { path: "/service/:id", element: <HomeDetails /> },
 
 
-  
+
+
+
 
   // ------------------------------
   // 🔐 AUTH pages WITH CHILDREN
@@ -81,21 +82,25 @@ const router = createBrowserRouter([
       </RequireAuth>
     ),
     children: [
-      { 
-        path: 'clienthomepage', 
+      {
+        path: 'clienthomepage',
         element: <ClientListingsPage /> // ⚠️ Dashboard s'affiche dans <Outlet />
       },
-      { 
-        path: 'reservations', 
+      {
+        path: 'reservations',
         element: <ClientReservation /> // ⚠️ ListingsTable s'affiche dans <Outlet />
       },
-      { 
-      path: 'service/:id',  // ⚠️ Nouvelle route pour les détails
-      element: <ClientdetailsPage />
-    },
-      
-      
-      
+      {
+        path: 'service/:id',  // ⚠️ Nouvelle route pour les détails
+        element: <ClientdetailsPage />
+      },
+      {
+        path: 'favoris',  // ⚠️ Nouvelle route pour les détails
+        element: <ClientFavoris />
+      },
+
+
+
     ],
   },
   // ------------------------------
@@ -109,11 +114,11 @@ const router = createBrowserRouter([
       </RequireAuth>
     ),
     children: [
-      { 
-        path: 'partnerhomepage', 
+      {
+        path: 'partnerhomepage',
         element: <PartnerDashboard /> // ⚠️ Dashboard s'affiche dans <Outlet />
       },]
-    
+
   },
 
   // ------------------------------
@@ -127,27 +132,27 @@ const router = createBrowserRouter([
       </RequireAuth>
     ),
     children: [
-      { 
-        path: 'adminhomepage', 
+      {
+        path: 'adminhomepage',
         element: <AdminDashboard /> // ⚠️ Dashboard s'affiche dans <Outlet />
       },
-      { 
-        path: 'listings', 
+      {
+        path: 'listings',
         element: <ListingsTable /> // ⚠️ ListingsTable s'affiche dans <Outlet />
       },
-      { 
-        path: 'listings/create', 
+      {
+        path: 'listings/create',
         element: <Create /> // ⚠️ ListingsTable s'affiche dans <Outlet />
       },
-      { 
-        path: 'listings/edit/:id', 
+      {
+        path: 'listings/edit/:id',
         element: <Edit /> // ⚠️ ListingsTable s'affiche dans <Outlet />
       },
-      { 
-        path: 'clients', 
+      {
+        path: 'clients',
         element: <ClientList /> // ⚠️ ListingsTable s'affiche dans <Outlet />
       },
-      
+
       // ⚠️ Ajoutez d'autres routes ici
       { path: 'testimonials', element: <h1>Testimonials Page</h1> },
       { path: 'clients', element: <h1>Clients Page</h1> },

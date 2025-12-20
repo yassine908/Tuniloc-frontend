@@ -121,7 +121,7 @@ const router = createBrowserRouter([
       {
         path: 'partnerhomepage',
         element: <PartnerDashboard /> // ⚠️ Dashboard s'affiche dans <Outlet />
-<<<<<<< HEAD
+
       },
       { 
         path: 'properties', 
@@ -142,13 +142,9 @@ const router = createBrowserRouter([
 
       
     
-    ]
+    ]},
     
-=======
-      },]
 
->>>>>>> dev-3
-  },
 
   // ------------------------------
   // 🛡️ Admin Interface (Protected) - AVEC LAYOUT

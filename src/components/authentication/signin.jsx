@@ -11,56 +11,56 @@ const Signin = () => {
   const { register, handleSubmit } = useForm();
 
   const onSubmit = async (data) => {
-    console.log("Sign in submitted:", data);
-    
     try {
       const res = await fetch("http://127.0.0.1:8000/api/authenticate", {
         method: "POST",
-        headers: {
-          "content-type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
-      
+
       const result = await res.json();
-      console.log("API Response:", result);
-      
-      if (res.ok) {
-        toast.success("Connexion réussie!");
 
-        // Stocker les infos utilisateur
-        const userData = {
-          id: result.id,
-          token: result.token,
-          role: result.role,
-          email: data.email,
-        };
-
-        console.log("Logging in with userData:", userData);
-        login(userData);
-
-        
-        if (result.role === "admin") {
-          navigate("/admin/adminhomepage"); 
-
-          
-        } else if (result.role === "client") {
-          navigate("/client/clienthomepage");
-        }
-        else if(result.role== "partner"){
-          navigate("/partner/partnerhomepage")
-
-        }
-        else {
-          toast.error("Rôle utilisateur non reconnu");
-        }
-
-      } else {
-        toast.error(result.message || "Email ou mot de passe invalide");
+      // Vérifier si la requête a réussi
+      if (!res.ok || !result.status) {
+        toast.error(result.message || "Erreur d'authentification");
+        return;
       }
+
+      // 🔑 Le rôle se trouve dans result.user.role selon votre API
+      if (!result.user || !result.user.role) {
+        toast.error("Données utilisateur incomplètes");
+        return;
+      }
+
+      // Stocker les infos utilisateur
+      const userData = {
+        id: result.user.id,
+        token: result.token,
+        role: result.user.role,
+        email: result.user.email,
+        name: result.user.name,
+      };
+
+      login(userData);
+      toast.success("Connexion réussie !");
+
+      // Redirection selon rôle
+      const roleRoutes = {
+        admin: "/admin/adminhomepage",
+        client: "/client/clienthomepage",
+        partner: "/partner/partnerhomepage",
+      };
+
+      const redirectPath = roleRoutes[result.user.role.toLowerCase()];
+
+      if (redirectPath) {
+        setTimeout(() => navigate(redirectPath), 500);
+      } else {
+        toast.error(`Rôle utilisateur inconnu: ${result.user.role}`);
+      }
+
     } catch (error) {
-      toast.error("Erreur de connexion au serveur");
-      console.error("Login error:", error);
+      console.error("❌ Login error:", error);
     }
   };
 

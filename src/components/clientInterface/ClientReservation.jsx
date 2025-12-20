@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useContext } from "react";
 import { apiUrl, token } from "../common/http";
+import { Authcontext } from "../authentication/Auth";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import "../../css/ClientInterface/ClientReservationsPage.css";
@@ -8,13 +9,34 @@ const ClientReservationsPage = () => {
   const [reservations, setReservations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const userId = 7;
+  
+  // Utiliser le contexte d'authentification
+  const { user } = useContext(Authcontext);
+  const userId = user?.id;
+
+  console.log("==========================================");
+  console.log("📋 ClientReservationsPage - Debug Info");
+  console.log("User from context:", user);
+  console.log("User ID:", userId);
+  console.log("API URL:", apiUrl);
+  console.log("Token exists:", !!token());
+  console.log("==========================================");
+
   const loadReservations = async () => {
+    if (!userId) {
+      setError("ID utilisateur introuvable");
+      setLoading(false);
+      console.error("User ID is missing!");
+      return;
+    }
+
     setLoading(true);
     setError("");
 
     try {
-      const res = await fetch(`${apiUrl}user/${userId}/reservations`, {
+      const url = `${apiUrl}user/${userId}/reservations`;
+
+      const res = await fetch(url, {
         headers: {
           Accept: "application/json",
           Authorization: "Bearer " + token(),
@@ -23,10 +45,15 @@ const ClientReservationsPage = () => {
 
       const result = await res.json();
 
+      if (!res.ok) {
+        throw new Error(result.message || `Erreur HTTP ${res.status}`);
+      }
+
       if (!result.data) {
         throw new Error("Aucune donnée reçue");
       }
 
+      console.log("Reservations loaded:", result.data.length);
       setReservations(result.data);
     } catch (err) {
       setError(err.message);
@@ -38,7 +65,7 @@ const ClientReservationsPage = () => {
 
   useEffect(() => {
     loadReservations();
-  }, []);
+  }, [userId]); // Recharger si userId change
 
   const getStatusBadge = (status) => {
     const statusMap = {
@@ -48,7 +75,7 @@ const ClientReservationsPage = () => {
       cancelled: { class: "badge-cancelled", icon: "❌", text: "Annulé" },
     };
 
-    const statusInfo = statusMap[status.toLowerCase()] || statusMap.pending;
+    const statusInfo = statusMap[status?.toLowerCase()] || statusMap.pending;
     return (
       <span className={`badge ${statusInfo.class}`}>
         <span>{statusInfo.icon}</span>
@@ -66,7 +93,7 @@ const ClientReservationsPage = () => {
   };
 
   const totalAmount = reservations.reduce(
-    (sum, r) => sum + parseFloat(r.f_price || 0),
+    (sum, r) => sum + parseFloat(r.f_price || r.price || 0),
     0
   );
 
@@ -102,6 +129,10 @@ const ClientReservationsPage = () => {
             <i className="bi bi-exclamation-triangle-fill text-danger"></i>
             <h4>Une erreur est survenue</h4>
             <p>{error}</p>
+            <button className="btn-refresh mt-3" onClick={loadReservations}>
+              <i className="bi bi-arrow-clockwise"></i>
+              Réessayer
+            </button>
           </div>
         )}
 
@@ -140,7 +171,9 @@ const ClientReservationsPage = () => {
                         <i className="bi bi-calendar3 me-2 text-primary"></i>
                         {r.months} mois
                       </td>
-                      <td className="price">{parseFloat(r.f_price).toFixed(2)} DT</td>
+                      <td className="price">
+                        {parseFloat(r.f_price || r.price || 0).toFixed(2)} DT
+                      </td>
                       <td>{getStatusBadge(r.status)}</td>
                       <td className="text-muted">{formatDate(r.created_at)}</td>
                     </tr>

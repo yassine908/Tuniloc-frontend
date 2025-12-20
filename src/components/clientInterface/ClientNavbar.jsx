@@ -1,13 +1,30 @@
-import React, { useState } from "react";
+import React, { useState , useEffect } from "react";
+import { token } from "../common/http.jsx";
 import { Search, BookmarkCheck, Heart, User, Settings, LogOut, Menu, X } from "lucide-react";
 
 const ClientNavbar = () => {
+  const [user, setUser] = useState({ name: "", email: "" });
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [searchData, setSearchData] = useState({
     city: "",
   });
 
+  useEffect(() => {
+    // Récupère les infos de l'utilisateur depuis le localStorage
+    const userInfo = localStorage.getItem("userInfo");
+    if (userInfo) {
+      try {
+        const data = JSON.parse(userInfo);
+        setUser({
+          name: data.name || "Utilisateur",
+          email: data.email || "email@gmail.com",
+        });
+      } catch (err) {
+        console.error("Erreur parsing userInfo:", err);
+      }
+    }
+  }, []);
   const handleSearchChange = (e) => {
     const { name, value } = e.target;
     setSearchData({ ...searchData, [name]: value });
@@ -72,8 +89,8 @@ const ClientNavbar = () => {
               {isProfileOpen && (
                 <div style={styles.dropdownMenu}>
                   <div style={styles.dropdownHeader}>
-                    <p style={styles.userName}>Yassine Ben Ahmed</p>
-                    <p style={styles.userEmail}>client@tuniloc.com</p>
+                    <p style={styles.userName}>{user.name || "Utilisateur"}</p>
+                    <p style={styles.userEmail}>{user.email || "email@gmail.com"}</p>
                   </div>
                   <button style={styles.dropdownItem}>
                     <Settings style={styles.dropdownIcon} />

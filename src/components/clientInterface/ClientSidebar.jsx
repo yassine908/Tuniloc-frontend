@@ -2,11 +2,12 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom"; // ⚠️ Importer useNavigate
 import { useContext } from "react"; // ⚠️ Importer useContext
 import { Authcontext } from "../authentication/Auth"; // ⚠️ Importer le contexte
-import { 
-  LayoutDashboard, 
-  Home, 
-  MessageSquare, 
-  Users, 
+import {
+  LayoutDashboard,
+  Home,
+  Heart,
+  MessageSquare,
+  Users,
   Handshake,
   ChevronLeft,
   ChevronRight,
@@ -22,7 +23,8 @@ const ClientSidebar = () => {
 
   const menuItems = [
     { id: "listings", label: "listings", icon: LayoutDashboard, path: "/client/clienthomepage" },
-    { id: "My Reservations", label: "Reservations", icon: Home, path: "/client/reservations" }, // ⚠️ Corrigé en minuscule
+    { id: "My Reservations", label: "Reservations", icon: Home, path: "/client/reservations" },
+    { id : "My Favoris" , label: "Favoris" , icon: Heart, path: "/client/favoris"} // ⚠️ Corrigé en minuscule
 
   ];
 
@@ -46,8 +48,8 @@ const ClientSidebar = () => {
     }}>
       {/* Header */}
       <div style={styles.header}>
-      
-        <button 
+
+        <button
           onClick={() => setIsCollapsed(!isCollapsed)}
           style={styles.collapseButton}
         >
@@ -60,7 +62,7 @@ const ClientSidebar = () => {
         {menuItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeLink === item.id;
-          
+
           return (
             <button
               key={item.id}
@@ -72,11 +74,11 @@ const ClientSidebar = () => {
               }}
               title={isCollapsed ? item.label : ""}
             >
-              <Icon 
+              <Icon
                 style={{
                   ...styles.menuIcon,
                   color: isActive ? "#667eea" : "#6b7280",
-                }} 
+                }}
                 size={22}
               />
               {!isCollapsed && (
@@ -98,17 +100,17 @@ const ClientSidebar = () => {
 
       {/* Bottom Section */}
       <div style={styles.bottomSection}>
-        <button 
-          style={styles.menuItem} 
+        <button
+          style={styles.menuItem}
           title={isCollapsed ? "Paramètres" : ""}
           onClick={() => navigate("/admin/settings")} //  Navigation settings
         >
           <Settings style={styles.menuIcon} size={22} />
           {!isCollapsed && <span style={styles.menuLabel}>Paramètres</span>}
         </button>
-        
-        <button 
-          style={styles.logoutButton} 
+
+        <button
+          style={styles.logoutButton}
           title={isCollapsed ? "Déconnexion" : ""}
           onClick={handleLogout} // Déconnexion
         >

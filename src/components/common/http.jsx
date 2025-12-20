@@ -1,7 +1,56 @@
-export const apiUrl="http://localhost:8000/api/";
-export const fileUrl="http://localhost:8000/";
-export const token=()=>{
-    const userinfo=localStorage.getItem("userInfo");
-    const data=JSON.parse(userinfo);
-    return data.token;
-}
+// src/common/http.js
+
+export const apiUrl = "http://127.0.0.1:8000/api/";
+export const fileUrl = "http://127.0.0.1:8000/";
+
+/**
+ * Récupère le token d'authentification de manière sécurisée
+ * @returns {string|null} Le token ou null si non connecté
+ */
+export const token = () => {
+    try {
+        const userinfo = localStorage.getItem("userInfo");
+        
+        // Vérifier que userinfo existe
+        if (!userinfo) {
+            console.warn("⚠️ Aucun utilisateur connecté (userInfo manquant)");
+            return null;
+        }
+
+        const data = JSON.parse(userinfo);
+        
+        // Vérifier que le token existe
+        if (!data || !data.token) {
+            console.warn("⚠️ Token manquant dans userInfo");
+            return null;
+        }
+
+        return data.token;
+    } catch (error) {
+        console.error("❌ Erreur lors de la récupération du token:", error);
+        return null;
+    }
+};
+
+/**
+ * Récupère l'utilisateur complet
+ * @returns {object|null} L'objet utilisateur ou null
+ */
+export const getUser = () => {
+    try {
+        const userinfo = localStorage.getItem("userInfo");
+        if (!userinfo) return null;
+        return JSON.parse(userinfo);
+    } catch (error) {
+        console.error("❌ Erreur parsing user:", error);
+        return null;
+    }
+};
+
+/**
+ * Vérifie si l'utilisateur est connecté
+ * @returns {boolean}
+ */
+export const isAuthenticated = () => {
+    return token() !== null;
+};

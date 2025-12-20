@@ -1,4 +1,6 @@
-import React, { useState } from "react";
+import React, { useState, useContext } from "react";
+import { useNavigate } from "react-router-dom";
+import { Authcontext } from "../authentication/Auth";
 import { 
   LayoutDashboard, 
   Home, 
@@ -16,6 +18,8 @@ import {
 } from "lucide-react";
 
 const PartnerSidebar = () => {
+  const navigate = useNavigate();
+  const { logout } = useContext(Authcontext);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [activeLink, setActiveLink] = useState("dashboard");
 
@@ -24,70 +28,71 @@ const PartnerSidebar = () => {
       id: "dashboard", 
       label: "Tableau de bord", 
       icon: LayoutDashboard, 
-      path: "/partner/dashboard" 
+      path: "/Partner/partnerhomepage" 
     },
     { 
       id: "properties", 
       label: "Mes Propriétés", 
       icon: Home, 
-      path: "/partner/properties",
-      badge: "8"
+      path: "/Partner/properties"
     },
     { 
       id: "add-property", 
       label: "Ajouter Propriété", 
       icon: PlusCircle, 
-      path: "/partner/add-property",
+      path: "/Partner/listings/create",
       highlight: true
     },
     { 
       id: "reservations", 
       label: "Réservations", 
       icon: Calendar, 
-      path: "/partner/reservations",
+      path: "/Partner/reservations",
       badge: "5"
     },
     { 
       id: "earnings", 
       label: "Gains", 
       icon: DollarSign, 
-      path: "/partner/earnings" 
+      path: "/Partner/earnings" 
     },
     { 
       id: "reviews", 
       label: "Avis & Notes", 
       icon: Star, 
-      path: "/partner/reviews" 
+      path: "/Partner/reviews" 
     },
     { 
       id: "messages", 
       label: "Messages", 
       icon: MessageSquare, 
-      path: "/partner/messages",
+      path: "/Partner/messages",
       badge: "3"
     },
     { 
       id: "analytics", 
       label: "Statistiques", 
       icon: BarChart3, 
-      path: "/partner/analytics" 
+      path: "/Partner/analytics" 
     },
     { 
       id: "reports", 
       label: "Rapports", 
       icon: FileText, 
-      path: "/partner/reports" 
+      path: "/Partner/reports" 
     },
   ];
 
   const handleLinkClick = (id, path) => {
     setActiveLink(id);
+    navigate(path);
     console.log(`Navigation vers: ${path}`);
   };
 
   const handleLogout = () => {
     if (window.confirm("Êtes-vous sûr de vouloir vous déconnecter ?")) {
-      console.log("Déconnexion");
+      logout();
+      navigate("/");
     }
   };
 
@@ -186,7 +191,7 @@ const PartnerSidebar = () => {
         <button 
           style={styles.menuItem} 
           title={isCollapsed ? "Paramètres" : ""}
-          onClick={() => console.log("Paramètres")}
+          onClick={() => navigate("/Partner/settings")}
         >
           <Settings style={styles.menuIcon} size={22} />
           {!isCollapsed && <span style={styles.menuLabel}>Paramètres</span>}

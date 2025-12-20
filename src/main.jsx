@@ -32,6 +32,8 @@ import ClientdetailsPage from './components/clientInterface/ClientdetailsPage.js
 import ClientList from './components/adminInterface/ClientsListe.jsx';
 import PartnerLayout from './components/partnerInterface/LayoutPartner.jsx';
 import PartnerDashboard from './components/partnerInterface/PartnerDashboard.jsx';
+import PartnerListings from './components/partnerInterface/partnerListings.jsx';
+import PartnerReservations from './components/partnerInterface/PartnerReservations.jsx';
 
 
 
@@ -112,7 +114,27 @@ const router = createBrowserRouter([
       { 
         path: 'partnerhomepage', 
         element: <PartnerDashboard /> // ⚠️ Dashboard s'affiche dans <Outlet />
-      },]
+      },
+      { 
+        path: 'properties', 
+        element: <PartnerListings /> // ⚠️ Dashboard s'affiche dans <Outlet />
+      },
+      { 
+        path: 'listings/create', 
+        element: <Create /> // ⚠️ ListingsTable s'affiche dans <Outlet />
+      },
+      { 
+        path: 'listings/edit/:id', 
+        element: <Edit /> // ⚠️ ListingsTable s'affiche dans <Outlet />
+      },
+      { 
+        path: 'reservations', 
+        element: <PartnerReservations />
+      },
+
+      
+    
+    ]
     
   },
 

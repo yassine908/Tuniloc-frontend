@@ -9,8 +9,9 @@ import Partnership from './components/frontend/Partnership.jsx';
 import ContactPage from './components/frontend/contactPage.jsx';
 
 import LoginPage from './components/frontend/loginPage.jsx';
-import Signin from './components/authentication/SignIn.jsx';
-import Signup from './components/authentication/Signup.jsx';
+import Signin from './components/authentication/signin.jsx';
+import Signup from './components/authentication/signup.jsx';
+
 
 import AdminLayout from './components/adminInterface/adminLayout.jsx'; // ⚠️ Import Layout
 import AdminDashboard from './components/adminInterface/dashboard.jsx'; // ⚠️ Import Dashboard
@@ -36,6 +37,7 @@ import PartnerDashboard from './components/partnerInterface/PartnerDashboard.jsx
 import PartnerListings from './components/partnerInterface/partnerListings.jsx';
 import PartnerReservations from './components/partnerInterface/PartnerReservations.jsx';
 import ClientFavoris from './components/clientInterface/ClientFavoris.jsx';
+import GoogleCallback from './components/authentication/GoogleCallback.jsx';
 
 
 
@@ -73,6 +75,14 @@ const router = createBrowserRouter([
       { path: 'signin', element: <Signin /> },
       { path: 'signup', element: <Signup /> },
     ],
+  },
+
+  // ------------------------------
+  //  Google OAuth Callback
+  // ------------------------------
+  {
+    path: '/auth/google/callback',
+    element: <GoogleCallback />
   },
 
   // ------------------------------

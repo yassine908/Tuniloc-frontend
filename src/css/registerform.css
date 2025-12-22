@@ -1,0 +1,432 @@
+/* Container principal */
+
+
+.register-wrapper {
+  width: 80%;
+  max-width: 300px;
+}
+
+/* Formulaire */
+.register-form {
+  background: white;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  animation: slideUp 0.5s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Header */
+.form-header {
+  background: linear-gradient(135deg, #82CCDD 0%, #FAD4C0 100%);
+  padding: 40px 30px;
+  text-align: center;
+  color: white;
+}
+
+.form-header h2 {
+  margin: 0 0 10px 0;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.form-header p {
+  margin: 0;
+  font-size: 16px;
+  opacity: 0.9;
+}
+
+/* Body du formulaire */
+.form-body {
+  padding: 35px 30px;
+}
+
+/* Groupes d'inputs */
+.input-group {
+  margin-bottom: 20px;
+}
+
+.name-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+/* Inputs */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+select {
+  width: 100%;
+  padding: 14px 16px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background-color: #f7f8fa;
+  font-size: 15px;
+  transition: all 0.3s ease;
+  outline: none;
+  font-family: inherit;
+}
+
+input[type="text"]:hover,
+input[type="email"]:hover,
+input[type="password"]:hover,
+select:hover {
+  border-color: #e0e0e0;
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+select:focus {
+  background-color: white;
+  border-color: #669dea;
+  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+}
+
+/* Date de naissance */
+.dob-section {
+  margin-bottom: 20px;
+}
+
+.dob-section label {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.dob-selects {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  gap: 10px;
+}
+
+.dob-selects select {
+  padding: 12px;
+  cursor: pointer;
+}
+
+/* Section Statut */
+.statut-section {
+  margin-bottom: 20px;
+}
+
+.statut-section > label {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  color: #333;
+  margin-bottom: 12px;
+}
+
+.statut-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.statut-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  background-color: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 500;
+  font-size: 15px;
+}
+
+.statut-card:hover {
+  border-color: #0A3D62;
+  background-color: #f7f8fa;
+}
+
+.statut-card.active {
+  border-color: #0A3D62;
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+  color: #667eea;
+  font-weight: 600;
+}
+
+.statut-card input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+/* Section Upload */
+.upload-section {
+  margin-bottom: 20px;
+  padding: 20px;
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+  border-radius: 12px;
+  border: 2px solid rgba(102, 126, 234, 0.2);
+}
+
+.upload-section > label {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  color: #333;
+  margin-bottom: 12px;
+}
+
+.upload-area {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.upload-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+  border: 2px dashed #667eea;
+  border-radius: 12px;
+  background-color: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.upload-label:hover {
+  background-color: rgba(102, 126, 234, 0.05);
+  border-color: #764ba2;
+}
+
+.upload-icon {
+  width: 40px;
+  height: 40px;
+  color: #667eea;
+  margin-bottom: 10px;
+}
+
+.upload-label p {
+  margin: 0;
+  font-size: 14px;
+  color: #666;
+  text-align: center;
+}
+
+.upload-label input[type="file"] {
+  display: none;
+}
+
+/* Preview de l'image */
+.image-preview {
+  position: relative;
+  width: 100%;
+  height: 150px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.image-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.upload-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background-color: #274073;
+  color: white;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Bouton Submit */
+.signup-btn {
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(135deg, #0A3D62 0%, #82CCDD 100%);
+  color: white;
+  font-weight: 700;
+  font-size: 16px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 10px;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+}
+
+.signup-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+}
+
+.signup-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 10px rgba(102, 126, 234, 0.3);
+}
+
+/* Lien de connexion */
+.login-link {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 14px;
+  color: #666;
+}
+
+.login-link a {
+  color: #8d95b6;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.login-link a:hover {
+  color: #764ba2;
+  text-decoration: underline;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .register-container {
+    padding: 10px;
+  }
+
+  .form-header {
+    padding: 30px 20px;
+  }
+
+  .form-header h2 {
+    font-size: 26px;
+  }
+
+  .form-body {
+    padding: 25px 20px;
+  }
+
+  .name-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .dob-selects {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .statut-options {
+    grid-template-columns: 1fr;
+  }
+}
+/* Role Selection Styles */
+.role-selection {
+  margin-bottom: 2rem;
+}
+
+.role-label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+.role-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.role-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  background-color: white;
+  border: 2px solid #e5e7eb;
+  border-radius: 0.75rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.role-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.role-button.active-client {
+  border-color: #0A3D62;
+  background-color: rgba(10, 61, 98, 0.05);
+  box-shadow: 0 4px 6px -1px rgba(10, 61, 98, 0.1);
+}
+
+.role-button.active-client svg {
+  color: #0A3D62;
+}
+
+.role-button.active-partner {
+  border-color: #059669;
+  background-color: rgba(5, 150, 105, 0.05);
+  box-shadow: 0 4px 6px -1px rgba(5, 150, 105, 0.1);
+}
+
+.role-button.active-partner svg {
+  color: #059669;
+}
+
+.role-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.role-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.role-button.active-client .role-title {
+  color: #0A3D62;
+}
+
+.role-button.active-partner .role-title {
+  color: #059669;
+}
+
+.role-description {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+/* Partner button style */
+.signup-btn.partner-btn {
+  background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+}
+
+@media (max-width: 640px) {
+  .role-buttons {
+    grid-template-columns: 1fr;
+  }
+}

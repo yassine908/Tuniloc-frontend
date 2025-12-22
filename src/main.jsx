@@ -38,6 +38,7 @@ import PartnerListings from './components/partnerInterface/partnerListings.jsx';
 import PartnerReservations from './components/partnerInterface/PartnerReservations.jsx';
 import ClientFavoris from './components/clientInterface/ClientFavoris.jsx';
 import GoogleCallback from './components/authentication/GoogleCallback.jsx';
+import PartnerList from './components/adminInterface/PartnersListe.jsx';
 
 
 
@@ -187,11 +188,15 @@ const router = createBrowserRouter([
         path: 'clients',
         element: <ClientList /> // ⚠️ ListingsTable s'affiche dans <Outlet />
       },
+      {
+        path: 'partners',
+        element: <PartnerList /> // ⚠️ ListingsTable s'affiche dans <Outlet />
+      },
 
       // ⚠️ Ajoutez d'autres routes ici
       { path: 'testimonials', element: <h1>Testimonials Page</h1> },
       { path: 'clients', element: <h1>Clients Page</h1> },
-      { path: 'partners', element: <h1>Partners Page</h1> },
+      { path: 'partners', element: PartnerList },
       { path: 'settings', element: <h1>Settings Page</h1> },
     ],
   },

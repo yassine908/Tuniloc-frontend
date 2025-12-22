@@ -1,4 +1,4 @@
-import { createContext, useState, useEffect, useCallback } from "react";
+import { createContext, useState, useEffect } from "react";
 
 export const Authcontext = createContext(null);
 
@@ -25,15 +25,15 @@ export const AuthProvider = ({ children }) => {
     }
   }, []);
 
-  const login = useCallback((userData) => {
+  const login = (userData) => {
     localStorage.setItem("userInfo", JSON.stringify(userData));
     setUser(userData);
-  }, []);
+  };
 
-  const logout = useCallback(() => {
+  const logout = () => {
     localStorage.removeItem("userInfo");
     setUser(null);
-  }, []);
+  };
 
   return (
     <Authcontext.Provider value={{ user, login, logout, loading }}>

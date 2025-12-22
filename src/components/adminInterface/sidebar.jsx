@@ -1,7 +1,7 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom"; // ⚠️ Importer useNavigate
-import { useContext } from "react"; // ⚠️ Importer useContext
-import { Authcontext } from "../authentication/Auth"; // ⚠️ Importer le contexte
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { useContext } from "react";
+import { Authcontext } from "../authentication/Auth";
 import { 
   LayoutDashboard, 
   Home, 
@@ -14,7 +14,7 @@ import {
   Settings
 } from "lucide-react";
 
-const AdminSidebar = () => {
+const AdminSidebar = ({ currentPath }) => {
   const navigate = useNavigate(); 
   const { logout } = useContext(Authcontext);
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -28,10 +28,17 @@ const AdminSidebar = () => {
     { id: "partners", label: "Partners", icon: Handshake, path: "/admin/partners" },
   ];
 
+  // Synchroniser activeLink avec le currentPath (URL actuelle)
+  useEffect(() => {
+    const currentItem = menuItems.find(item => currentPath === item.path);
+    if (currentItem) {
+      setActiveLink(currentItem.id);
+    }
+  }, [currentPath]);
+
   const handleLinkClick = (id, path) => {
     setActiveLink(id);
     navigate(path);
-    console.log(`Navigation vers: ${path}`);
   };
 
   const handleLogout = () => {
@@ -50,7 +57,7 @@ const AdminSidebar = () => {
       <div style={styles.header}>
         {!isCollapsed && (
           <div style={styles.logoContainer}>
-            <h2 style={styles.logoText}> Admin</h2>
+            <h2 style={styles.logoText}>Admin</h2>
           </div>
         )}
         <button 

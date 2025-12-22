@@ -1,21 +1,29 @@
 import React, { useState } from "react";
-import { Search, BookmarkCheck, Heart, User, Settings, LogOut, Menu, X } from "lucide-react";
+import { Search, User, Settings, LogOut, Menu, X } from "lucide-react";
 
-const AdminNavbar = () => {
+const AdminNavbar = ({ onSearchChange, searchQuery = '', onNavigateToListings }) => {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [searchData, setSearchData] = useState({
-    city: "",
-  });
 
   const handleSearchChange = (e) => {
-    const { name, value } = e.target;
-    setSearchData({ ...searchData, [name]: value });
+    const value = e.target.value;
+    
+    // Appeler la fonction de callback pour mettre à jour la recherche
+    if (onSearchChange) {
+      onSearchChange(value);
+    }
   };
 
-  const handleSearch = () => {
-    console.log("Recherche:", searchData);
-    alert("Recherche lancée !");
+  const handleSearchClear = () => {
+    if (onSearchChange) {
+      onSearchChange('');
+    }
+  };
+
+  // Fermer les menus quand on clique ailleurs
+  const closeMenus = () => {
+    setIsProfileOpen(false);
+    setIsMobileMenuOpen(false);
   };
 
   return (
@@ -28,34 +36,27 @@ const AdminNavbar = () => {
           </div>
 
           {/* Search Bar - Desktop */}
-          <div style={styles.searchDesktop}>
+          <div style={styles.searchDesktop} className="search-desktop">
             <div style={styles.searchContainer}>
               <Search style={styles.searchIcon} />
               <input
                 type="text"
                 name="city"
-                placeholder="Rechercher une ville..."
-                value={searchData.city}
+                placeholder="Rechercher (nom, localisation, prix, type, availability)..."
+                value={searchQuery}
                 onChange={handleSearchChange}
                 style={styles.searchInput}
               />
+              {searchQuery && (
+                <button onClick={handleSearchClear} style={styles.clearButton}>
+                  <X size={16} />
+                </button>
+              )}
             </div>
           </div>
 
           {/* Navigation Items - Desktop */}
-          <div style={styles.navItemsDesktop}>
-            {/* Mes Réservations */}
-            <button style={styles.navItem}>
-              <BookmarkCheck style={styles.navIcon} />
-              <span style={styles.navText}>Réservations</span>
-            </button>
-
-            {/* Favoris */}
-            <button style={styles.navItem}>
-              <Heart style={styles.navIcon} />
-              <span style={styles.navText}>Favoris</span>
-            </button>
-
+          <div style={styles.navItemsDesktop} className="nav-items-desktop">
             {/* Profil */}
             <div style={styles.profileDropdown}>
               <button
@@ -70,21 +71,27 @@ const AdminNavbar = () => {
 
               {/* Dropdown Menu */}
               {isProfileOpen && (
-                <div style={styles.dropdownMenu}>
-                  <div style={styles.dropdownHeader}>
-                    <p style={styles.userName}>Yassine Ben Ahmed</p>
-                    <p style={styles.userEmail}>client@tuniloc.com</p>
+                <>
+                  <div 
+                    style={styles.dropdownOverlay}
+                    onClick={() => setIsProfileOpen(false)}
+                  />
+                  <div style={styles.dropdownMenu}>
+                    <div style={styles.dropdownHeader}>
+                      <p style={styles.userName}>Yassine Ben Ahmed</p>
+                      <p style={styles.userEmail}>client@tuniloc.com</p>
+                    </div>
+                    <button style={styles.dropdownItem}>
+                      <Settings style={styles.dropdownIcon} />
+                      <span>Paramètres</span>
+                    </button>
+                    <div style={styles.dropdownDivider}></div>
+                    <button style={styles.dropdownItemLogout}>
+                      <LogOut style={styles.dropdownIconLogout} />
+                      <span>Déconnexion</span>
+                    </button>
                   </div>
-                  <button style={styles.dropdownItem}>
-                    <Settings style={styles.dropdownIcon} />
-                    <span>Paramètres</span>
-                  </button>
-                  <div style={styles.dropdownDivider}></div>
-                  <button style={styles.dropdownItemLogout}>
-                    <LogOut style={styles.dropdownIconLogout} />
-                    <span>Déconnexion</span>
-                  </button>
-                </div>
+                </>
               )}
             </div>
           </div>
@@ -93,54 +100,57 @@ const AdminNavbar = () => {
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             style={styles.mobileMenuButton}
+            className="mobile-menu-button"
           >
             {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
         </div>
 
         {/* Mobile Search */}
-        <div style={styles.searchMobile}>
+        <div style={styles.searchMobile} className="search-mobile">
           <div style={styles.searchContainer}>
             <Search style={styles.searchIcon} />
             <input
               type="text"
               name="city"
-              placeholder="Rechercher une ville..."
-              value={searchData.city}
+              placeholder="Rechercher (nom, localisation, prix)..."
+              value={searchQuery}
               onChange={handleSearchChange}
               style={styles.searchInput}
             />
+            {searchQuery && (
+              <button onClick={handleSearchClear} style={styles.clearButton}>
+                <X size={16} />
+              </button>
+            )}
           </div>
         </div>
       </div>
 
       {/* Mobile Menu */}
       {isMobileMenuOpen && (
-        <div style={styles.mobileMenu}>
-          <div style={styles.mobileMenuContent}>
-            <button style={styles.mobileMenuItem}>
-              <BookmarkCheck size={20} />
-              <span>Mes Réservations</span>
-            </button>
-            <button style={styles.mobileMenuItem}>
-              <Heart size={20} />
-              <span>Favoris</span>
-            </button>
-            <div style={styles.mobileDivider}></div>
-            <button style={styles.mobileMenuItem}>
-              <User size={20} />
-              <span>Mon Profil</span>
-            </button>
-            <button style={styles.mobileMenuItem}>
-              <Settings size={20} />
-              <span>Paramètres</span>
-            </button>
-            <button style={styles.mobileMenuItemLogout}>
-              <LogOut size={20} />
-              <span>Déconnexion</span>
-            </button>
+        <>
+          <div 
+            style={styles.mobileMenuOverlay}
+            onClick={() => setIsMobileMenuOpen(false)}
+          />
+          <div style={styles.mobileMenu} className="mobile-menu">
+            <div style={styles.mobileMenuContent}>
+              <button style={styles.mobileMenuItem}>
+                <User size={20} />
+                <span>Mon Profil</span>
+              </button>
+              <button style={styles.mobileMenuItem}>
+                <Settings size={20} />
+                <span>Paramètres</span>
+              </button>
+              <button style={styles.mobileMenuItemLogout}>
+                <LogOut size={20} />
+                <span>Déconnexion</span>
+              </button>
+            </div>
           </div>
-        </div>
+        </>
       )}
     </nav>
   );
@@ -202,6 +212,7 @@ const styles = {
     height: "1.25rem",
     width: "1.25rem",
     color: "white",
+    flexShrink: 0,
   },
   searchInput: {
     flex: 1,
@@ -211,30 +222,26 @@ const styles = {
     fontSize: "0.875rem",
     border: "none",
   },
+  clearButton: {
+    background: "rgba(255, 255, 255, 0.2)",
+    border: "none",
+    color: "white",
+    cursor: "pointer",
+    display: "flex",
+    alignItems: "center",
+    padding: "0.25rem",
+    borderRadius: "50%",
+    transition: "background 0.2s",
+    flexShrink: 0,
+  },
   navItemsDesktop: {
     display: "flex",
     alignItems: "center",
     gap: "0.25rem",
   },
-  navItem: {
-    display: "flex",
-    alignItems: "center",
-    gap: "0.5rem",
-    padding: "0.5rem 1rem",
-    color: "white",
-    background: "transparent",
-    border: "none",
-    borderRadius: "0.5rem",
-    transition: "all 0.2s",
-    cursor: "pointer",
-    fontSize: "1rem",
-  },
-  navIcon: {
-    height: "1.25rem",
-    width: "1.25rem",
-  },
   navText: {
     fontWeight: "500",
+    color: "white",
   },
   profileDropdown: {
     position: "relative",
@@ -263,6 +270,14 @@ const styles = {
     width: "1.25rem",
     color: "#667eea",
   },
+  dropdownOverlay: {
+    position: "fixed",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 999,
+  },
   dropdownMenu: {
     position: "absolute",
     right: 0,
@@ -274,7 +289,6 @@ const styles = {
     boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
     padding: "0.5rem 0",
     zIndex: 1000,
-    animation: "slideDown 0.2s ease-out",
   },
   dropdownHeader: {
     padding: "0.75rem 1rem",
@@ -342,10 +356,20 @@ const styles = {
     borderRadius: "0.5rem",
     cursor: "pointer",
   },
+  mobileMenuOverlay: {
+    position: "fixed",
+    top: "80px",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    zIndex: 999,
+  },
   mobileMenu: {
-    display: "block",
+    position: "relative",
     backgroundColor: "#5b6fc7",
     borderTop: "1px solid rgba(255, 255, 255, 0.2)",
+    zIndex: 1000,
   },
   mobileMenuContent: {
     padding: "0.75rem 1rem",
@@ -366,10 +390,7 @@ const styles = {
     cursor: "pointer",
     textAlign: "left",
     fontSize: "1rem",
-  },
-  mobileDivider: {
-    borderTop: "1px solid rgba(255, 255, 255, 0.2)",
-    margin: "0.5rem 0",
+    transition: "background 0.2s",
   },
   mobileMenuItemLogout: {
     width: "100%",
@@ -384,12 +405,40 @@ const styles = {
     cursor: "pointer",
     textAlign: "left",
     fontSize: "1rem",
+    transition: "background 0.2s",
   },
 };
 
 // Add media queries via CSS-in-JS
 const styleSheet = document.createElement("style");
 styleSheet.textContent = `
+  /* Input placeholder color */
+  input::placeholder {
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  /* Hover effects */
+  .clear-button:hover {
+    background-color: rgba(255, 255, 255, 0.3) !important;
+  }
+
+  /* Dropdown items hover */
+  button[style*="dropdownItem"]:hover,
+  button[style*="mobileMenuItem"]:hover {
+    background-color: rgba(102, 126, 234, 0.1) !important;
+  }
+
+  button[style*="dropdownItemLogout"]:hover,
+  button[style*="mobileMenuItemLogout"]:hover {
+    background-color: rgba(220, 38, 38, 0.1) !important;
+  }
+
+  /* Profile button hover */
+  button[style*="profileButton"]:hover {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+  }
+
+  /* Responsive styles */
   @media (max-width: 1023px) {
     .nav-items-desktop {
       display: none !important;
@@ -404,6 +453,7 @@ styleSheet.textContent = `
       display: flex !important;
     }
   }
+
   @media (min-width: 1024px) {
     .mobile-menu {
       display: none !important;

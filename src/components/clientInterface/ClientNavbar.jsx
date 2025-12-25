@@ -1,8 +1,11 @@
-import React, { useState , useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { token } from "../common/http.jsx";
-import { Search, BookmarkCheck, Heart, User, Settings, LogOut, Menu, X } from "lucide-react";
+import { Search, BookmarkCheck, Heart, User, Settings, LogOut, Menu, X, Briefcase } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 const ClientNavbar = () => {
+  const navigate = useNavigate();
   const [user, setUser] = useState({ name: "", email: "" });
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -25,6 +28,7 @@ const ClientNavbar = () => {
       }
     }
   }, []);
+
   const handleSearchChange = (e) => {
     const { name, value } = e.target;
     setSearchData({ ...searchData, [name]: value });
@@ -33,6 +37,11 @@ const ClientNavbar = () => {
   const handleSearch = () => {
     console.log("Recherche:", searchData);
     alert("Recherche lancée !");
+  };
+
+  const handleBecomePartner = () => {
+    // Redirection vers la page de demande de partenariat
+   navigate('/client/partner-request');
   };
 
   return (
@@ -61,16 +70,10 @@ const ClientNavbar = () => {
 
           {/* Navigation Items - Desktop */}
           <div style={styles.navItemsDesktop}>
-            {/* Mes Réservations */}
-            <button style={styles.navItem}>
-              <BookmarkCheck style={styles.navIcon} />
-              <span style={styles.navText}>Réservations</span>
-            </button>
-
-            {/* Favoris */}
-            <button style={styles.navItem}>
-              <Heart style={styles.navIcon} />
-              <span style={styles.navText}>Favoris</span>
+            {/* 🆕 Bouton Devenir Partenaire */}
+            <button onClick={handleBecomePartner} style={styles.becomePartnerButton}>
+              <Briefcase style={styles.navIcon} />
+              <span style={styles.navText}>Devenir Partenaire</span>
             </button>
 
             {/* Profil */}
@@ -135,6 +138,12 @@ const ClientNavbar = () => {
       {isMobileMenuOpen && (
         <div style={styles.mobileMenu}>
           <div style={styles.mobileMenuContent}>
+            {/* 🆕 Bouton Devenir Partenaire Mobile */}
+            <button onClick={handleBecomePartner} style={styles.mobileMenuItemPartner}>
+              <Briefcase size={20} />
+              <span>Devenir Partenaire</span>
+            </button>
+            <div style={styles.mobileDivider}></div>
             <button style={styles.mobileMenuItem}>
               <BookmarkCheck size={20} />
               <span>Mes Réservations</span>
@@ -245,6 +254,23 @@ const styles = {
     transition: "all 0.2s",
     cursor: "pointer",
     fontSize: "1rem",
+  },
+  // 🆕 Style pour le bouton "Devenir Partenaire"
+  becomePartnerButton: {
+    display: "flex",
+    alignItems: "center",
+    gap: "0.5rem",
+    padding: "0.6rem 1.2rem",
+    color: "#0A3D62",
+    background: "white",
+    border: "none",
+    borderRadius: "0.75rem",
+    transition: "all 0.3s",
+    cursor: "pointer",
+    fontSize: "0.95rem",
+    fontWeight: "600",
+    boxShadow: "0 2px 8px rgba(0, 0, 0, 0.15)",
+    marginRight: "0.5rem",
   },
   navIcon: {
     height: "1.25rem",
@@ -384,6 +410,23 @@ const styles = {
     textAlign: "left",
     fontSize: "1rem",
   },
+  // 🆕 Style pour le bouton mobile "Devenir Partenaire"
+  mobileMenuItemPartner: {
+    width: "100%",
+    display: "flex",
+    alignItems: "center",
+    gap: "0.75rem",
+    padding: "0.75rem 1rem",
+    color: "#0A3D62",
+    background: "white",
+    border: "none",
+    borderRadius: "0.5rem",
+    cursor: "pointer",
+    textAlign: "left",
+    fontSize: "1rem",
+    fontWeight: "600",
+    boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
+  },
   mobileDivider: {
     borderTop: "1px solid rgba(255, 255, 255, 0.2)",
     margin: "0.5rem 0",
@@ -424,6 +467,22 @@ styleSheet.textContent = `
   @media (min-width: 1024px) {
     .mobile-menu {
       display: none !important;
+    }
+  }
+  
+  /* 🆕 Hover effects pour le bouton Devenir Partenaire */
+  button:hover {
+    transform: translateY(-1px);
+  }
+  
+  @keyframes slideDown {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
     }
   }
 `;

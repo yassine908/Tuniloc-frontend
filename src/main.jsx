@@ -39,6 +39,8 @@ import PartnerReservations from './components/partnerInterface/PartnerReservatio
 import ClientFavoris from './components/clientInterface/ClientFavoris.jsx';
 import GoogleCallback from './components/authentication/GoogleCallback.jsx';
 import PartnerList from './components/adminInterface/PartnersListe.jsx';
+import PartnerRequestFlow from './components/clientInterface/PartnerRequestFlow.jsx';
+import ListePartnerRequest from './components/adminInterface/ListPartnerRequest.jsx';
 
 
 
@@ -112,6 +114,10 @@ const router = createBrowserRouter([
       {
         path: 'favoris',  // ⚠️ Nouvelle route pour les détails
         element: <ClientFavoris />
+      },
+      {
+        path: 'partner-request',
+        element: <PartnerRequestFlow />
       },
 
 
@@ -191,6 +197,11 @@ const router = createBrowserRouter([
       {
         path: 'partners',
         element: <PartnerList /> // ⚠️ ListingsTable s'affiche dans <Outlet />
+      },
+
+      {
+        path: 'partners-requests',
+        element: <ListePartnerRequest/> // ⚠️ ListingsTable s'affiche dans <Outlet />
       },
 
       // ⚠️ Ajoutez d'autres routes ici

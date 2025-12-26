@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import axios from "axios";
 import Footer from "../common/footer";
 import Header from "../common/Header";
 
@@ -7,11 +8,13 @@ function ContactPage() {
         name: '',
         email: '',
         phone: '',
-        subject: '',
+        subject: 'general', // ✅ Valeur par défaut
         message: ''
     });
 
     const [submitted, setSubmitted] = useState(false);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState(null);
 
     const handleChange = (e) => {
         setFormData({
@@ -20,23 +23,44 @@ function ContactPage() {
         });
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        // TODO: Ajouter l'appel API ici pour envoyer les données
-        console.log('Form Data:', formData);
-        setSubmitted(true);
-        
-        // Reset form après 3 secondes
-        setTimeout(() => {
-            setSubmitted(false);
+
+        setLoading(true);
+        setError(null);
+
+        try {
+            await axios.post("http://127.0.0.1:8000/api/contact", formData);
+
+            setSubmitted(true);
+
             setFormData({
                 name: '',
                 email: '',
                 phone: '',
-                subject: '',
+                subject: 'general',
                 message: ''
             });
-        }, 3000);
+
+            setTimeout(() => {
+                setSubmitted(false);
+            }, 5000);
+
+        } catch (err) {
+            console.error("Error details:", err.response?.data);
+
+            if (err.response?.data?.errors) {
+                // Afficher les erreurs de validation Laravel
+                const errorMessages = Object.values(err.response.data.errors).flat().join(', ');
+                setError(errorMessages);
+            } else if (err.response?.data?.message) {
+                setError(err.response.data.message);
+            } else {
+                setError("Something went wrong. Please try again later.");
+            }
+        } finally {
+            setLoading(false);
+        }
     };
 
     const contactInfo = [
@@ -106,9 +130,16 @@ function ContactPage() {
                                 <p className="form-subtitle">Fill out the form below and we'll get back to you shortly.</p>
                                 
                                 {submitted && (
-                                    <div className="success-message">
+                                    <div className="alert alert-success success-message" role="alert">
                                         <span className="success-icon">✓</span>
-                                        <p>Message sent successfully! We'll contact you soon.</p>
+                                        <strong>Success!</strong> Your message has been sent successfully. We'll contact you soon.
+                                    </div>
+                                )}
+
+                                {error && (
+                                    <div className="alert alert-danger error-message" role="alert">
+                                        <span className="error-icon">✗</span>
+                                        <strong>Error!</strong> {error}
                                     </div>
                                 )}
 
@@ -125,6 +156,7 @@ function ContactPage() {
                                                     placeholder="John Doe"
                                                     value={formData.name}
                                                     onChange={handleChange}
+                                                    disabled={loading}
                                                 />
                                             </div>
                                         </div>
@@ -140,6 +172,7 @@ function ContactPage() {
                                                     placeholder="john@example.com"
                                                     value={formData.email}
                                                     onChange={handleChange}
+                                                    disabled={loading}
                                                 />
                                             </div>
                                         </div>
@@ -154,6 +187,7 @@ function ContactPage() {
                                                     placeholder="+216 XX XXX XXX"
                                                     value={formData.phone}
                                                     onChange={handleChange}
+                                                    disabled={loading}
                                                 />
                                             </div>
                                         </div>
@@ -167,12 +201,12 @@ function ContactPage() {
                                                     id="subject"
                                                     value={formData.subject}
                                                     onChange={handleChange}
+                                                    disabled={loading}
                                                 >
-                                                    <option value="">Select a subject</option>
                                                     <option value="general">General Inquiry</option>
                                                     <option value="property">Property Listing</option>
+                                                    <option value="technical_support">Technical Support</option>
                                                     <option value="partnership">Partnership</option>
-                                                    <option value="support">Technical Support</option>
                                                     <option value="other">Other</option>
                                                 </select>
                                             </div>
@@ -190,14 +224,28 @@ function ContactPage() {
                                                     placeholder="Tell us how we can help you..."
                                                     value={formData.message}
                                                     onChange={handleChange}
+                                                    disabled={loading}
                                                 />
                                             </div>
                                         </div>
                                     </div>
 
-                                    <button type="submit" className="form-submit-btn">
-                                        Send Message
-                                        <span className="btn-arrow">→</span>
+                                    <button 
+                                        type="submit" 
+                                        className="form-submit-btn"
+                                        disabled={loading}
+                                    >
+                                        {loading ? (
+                                            <>
+                                                <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                                Sending...
+                                            </>
+                                        ) : (
+                                            <>
+                                                Send Message
+                                                <span className="btn-arrow">→</span>
+                                            </>
+                                        )}
                                     </button>
                                 </form>
                             </div>
@@ -215,7 +263,7 @@ function ContactPage() {
                                     <div className="overlay-content">
                                         <h3>Need Immediate Help?</h3>
                                         <p>Our support team is available 24/7</p>
-                                        <a href="tel:+21671123456" className="call-now-btn">
+                                        <a href="tel:+21692037668" className="call-now-btn">
                                             📞 Call Now
                                         </a>
                                     </div>

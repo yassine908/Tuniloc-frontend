@@ -27,6 +27,7 @@ const AdminSidebar = ({ currentPath }) => {
     { id: "clients", label: "Clients", icon: Users, path: "/admin/clients" },
     { id: "partners", label: "Partners", icon: Handshake, path: "/admin/partners" },
     { id: "partners-requests", label: "Partners Requests",icon: Handshake, path: "/admin/partners-requests" },
+    { id: "contact", label: "Contact", icon: Users, path: "/admin/contact" },
   ];
 
   // Synchroniser activeLink avec le currentPath (URL actuelle)

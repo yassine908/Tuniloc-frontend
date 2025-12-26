@@ -41,6 +41,7 @@ import GoogleCallback from './components/authentication/GoogleCallback.jsx';
 import PartnerList from './components/adminInterface/PartnersListe.jsx';
 import PartnerRequestFlow from './components/clientInterface/PartnerRequestFlow.jsx';
 import ListePartnerRequest from './components/adminInterface/ListPartnerRequest.jsx';
+import AdminContactMessages from './components/adminInterface/ContactTable.jsx';
 
 
 
@@ -196,12 +197,16 @@ const router = createBrowserRouter([
       },
       {
         path: 'partners',
-        element: <PartnerList /> // ⚠️ ListingsTable s'affiche dans <Outlet />
+        element: <PartnerList /> 
       },
 
       {
         path: 'partners-requests',
-        element: <ListePartnerRequest/> // ⚠️ ListingsTable s'affiche dans <Outlet />
+        element: <ListePartnerRequest/> 
+      },
+      {
+        path: 'contact',
+        element: <AdminContactMessages/> 
       },
 
       // ⚠️ Ajoutez d'autres routes ici

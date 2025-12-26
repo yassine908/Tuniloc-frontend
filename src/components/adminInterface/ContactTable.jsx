@@ -11,8 +11,7 @@ import {
   CheckCircle,
   Clock,
   Archive,
-  AlertCircle,
-  Loader2
+  AlertCircle
 } from 'lucide-react';
 
 // Configuration API
@@ -30,30 +29,6 @@ const token = () => {
   }
 };
 
-// Toast Component
-const Toast = ({ message, type, onClose }) => {
-  useEffect(() => {
-    const timer = setTimeout(onClose, 4000);
-    return () => clearTimeout(timer);
-  }, [onClose]);
-
-  const icons = {
-    success: <CheckCircle size={20} />,
-    error: <AlertCircle size={20} />,
-    info: <MessageSquare size={20} />
-  };
-
-  return (
-    <div className={`toast toast-${type}`}>
-      <div className="toast-icon">{icons[type]}</div>
-      <div className="toast-message">{message}</div>
-      <button className="toast-close" onClick={onClose}>
-        <X size={16} />
-      </button>
-    </div>
-  );
-};
-
 const AdminContactMessages = () => {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -61,7 +36,6 @@ const AdminContactMessages = () => {
   const [replyText, setReplyText] = useState('');
   const [sendingReply, setSendingReply] = useState(false);
   const [viewingMessage, setViewingMessage] = useState(null);
-  const [toasts, setToasts] = useState([]);
   const [stats, setStats] = useState({
     total: 0,
     new: 0,
@@ -69,16 +43,6 @@ const AdminContactMessages = () => {
     replied: 0,
     archived: 0
   });
-
-  // Toast helpers
-  const showToast = (message, type = 'info') => {
-    const id = Date.now();
-    setToasts(prev => [...prev, { id, message, type }]);
-  };
-
-  const removeToast = (id) => {
-    setToasts(prev => prev.filter(t => t.id !== id));
-  };
 
   // Helper pour les requêtes API
   const apiRequest = async (endpoint, method = 'GET', body = null) => {
@@ -122,7 +86,10 @@ const AdminContactMessages = () => {
     try {
       const response = await apiRequest('/admin/contact-messages');
       
+      console.log('📥 Response:', response);
+      
       if (response.success) {
+        // Les messages sont dans response.data.data (pagination Laravel)
         const msgs = response.data.data || response.data || [];
         setMessages(msgs);
         
@@ -137,7 +104,7 @@ const AdminContactMessages = () => {
       }
     } catch (error) {
       console.error('❌ Erreur chargement messages:', error);
-      showToast('Erreur lors du chargement des messages', 'error');
+      alert('Erreur lors du chargement des messages: ' + error.message);
     }
     setLoading(false);
   };
@@ -145,17 +112,22 @@ const AdminContactMessages = () => {
   // Envoyer une réponse
   const handleSendReply = async () => {
     if (!replyText.trim() || !selectedMessage) {
-      showToast('Veuillez saisir une réponse', 'error');
+      alert('Veuillez saisir une réponse');
       return;
     }
     
     setSendingReply(true);
     try {
+      console.log('📤 Envoi réponse pour message:', selectedMessage.id);
+      console.log('📝 Contenu:', replyText);
+      
       const response = await apiRequest(
         `/admin/contact-messages/${selectedMessage.id}/replies`,
         'POST',
         { reply_content: replyText }
       );
+      
+      console.log('✅ Réponse API:', response);
       
       if (response.success) {
         // Mettre à jour localement
@@ -176,11 +148,11 @@ const AdminContactMessages = () => {
         // Recharger pour avoir les stats à jour
         await loadMessages();
         
-        showToast('Réponse envoyée avec succès !', 'success');
+        alert('Réponse envoyée avec succès !');
       }
     } catch (error) {
       console.error('❌ Erreur envoi réponse:', error);
-      showToast('Erreur lors de l\'envoi de la réponse', 'error');
+      alert('Erreur lors de l\'envoi de la réponse: ' + error.message);
     }
     setSendingReply(false);
   };
@@ -189,8 +161,8 @@ const AdminContactMessages = () => {
   const markAsRead = async (messageId) => {
     try {
       const response = await apiRequest(
-        `/admin/contact-messages/${messageId}/mark-read`,
-        'PATCH'
+        `/admin/contact-messages/${messageId}/mark-as-read`,
+        'POST'
       );
       
       if (response.success) {
@@ -211,6 +183,7 @@ const AdminContactMessages = () => {
       );
       
       if (response.success) {
+        // Mettre à jour le message avec ses réponses
         setMessages(messages.map(msg => 
           msg.id === messageId 
             ? { ...msg, replies: response.data }
@@ -281,17 +254,15 @@ const AdminContactMessages = () => {
   if (loading) {
     return (
       <div className="admin-container">
-        <div className="loading-container">
-          <div className="loader">
-            <Loader2 className="loader-icon" size={48} />
-          </div>
-          <p className="loading-text">Chargement des messages...</p>
+        <div className="loading-spinner">
+          <div className="spinner"></div>
+          <p>Chargement des messages...</p>
         </div>
       </div>
     );
   }
 
-  return (
+   return (
     <div className="admin-container">
       <style>{`
         * {
@@ -305,141 +276,6 @@ const AdminContactMessages = () => {
           background: #f5f7fa;
           min-height: 100vh;
           padding: 2rem;
-          position: relative;
-        }
-
-        /* Toast Notifications */
-        .toast-container {
-          position: fixed;
-          top: 2rem;
-          right: 2rem;
-          z-index: 9999;
-          display: flex;
-          flex-direction: column;
-          gap: 0.75rem;
-        }
-
-        .toast {
-          background: white;
-          padding: 1rem 1.25rem;
-          border-radius: 10px;
-          box-shadow: 0 4px 16px rgba(0,0,0,0.15);
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-          min-width: 320px;
-          animation: slideInRight 0.3s ease;
-        }
-
-        @keyframes slideInRight {
-          from {
-            transform: translateX(400px);
-            opacity: 0;
-          }
-          to {
-            transform: translateX(0);
-            opacity: 1;
-          }
-        }
-
-        .toast-success {
-          border-left: 4px solid #059669;
-        }
-
-        .toast-error {
-          border-left: 4px solid #dc2626;
-        }
-
-        .toast-info {
-          border-left: 4px solid #1e40af;
-        }
-
-        .toast-icon {
-          flex-shrink: 0;
-        }
-
-        .toast-success .toast-icon {
-          color: #059669;
-        }
-
-        .toast-error .toast-icon {
-          color: #dc2626;
-        }
-
-        .toast-info .toast-icon {
-          color: #1e40af;
-        }
-
-        .toast-message {
-          flex: 1;
-          color: #1e293b;
-          font-size: 0.875rem;
-          font-weight: 500;
-        }
-
-        .toast-close {
-          background: none;
-          border: none;
-          cursor: pointer;
-          color: #64748b;
-          padding: 0.25rem;
-          border-radius: 4px;
-          transition: all 0.2s;
-        }
-
-        .toast-close:hover {
-          background: #f1f5f9;
-          color: #1e293b;
-        }
-
-        /* Loading */
-        .loading-container {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          min-height: 60vh;
-          gap: 1.5rem;
-        }
-
-        .loader {
-          position: relative;
-          width: 80px;
-          height: 80px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-
-        .loader::before {
-          content: '';
-          position: absolute;
-          width: 100%;
-          height: 100%;
-          border-radius: 50%;
-          border: 3px solid #e2e8f0;
-          border-top-color: #1e40af;
-          animation: spin 1s linear infinite;
-        }
-
-        .loader-icon {
-          color: #1e40af;
-          animation: pulse 2s ease-in-out infinite;
-        }
-
-        @keyframes spin {
-          to { transform: rotate(360deg); }
-        }
-
-        @keyframes pulse {
-          0%, 100% { opacity: 1; }
-          50% { opacity: 0.5; }
-        }
-
-        .loading-text {
-          font-size: 1.125rem;
-          color: #64748b;
-          font-weight: 500;
         }
 
         /* Header */
@@ -532,10 +368,6 @@ const AdminContactMessages = () => {
           color: #1e293b;
         }
 
-        .table-wrapper {
-          overflow-x: auto;
-        }
-
         /* Table */
         .messages-table {
           width: 100%;
@@ -554,13 +386,11 @@ const AdminContactMessages = () => {
           color: #475569;
           text-transform: uppercase;
           letter-spacing: 0.05em;
-          white-space: nowrap;
         }
 
         .messages-table td {
           padding: 1rem;
           border-top: 1px solid #e2e8f0;
-          vertical-align: middle;
         }
 
         .messages-table tbody tr {
@@ -580,7 +410,6 @@ const AdminContactMessages = () => {
           border-radius: 9999px;
           font-size: 0.875rem;
           font-weight: 500;
-          white-space: nowrap;
         }
 
         .status-badge.new {
@@ -620,12 +449,6 @@ const AdminContactMessages = () => {
           display: inline-flex;
           align-items: center;
           gap: 0.5rem;
-          white-space: nowrap;
-        }
-
-        .btn:disabled {
-          opacity: 0.5;
-          cursor: not-allowed;
         }
 
         .btn-primary {
@@ -633,9 +456,8 @@ const AdminContactMessages = () => {
           color: white;
         }
 
-        .btn-primary:hover:not(:disabled) {
+        .btn-primary:hover {
           background: #1e3a8a;
-          transform: translateY(-1px);
         }
 
         .btn-secondary {
@@ -647,20 +469,16 @@ const AdminContactMessages = () => {
           background: #cbd5e1;
         }
 
-        .btn-view {
-          background: white;
-          color: #1e40af;
-          border: 2px solid #1e40af;
+        .btn-ghost {
+          background: #f1f5f9;
+          color: #475569;
           padding: 0.5rem 1rem;
-          font-weight: 600;
-          
+          border: 1px solid #e2e8f0;
         }
 
-        .btn-view:hover {
-          background: #1e40af;
-          color: white;
-          transform: translateY(-1px);
-          box-shadow: 0 4px 8px rgba(30, 64, 175, 0.2);
+        .btn-ghost:hover {
+          background: #e2e8f0;
+          border-color: #cbd5e1;
         }
 
         .action-buttons {
@@ -798,7 +616,7 @@ const AdminContactMessages = () => {
           width: 100%;
           min-height: 120px;
           padding: 0.75rem;
-          border: 2px solid #e2e8f0;
+          border: 1px solid #e2e8f0;
           border-radius: 8px;
           font-family: inherit;
           font-size: 0.875rem;
@@ -865,6 +683,28 @@ const AdminContactMessages = () => {
           to { transform: translateY(0); opacity: 1; }
         }
 
+        /* Loading */
+        .loading-spinner {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          padding: 3rem;
+        }
+
+        .spinner {
+          width: 50px;
+          height: 50px;
+          border: 4px solid #e2e8f0;
+          border-top-color: #1e40af;
+          border-radius: 50%;
+          animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+          to { transform: rotate(360deg); }
+        }
+
         /* Empty state */
         .empty-state {
           text-align: center;
@@ -901,34 +741,8 @@ const AdminContactMessages = () => {
           .messages-table td {
             padding: 0.75rem 0.5rem;
           }
-
-          .action-buttons {
-            flex-direction: column;
-          }
-
-          .toast-container {
-            top: 1rem;
-            right: 1rem;
-            left: 1rem;
-          }
-
-          .toast {
-            min-width: auto;
-          }
         }
       `}</style>
-
-      {/* Toast Container */}
-      <div className="toast-container">
-        {toasts.map(toast => (
-          <Toast
-            key={toast.id}
-            message={toast.message}
-            type={toast.type}
-            onClose={() => removeToast(toast.id)}
-          />
-        ))}
-      </div>
 
       {/* Header */}
       <div className="admin-header">

@@ -1,7 +1,10 @@
 import React, { useState } from "react";
 import { Search, Bell, DollarSign, Star, User, Settings, LogOut, Menu, X, TrendingUp } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+
 
 const PartnerNavbar = () => {
+  const navigate = useNavigate();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
@@ -12,6 +15,13 @@ const PartnerNavbar = () => {
     { id: 2, type: "review", message: "Nouveau commentaire (5 étoiles)", time: "Il y a 2h" },
     { id: 3, type: "payment", message: "Paiement reçu: 450 TND", time: "Hier" },
   ];
+  const handleLogout = () => {
+    if (window.confirm("Êtes-vous sûr de vouloir vous déconnecter ?")) {
+      navigate("/auth/signin");
+      logout();
+
+    }
+  };
 
   return (
     <nav style={styles.navbar}>
@@ -109,7 +119,8 @@ const PartnerNavbar = () => {
                     <span>Paramètres</span>
                   </button>
                   <div style={styles.dropdownDivider}></div>
-                  <button style={styles.dropdownItemLogout}>
+                  <button style={styles.dropdownItemLogout}
+                  onClick={handleLogout}>
                     <LogOut style={styles.dropdownIconLogout} />
                     <span>Déconnexion</span>
                   </button>

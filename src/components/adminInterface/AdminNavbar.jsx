@@ -1,14 +1,14 @@
 import React, { useState } from "react";
-import { Search, User, Settings, LogOut, Menu, X } from "lucide-react";
+import { Search, User, Settings, LogOut, Menu, X, Bell } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
-const AdminNavbar = ({ onSearchChange, searchQuery = '', onNavigateToListings }) => {
+const AdminNavbar = ({ onSearchChange, searchQuery = "" }) => {
+  const navigate = useNavigate();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const handleSearchChange = (e) => {
     const value = e.target.value;
-    
-    // Appeler la fonction de callback pour mettre à jour la recherche
     if (onSearchChange) {
       onSearchChange(value);
     }
@@ -16,39 +16,45 @@ const AdminNavbar = ({ onSearchChange, searchQuery = '', onNavigateToListings })
 
   const handleSearchClear = () => {
     if (onSearchChange) {
-      onSearchChange('');
+      onSearchChange("");
     }
   };
 
-  // Fermer les menus quand on clique ailleurs
-  const closeMenus = () => {
-    setIsProfileOpen(false);
-    setIsMobileMenuOpen(false);
+  const handleLogout = () => {
+    if (window.confirm("Êtes-vous sûr de vouloir vous déconnecter ?")) {
+      navigate("/auth/signin");
+      logout();
+    }
   };
 
   return (
     <nav style={styles.navbar}>
       <div style={styles.container}>
         <div style={styles.content}>
-          {/* Logo */}
+          {/* Logo avec effet de dégradé */}
           <div style={styles.logo}>
+            <div style={styles.logoIcon}>TL</div>
             <span style={styles.logoText}>TuniLoc</span>
+            <span style={styles.logoBadge}>Admin</span>
           </div>
 
-          {/* Search Bar - Desktop */}
+          {/* Search Bar - Desktop avec effet glassmorphism */}
           <div style={styles.searchDesktop} className="search-desktop">
             <div style={styles.searchContainer}>
               <Search style={styles.searchIcon} />
               <input
                 type="text"
-                name="city"
-                placeholder="Rechercher (nom, localisation, prix, type, availability)..."
+                placeholder="Rechercher par nom, localisation, type..."
                 value={searchQuery}
                 onChange={handleSearchChange}
                 style={styles.searchInput}
               />
               {searchQuery && (
-                <button onClick={handleSearchClear} style={styles.clearButton}>
+                <button
+                  onClick={handleSearchClear}
+                  style={styles.clearButton}
+                  className="clear-btn"
+                >
                   <X size={16} />
                 </button>
               )}
@@ -57,37 +63,63 @@ const AdminNavbar = ({ onSearchChange, searchQuery = '', onNavigateToListings })
 
           {/* Navigation Items - Desktop */}
           <div style={styles.navItemsDesktop} className="nav-items-desktop">
-            {/* Profil */}
+            {/* Notifications */}
+            <button style={styles.iconButton} className="icon-btn">
+              <Bell size={20} />
+              <span style={styles.notificationBadge}>3</span>
+            </button>
+
+            {/* Profil avec dropdown amélioré */}
             <div style={styles.profileDropdown}>
               <button
                 onClick={() => setIsProfileOpen(!isProfileOpen)}
                 style={styles.profileButton}
+                className="profile-btn"
               >
-                <div style={styles.profileIconWrapper}>
-                  <User style={styles.profileIcon} />
+                <div style={styles.profileAvatar}>
+                  <span>YB</span>
                 </div>
-                <span style={styles.navText}>Profil</span>
+                <div style={styles.profileInfo}>
+                  <span style={styles.profileName}>Yassine B.</span>
+                  <span style={styles.profileRole}>Admin</span>
+                </div>
               </button>
 
-              {/* Dropdown Menu */}
+              {/* Dropdown Menu avec animation */}
               {isProfileOpen && (
                 <>
-                  <div 
+                  <div
                     style={styles.dropdownOverlay}
                     onClick={() => setIsProfileOpen(false)}
                   />
-                  <div style={styles.dropdownMenu}>
+                  <div style={styles.dropdownMenu} className="dropdown-animate">
                     <div style={styles.dropdownHeader}>
-                      <p style={styles.userName}>Yassine Ben Ahmed</p>
-                      <p style={styles.userEmail}>client@tuniloc.com</p>
+                      <div style={styles.dropdownAvatar}>YB</div>
+                      <div>
+                        <p style={styles.userName}>Yassine Ben Ahmed</p>
+                        <p style={styles.userEmail}>admin@tuniloc.com</p>
+                      </div>
                     </div>
-                    <button style={styles.dropdownItem}>
-                      <Settings style={styles.dropdownIcon} />
+
+                    <div style={styles.dropdownDivider}></div>
+
+                    <button
+                      style={styles.dropdownItem}
+                      className="dropdown-item"
+                      onClick={() => navigate("/admin/settings")}
+                    >
+                      <Settings size={18} />
                       <span>Paramètres</span>
                     </button>
+
                     <div style={styles.dropdownDivider}></div>
-                    <button style={styles.dropdownItemLogout}>
-                      <LogOut style={styles.dropdownIconLogout} />
+
+                    <button
+                      style={styles.dropdownItemLogout}
+                      className="dropdown-item-logout"
+                      onClick={handleLogout}
+                    >
+                      <LogOut size={18} />
                       <span>Déconnexion</span>
                     </button>
                   </div>
@@ -112,8 +144,7 @@ const AdminNavbar = ({ onSearchChange, searchQuery = '', onNavigateToListings })
             <Search style={styles.searchIcon} />
             <input
               type="text"
-              name="city"
-              placeholder="Rechercher (nom, localisation, prix)..."
+              placeholder="Rechercher..."
               value={searchQuery}
               onChange={handleSearchChange}
               style={styles.searchInput}
@@ -127,24 +158,43 @@ const AdminNavbar = ({ onSearchChange, searchQuery = '', onNavigateToListings })
         </div>
       </div>
 
-      {/* Mobile Menu */}
+      {/* Mobile Menu amélioré */}
       {isMobileMenuOpen && (
         <>
-          <div 
+          <div
             style={styles.mobileMenuOverlay}
             onClick={() => setIsMobileMenuOpen(false)}
           />
-          <div style={styles.mobileMenu} className="mobile-menu">
+          <div style={styles.mobileMenu} className="mobile-menu-animate">
             <div style={styles.mobileMenuContent}>
-              <button style={styles.mobileMenuItem}>
-                <User size={20} />
-                <span>Mon Profil</span>
+              <div style={styles.mobileProfile}>
+                <div style={styles.mobileAvatar}>YB</div>
+                <div>
+                  <p style={styles.mobileName}>Yassine Ben Ahmed</p>
+                  <p style={styles.mobileEmail}>admin@tuniloc.com</p>
+                </div>
+              </div>
+
+              <div style={styles.mobileDivider}></div>
+
+              <button style={styles.mobileMenuItem} className="mobile-item">
+                <Bell size={20} />
+                <span>Notifications</span>
+                <span style={styles.mobileBadge}>3</span>
               </button>
-              <button style={styles.mobileMenuItem}>
+
+              <button style={styles.mobileMenuItem} className="mobile-item">
                 <Settings size={20} />
                 <span>Paramètres</span>
               </button>
-              <button style={styles.mobileMenuItemLogout}>
+
+              <div style={styles.mobileDivider}></div>
+
+              <button
+                style={styles.mobileMenuItemLogout}
+                className="mobile-item-logout"
+                onClick={handleLogout}
+              >
                 <LogOut size={20} />
                 <span>Déconnexion</span>
               </button>
@@ -158,60 +208,81 @@ const AdminNavbar = ({ onSearchChange, searchQuery = '', onNavigateToListings })
 
 const styles = {
   navbar: {
-    background: "linear-gradient(135deg, #0A3D62 0%, #7232e0ff 100%)",
-    boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
+    background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+    boxShadow: "0 8px 32px rgba(102, 126, 234, 0.2)",
     position: "sticky",
     top: 0,
-    zIndex: 50,
+    zIndex: 1000,
+    backdropFilter: "blur(10px)",
   },
   container: {
-    maxWidth: "1280px",
+    maxWidth: "1400px",
     margin: "0 auto",
-    padding: "0 1rem",
+    padding: "0 1.5rem",
   },
   content: {
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
-    height: "80px",
+    height: "72px",
+    gap: "2rem",
   },
   logo: {
-    flexShrink: 0,
     display: "flex",
     alignItems: "center",
+    gap: "0.75rem",
     cursor: "pointer",
   },
+  logoIcon: {
+    width: "40px",
+    height: "40px",
+    borderRadius: "12px",
+    background: "linear-gradient(135deg, #ffffff 0%, #f0f0f0 100%)",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    fontWeight: "800",
+    fontSize: "1rem",
+    color: "#667eea",
+    boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
+  },
   logoText: {
-    fontSize: "1.8rem",
-    fontWeight: "700",
+    fontSize: "1.5rem",
+    fontWeight: "800",
     color: "white",
+    letterSpacing: "-0.5px",
+  },
+  logoBadge: {
+    backgroundColor: "rgba(255, 255, 255, 0.25)",
+    color: "white",
+    padding: "0.25rem 0.625rem",
+    borderRadius: "6px",
+    fontSize: "0.75rem",
+    fontWeight: "600",
+    letterSpacing: "0.5px",
   },
   searchDesktop: {
-    display: "flex",
     flex: 1,
-    maxWidth: "28rem",
-    margin: "0 2rem",
+    maxWidth: "600px",
   },
   searchMobile: {
     display: "none",
     paddingBottom: "1rem",
   },
   searchContainer: {
-    backgroundColor: "rgba(255, 255, 255, 0.1)",
-    backdropFilter: "blur(10px)",
-    border: "1px solid rgba(255, 255, 255, 0.2)",
-    borderRadius: "9999px",
-    padding: "0.5rem 1rem",
+    backgroundColor: "rgba(255, 255, 255, 0.15)",
+    backdropFilter: "blur(20px)",
+    border: "1px solid rgba(255, 255, 255, 0.25)",
+    borderRadius: "14px",
+    padding: "0.75rem 1.25rem",
     display: "flex",
     alignItems: "center",
-    gap: "0.75rem",
-    transition: "all 0.2s",
-    width: "100%",
+    gap: "0.875rem",
+    transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+    boxShadow: "0 4px 16px rgba(0, 0, 0, 0.1)",
   },
   searchIcon: {
-    height: "1.25rem",
-    width: "1.25rem",
-    color: "white",
+    color: "rgba(255, 255, 255, 0.9)",
     flexShrink: 0,
   },
   searchInput: {
@@ -219,29 +290,51 @@ const styles = {
     backgroundColor: "transparent",
     outline: "none",
     color: "white",
-    fontSize: "0.875rem",
+    fontSize: "0.9375rem",
     border: "none",
+    fontWeight: "500",
   },
   clearButton: {
-    background: "rgba(255, 255, 255, 0.2)",
+    background: "rgba(255, 255, 255, 0.25)",
     border: "none",
     color: "white",
     cursor: "pointer",
     display: "flex",
     alignItems: "center",
-    padding: "0.25rem",
-    borderRadius: "50%",
-    transition: "background 0.2s",
+    padding: "0.375rem",
+    borderRadius: "8px",
+    transition: "all 0.2s",
     flexShrink: 0,
   },
   navItemsDesktop: {
     display: "flex",
     alignItems: "center",
-    gap: "0.25rem",
+    gap: "1rem",
   },
-  navText: {
-    fontWeight: "500",
+  iconButton: {
+    position: "relative",
+    background: "rgba(255, 255, 255, 0.15)",
+    border: "none",
     color: "white",
+    cursor: "pointer",
+    padding: "0.625rem",
+    borderRadius: "12px",
+    transition: "all 0.3s",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  notificationBadge: {
+    position: "absolute",
+    top: "-4px",
+    right: "-4px",
+    backgroundColor: "#ef4444",
+    color: "white",
+    fontSize: "0.625rem",
+    fontWeight: "700",
+    padding: "0.125rem 0.375rem",
+    borderRadius: "10px",
+    border: "2px solid #667eea",
   },
   profileDropdown: {
     position: "relative",
@@ -249,26 +342,42 @@ const styles = {
   profileButton: {
     display: "flex",
     alignItems: "center",
-    gap: "0.5rem",
-    padding: "0.5rem 1rem",
-    color: "white",
-    background: "transparent",
+    gap: "0.75rem",
+    padding: "0.5rem 0.875rem",
+    background: "rgba(255, 255, 255, 0.15)",
     border: "none",
-    borderRadius: "0.5rem",
-    transition: "all 0.2s",
+    borderRadius: "14px",
     cursor: "pointer",
-    marginLeft: "0.5rem",
-    fontSize: "1rem",
+    transition: "all 0.3s",
   },
-  profileIconWrapper: {
-    backgroundColor: "white",
-    padding: "0.25rem",
-    borderRadius: "9999px",
-  },
-  profileIcon: {
-    height: "1.25rem",
-    width: "1.25rem",
+  profileAvatar: {
+    width: "36px",
+    height: "36px",
+    borderRadius: "10px",
+    background: "linear-gradient(135deg, #fff 0%, #f0f0f0 100%)",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    fontWeight: "700",
+    fontSize: "0.875rem",
     color: "#667eea",
+    boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
+  },
+  profileInfo: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "flex-start",
+  },
+  profileName: {
+    color: "white",
+    fontSize: "0.875rem",
+    fontWeight: "600",
+    lineHeight: "1.2",
+  },
+  profileRole: {
+    color: "rgba(255, 255, 255, 0.75)",
+    fontSize: "0.75rem",
+    fontWeight: "500",
   },
   dropdownOverlay: {
     position: "fixed",
@@ -276,32 +385,51 @@ const styles = {
     left: 0,
     right: 0,
     bottom: 0,
-    zIndex: 999,
+    zIndex: 998,
   },
   dropdownMenu: {
     position: "absolute",
     right: 0,
-    top: "100%",
-    marginTop: "0.5rem",
-    width: "14rem",
+    top: "calc(100% + 12px)",
+    width: "280px",
     backgroundColor: "white",
-    borderRadius: "0.75rem",
-    boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
-    padding: "0.5rem 0",
-    zIndex: 1000,
+    borderRadius: "16px",
+    boxShadow: "0 20px 60px rgba(0, 0, 0, 0.15)",
+    padding: "0.5rem",
+    zIndex: 999,
+    border: "1px solid rgba(0, 0, 0, 0.05)",
   },
   dropdownHeader: {
-    padding: "0.75rem 1rem",
-    borderBottom: "1px solid #f3f4f6",
+    display: "flex",
+    alignItems: "center",
+    gap: "0.875rem",
+    padding: "1rem",
+    backgroundColor: "#f9fafb",
+    borderRadius: "12px",
+    marginBottom: "0.5rem",
+  },
+  dropdownAvatar: {
+    width: "48px",
+    height: "48px",
+    borderRadius: "12px",
+    background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    fontWeight: "700",
+    fontSize: "1rem",
+    color: "white",
+    flexShrink: 0,
   },
   userName: {
-    fontSize: "0.875rem",
-    fontWeight: "600",
+    fontSize: "0.9375rem",
+    fontWeight: "700",
     color: "#111827",
     margin: 0,
+    lineHeight: "1.3",
   },
   userEmail: {
-    fontSize: "0.75rem",
+    fontSize: "0.8125rem",
     color: "#6b7280",
     margin: "0.25rem 0 0 0",
   },
@@ -309,136 +437,230 @@ const styles = {
     width: "100%",
     display: "flex",
     alignItems: "center",
-    gap: "0.75rem",
-    padding: "0.75rem 1rem",
+    gap: "0.875rem",
+    padding: "0.875rem 1rem",
     color: "#374151",
     background: "transparent",
     border: "none",
     cursor: "pointer",
     transition: "all 0.2s",
     textAlign: "left",
-    fontSize: "0.875rem",
-  },
-  dropdownIcon: {
-    height: "1.25rem",
-    width: "1.25rem",
-    color: "#667eea",
+    fontSize: "0.9375rem",
+    fontWeight: "500",
+    borderRadius: "10px",
   },
   dropdownDivider: {
-    borderTop: "1px solid #e5e7eb",
+    height: "1px",
+    backgroundColor: "#e5e7eb",
     margin: "0.5rem 0",
   },
   dropdownItemLogout: {
     width: "100%",
     display: "flex",
     alignItems: "center",
-    gap: "0.75rem",
-    padding: "0.75rem 1rem",
+    gap: "0.875rem",
+    padding: "0.875rem 1rem",
     color: "#dc2626",
     background: "transparent",
     border: "none",
     cursor: "pointer",
     transition: "all 0.2s",
     textAlign: "left",
-    fontSize: "0.875rem",
-  },
-  dropdownIconLogout: {
-    height: "1.25rem",
-    width: "1.25rem",
-    color: "#dc2626",
+    fontSize: "0.9375rem",
+    fontWeight: "600",
+    borderRadius: "10px",
   },
   mobileMenuButton: {
     display: "none",
     color: "white",
-    padding: "0.5rem",
-    background: "transparent",
+    padding: "0.625rem",
+    background: "rgba(255, 255, 255, 0.15)",
     border: "none",
-    borderRadius: "0.5rem",
+    borderRadius: "12px",
     cursor: "pointer",
   },
   mobileMenuOverlay: {
     position: "fixed",
-    top: "80px",
+    top: "72px",
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: "rgba(0, 0, 0, 0.5)",
-    zIndex: 999,
+    backgroundColor: "rgba(0, 0, 0, 0.6)",
+    zIndex: 998,
+    backdropFilter: "blur(4px)",
   },
   mobileMenu: {
     position: "relative",
-    backgroundColor: "#5b6fc7",
-    borderTop: "1px solid rgba(255, 255, 255, 0.2)",
-    zIndex: 1000,
+    backgroundColor: "white",
+    zIndex: 999,
+    borderBottomLeftRadius: "20px",
+    borderBottomRightRadius: "20px",
+    boxShadow: "0 12px 40px rgba(0, 0, 0, 0.15)",
   },
   mobileMenuContent: {
-    padding: "0.75rem 1rem",
+    padding: "1rem",
+  },
+  mobileProfile: {
     display: "flex",
-    flexDirection: "column",
-    gap: "0.5rem",
+    alignItems: "center",
+    gap: "1rem",
+    padding: "1rem",
+    backgroundColor: "#f9fafb",
+    borderRadius: "14px",
+    marginBottom: "1rem",
+  },
+  mobileAvatar: {
+    width: "48px",
+    height: "48px",
+    borderRadius: "12px",
+    background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    fontWeight: "700",
+    fontSize: "1rem",
+    color: "white",
+  },
+  mobileName: {
+    fontSize: "1rem",
+    fontWeight: "700",
+    color: "#111827",
+    margin: 0,
+  },
+  mobileEmail: {
+    fontSize: "0.875rem",
+    color: "#6b7280",
+    margin: "0.25rem 0 0 0",
+  },
+  mobileDivider: {
+    height: "1px",
+    backgroundColor: "#e5e7eb",
+    margin: "0.75rem 0",
   },
   mobileMenuItem: {
     width: "100%",
     display: "flex",
     alignItems: "center",
-    gap: "0.75rem",
-    padding: "0.75rem 1rem",
-    color: "white",
+    gap: "1rem",
+    padding: "1rem",
+    color: "#374151",
     background: "transparent",
     border: "none",
-    borderRadius: "0.5rem",
     cursor: "pointer",
     textAlign: "left",
     fontSize: "1rem",
-    transition: "background 0.2s",
+    fontWeight: "500",
+    borderRadius: "12px",
+    transition: "all 0.2s",
+    position: "relative",
+  },
+  mobileBadge: {
+    marginLeft: "auto",
+    backgroundColor: "#ef4444",
+    color: "white",
+    fontSize: "0.75rem",
+    fontWeight: "700",
+    padding: "0.25rem 0.5rem",
+    borderRadius: "8px",
   },
   mobileMenuItemLogout: {
     width: "100%",
     display: "flex",
     alignItems: "center",
-    gap: "0.75rem",
-    padding: "0.75rem 1rem",
-    color: "#fca5a5",
+    gap: "1rem",
+    padding: "1rem",
+    color: "#dc2626",
     background: "transparent",
     border: "none",
-    borderRadius: "0.5rem",
     cursor: "pointer",
     textAlign: "left",
     fontSize: "1rem",
-    transition: "background 0.2s",
+    fontWeight: "600",
+    borderRadius: "12px",
+    transition: "all 0.2s",
   },
 };
 
-// Add media queries via CSS-in-JS
 const styleSheet = document.createElement("style");
 styleSheet.textContent = `
-  /* Input placeholder color */
   input::placeholder {
     color: rgba(255, 255, 255, 0.7);
+    font-weight: 400;
   }
 
-  /* Hover effects */
-  .clear-button:hover {
-    background-color: rgba(255, 255, 255, 0.3) !important;
+  .search-desktop:hover .search-container,
+  .search-mobile:hover .search-container {
+    backgroundColor: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.35);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
   }
 
-  /* Dropdown items hover */
-  button[style*="dropdownItem"]:hover,
-  button[style*="mobileMenuItem"]:hover {
-    background-color: rgba(102, 126, 234, 0.1) !important;
+  .clear-btn:hover {
+    background: rgba(255, 255, 255, 0.35) !important;
+    transform: scale(1.05);
   }
 
-  button[style*="dropdownItemLogout"]:hover,
-  button[style*="mobileMenuItemLogout"]:hover {
-    background-color: rgba(220, 38, 38, 0.1) !important;
+  .icon-btn:hover {
+    background: rgba(255, 255, 255, 0.25) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   }
 
-  /* Profile button hover */
-  button[style*="profileButton"]:hover {
-    background-color: rgba(255, 255, 255, 0.1) !important;
+  .profile-btn:hover {
+    background: rgba(255, 255, 255, 0.25) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   }
 
-  /* Responsive styles */
+  .dropdown-item:hover {
+    background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%) !important;
+    transform: translateX(4px);
+  }
+
+  .dropdown-item-logout:hover {
+    background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%) !important;
+    transform: translateX(4px);
+  }
+
+  .mobile-item:hover {
+    background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%) !important;
+  }
+
+  .mobile-item-logout:hover {
+    background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%) !important;
+  }
+
+  @keyframes dropdown-in {
+    from {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes mobile-menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .dropdown-animate {
+    animation: dropdown-in 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .mobile-menu-animate {
+    animation: mobile-menu-in 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
   @media (max-width: 1023px) {
     .nav-items-desktop {
       display: none !important;
@@ -451,12 +673,6 @@ styleSheet.textContent = `
     }
     .mobile-menu-button {
       display: flex !important;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .mobile-menu {
-      display: none !important;
     }
   }
 `;

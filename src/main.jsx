@@ -39,6 +39,7 @@ import PartnerReservations from './components/partnerInterface/PartnerReservatio
 import ClientFavoris from './components/clientInterface/ClientFavoris.jsx';
 import GoogleCallback from './components/authentication/GoogleCallback.jsx';
 import PartnerList from './components/adminInterface/PartnersListe.jsx';
+import SettingsPage from './components/common/SettingsPage.jsx';
 import PartnerRequestFlow from './components/clientInterface/PartnerRequestFlow.jsx';
 import ListePartnerRequest from './components/adminInterface/ListPartnerRequest.jsx';
 import AdminContactMessages from './components/adminInterface/ContactTable.jsx';
@@ -117,6 +118,10 @@ const router = createBrowserRouter([
         element: <ClientFavoris />
       },
       {
+        path: 'settings',
+        element: <SettingsPage />
+      },
+      {
         path: 'partner-request',
         element: <PartnerRequestFlow />
       },
@@ -156,6 +161,10 @@ const router = createBrowserRouter([
       { 
         path: 'reservations', 
         element: <PartnerReservations />
+      },
+      {
+        path: 'settings',
+        element: <SettingsPage />
       },
 
       
@@ -208,6 +217,10 @@ const router = createBrowserRouter([
         path: 'contact',
         element: <AdminContactMessages/> 
       },
+       {
+        path: 'settings',
+        element: <SettingsPage />
+      },
 
       // ⚠️ Ajoutez d'autres routes ici
       { path: 'testimonials', element: <h1>Testimonials Page</h1> },
@@ -216,6 +229,7 @@ const router = createBrowserRouter([
       { path: 'settings', element: <h1>Settings Page</h1> },
     ],
   },
+
 
   // ------------------------------
   // ❌ 404

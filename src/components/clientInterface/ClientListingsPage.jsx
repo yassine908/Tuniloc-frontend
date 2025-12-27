@@ -1,58 +1,132 @@
+// ClientListingsPage.jsx
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { apiUrl, fileUrl } from "../common/http";
+import { Link, useSearchParams } from "react-router-dom";
+import { apiUrl, fileUrl, token } from "../common/http";
 import "../../css/ClientInterface/ClientListingsPage.css";
 import 'bootstrap-icons/font/bootstrap-icons.css';
 
-
 const ClientListingsPage = () => {
-    const [services, setServices] = useState([]);
-    const [favorites, setFavorites] = useState([]); // favoris (UI)
+    const [allServices, setAllServices] = useState([]);
+    const [filteredServices, setFilteredServices] = useState([]);
+    const [favorites, setFavorites] = useState([]); // IDs des favoris
     const [loading, setLoading] = useState(true);
+    const [loadingFavorites, setLoadingFavorites] = useState(true);
+    const [toggling, setToggling] = useState(null); // Pour feedback visuel
+    const [searchParams] = useSearchParams();
+    const searchQuery = searchParams.get("search") || "";
 
+    // Chargement des services
     useEffect(() => {
         const fetchServices = async () => {
             try {
                 setLoading(true);
                 const response = await fetch(apiUrl + "get-services");
                 const data = await response.json();
-
-                if (Array.isArray(data)) {
-                    setServices(data);
-                } else if (data?.data) {
-                    setServices(data.data);
-                } else {
-                    setServices([]);
-                }
+                const services = Array.isArray(data) ? data : data?.data || [];
+                setAllServices(services);
+                setFilteredServices(services);
             } catch (error) {
                 console.error("Erreur chargement services :", error);
-                setServices([]);
             } finally {
                 setLoading(false);
             }
         };
-
         fetchServices();
     }, []);
 
-    const translateType = (type) => {
-        const map = {
-            apartment: "Appartement",
-            house: "Maison",
-            villa: "Villa",
+    // Chargement des favoris de l'utilisateur
+    useEffect(() => {
+        const fetchFavorites = async () => {
+            const authToken = token();
+            if (!authToken) {
+                setLoadingFavorites(false);
+                return;
+            }
+
+            try {
+                const response = await fetch(apiUrl + "favorites", {
+                    headers: {
+                        "Authorization": `Bearer ${authToken}`,
+                        "Accept": "application/json",
+                    },
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    setFavorites(data.map(service => service.id));
+                }
+            } catch (err) {
+                console.error("Erreur favoris :", err);
+            } finally {
+                setLoadingFavorites(false);
+            }
         };
+
+        fetchFavorites();
+    }, []);
+
+    // Filtrage par recherche
+    useEffect(() => {
+        const q = searchQuery.toLowerCase().trim();
+        if (q === "") {
+            setFilteredServices(allServices);
+            return;
+        }
+        const filtered = allServices.filter(service =>
+            [service.title, service.slug, service.price?.toString(), service.type, service.localisation, service.availability]
+                .some(field => field?.toString().toLowerCase().includes(q))
+        );
+        setFilteredServices(filtered);
+    }, [searchQuery, allServices]);
+
+    const translateType = (type) => {
+        const map = { apartment: "Appartement", house: "Maison", villa: "Villa" };
         return map[type] || type;
     };
 
-    const toggleFavorite = (id) => {
-        setFavorites((prev) =>
-            prev.includes(id)
-                ? prev.filter((favId) => favId !== id)
-                : [...prev, id]
+    // Toggle favori avec optimistic update
+    const toggleFavorite = async (serviceId) => {
+        const authToken = token();
+        if (!authToken) {
+            alert("Veuillez vous connecter pour ajouter aux favoris.");
+            return;
+        }
+
+        const wasFavorited = favorites.includes(serviceId);
+
+        // Optimistic update : changement immédiat dans l'UI
+        setFavorites(prev => wasFavorited 
+            ? prev.filter(id => id !== serviceId)
+            : [...prev, serviceId]
         );
+        setToggling(serviceId);
+
+        try {
+            if (wasFavorited) {
+                await fetch(apiUrl + `favorites/${serviceId}`, {
+                    method: "DELETE",
+                    headers: { "Authorization": `Bearer ${authToken}` },
+                });
+            } else {
+                await fetch(apiUrl + "favorites", {
+                    method: "POST",
+                    headers: {
+                        "Authorization": `Bearer ${authToken}`,
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ service_id: serviceId }),
+                });
+            }
+        } catch (err) {
+            // Revert en cas d'erreur
+            alert("Erreur réseau. L'état a été restauré.");
+            setFavorites(prev => wasFavorited ? [...prev, serviceId] : prev.filter(id => id !== serviceId));
+        } finally {
+            setToggling(null);
+        }
     };
 
-    if (loading) {
+    if (loading || loadingFavorites) {
         return (
             <div className="loading-container">
                 <div className="spinner-wrapper">
@@ -62,46 +136,35 @@ const ClientListingsPage = () => {
             </div>
         );
     }
+
     return (
         <div className="listings-page">
             <div className="container">
-
-                {/* HEADER */}
                 <div className="filters-bar">
                     <div className="results-count">
                         <i className="bi bi-house-check"></i>
                         <span>
-                            {services.length}{" "}
-                            {services.length > 1
-                                ? "hébergements disponibles"
-                                : "hébergement disponible"}
+                            {filteredServices.length} hébergement{filteredServices.length > 1 ? "s" : ""} disponible{filteredServices.length > 1 ? "s" : ""}
                         </span>
                     </div>
                 </div>
 
-                {/* GRID */}
-                {services.length > 0 ? (
+                {filteredServices.length > 0 ? (
                     <div className="properties-grid">
-                        {services.map((service) => {
+                        {filteredServices.map((service) => {
                             const isFavorite = favorites.includes(service.id);
+                            const isToggling = toggling === service.id;
 
                             return (
                                 <div className="property-card" key={service.id}>
-                                    <Link
-                                        to={`/client/service/${service.id}`}
-                                        className="property-link"
-                                    >
-                                        {/* IMAGE */}
+                                    <Link to={`/client/service/${service.id}`} className="property-link">
                                         <div className="property-image-wrapper">
                                             {service.image ? (
                                                 <img
                                                     src={`${fileUrl}uploads/services/small/${service.image}`}
                                                     alt={service.title}
                                                     className="property-image"
-                                                    onError={(e) => {
-                                                        e.target.src =
-                                                            "https://via.placeholder.com/400x300?text=Image+Non+Disponible";
-                                                    }}
+                                                    onError={(e) => e.target.src = "https://via.placeholder.com/400x300?text=Image+Non+Disponible"}
                                                 />
                                             ) : (
                                                 <div className="no-image">
@@ -110,88 +173,61 @@ const ClientListingsPage = () => {
                                                 </div>
                                             )}
 
-                                            {/* BADGES */}
                                             <div className="property-badges">
                                                 <span className="badge-type">
-                                                    <i className="bi bi-building"></i>
-                                                    {translateType(service.type)}
+                                                    <i className="bi bi-building"></i> {translateType(service.type)}
                                                 </span>
-
                                                 {service.availability === "available" && (
                                                     <span className="badge-available">
-                                                        <i className="bi bi-check-circle"></i>
-                                                        Disponible
+                                                        <i className="bi bi-check-circle"></i> Disponible
                                                     </span>
                                                 )}
                                             </div>
-                                            { /* FAVORIS */}
+
                                             <div className="property-favoris">
                                                 <span
-                                                    className={`badge-favorite ${
-                                                        isFavorite ? "favorited" : ""
-                                                    }`}
+                                                    className={`badge-favorite ${isFavorite ? "favorited" : ""}`}
                                                     onClick={(e) => {
-                                                        e.preventDefault(); // empêche la navigation
+                                                        e.preventDefault();
                                                         toggleFavorite(service.id);
                                                     }}
-                                                    title={
-                                                        isFavorite
-                                                            ? "Retirer des favoris"
-                                                            : "Ajouter aux favoris"
-                                                    }
+                                                    title={isFavorite ? "Retirer des favoris" : "Ajouter aux favoris"}
+                                                    style={{ cursor: isToggling ? "wait" : "pointer" }}
                                                 >
-                                                    <i
-                                                        className={`bi ${
-                                                            isFavorite
-                                                                ? "bi-heart-fill"
-                                                                : "bi-heart"
-                                                        }`}
-                                                    ></i>
+                                                    {isToggling ? (
+                                                        <i className="bi bi-hourglass-split"></i>
+                                                    ) : (
+                                                        <i className={`bi ${isFavorite ? "bi-heart-fill" : "bi-heart"}`}></i>
+                                                    )}
                                                 </span>
                                             </div>
-                                            {/* OVERLAY */}
+
                                             <div className="property-hover-overlay">
                                                 <i className="bi bi-eye"></i>
                                                 <span>Voir les détails</span>
                                             </div>
                                         </div>
 
-                                        {/* CONTENT */}
                                         <div className="property-content">
-                                            <h3 className="property-title">
-                                                {service.title}
-                                            </h3>
-
+                                            <h3 className="property-title">{service.title}</h3>
                                             <p className="property-location">
-                                                <i className="bi bi-geo-alt"></i>
-                                                {service.localisation}
+                                                <i className="bi bi-geo-alt"></i> {service.localisation}
                                             </p>
-
-                                            {service.short_description &&
-                                                service.short_description !== "NULL" && (
-                                                    <p className="property-description">
-                                                        {service.short_description.length >
-                                                        100
-                                                            ? service.short_description.slice(
-                                                                  0,
-                                                                  100
-                                                              ) + "..."
-                                                            : service.short_description}
-                                                    </p>
-                                                )}
-
+                                            {service.short_description && service.short_description !== "NULL" && (
+                                                <p className="property-description">
+                                                    {service.short_description.length > 100
+                                                        ? service.short_description.slice(0, 100) + "..."
+                                                        : service.short_description}
+                                                </p>
+                                            )}
                                             <div className="property-footer">
                                                 <div className="property-price">
-                                                    <span className="price-amount">
-                                                        {service.price}
-                                                    </span>
+                                                    <span className="price-amount">{service.price}</span>
                                                     <span className="price-currency">DT</span>
                                                     <span className="price-period">/mois</span>
                                                 </div>
-
                                                 <span className="btn-view-details">
-                                                    Voir plus
-                                                    <i className="bi bi-arrow-right"></i>
+                                                    Voir plus <i className="bi bi-arrow-right"></i>
                                                 </span>
                                             </div>
                                         </div>

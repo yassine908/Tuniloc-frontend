@@ -89,12 +89,6 @@ const PartnerSidebar = () => {
     console.log(`Navigation vers: ${path}`);
   };
 
-  const handleLogout = () => {
-    if (window.confirm("Êtes-vous sûr de vouloir vous déconnecter ?")) {
-      logout();
-      navigate("/");
-    }
-  };
 
   return (
     <div style={{
@@ -195,15 +189,6 @@ const PartnerSidebar = () => {
         >
           <Settings style={styles.menuIcon} size={22} />
           {!isCollapsed && <span style={styles.menuLabel}>Paramètres</span>}
-        </button>
-        
-        <button 
-          style={styles.logoutButton} 
-          title={isCollapsed ? "Déconnexion" : ""}
-          onClick={handleLogout}
-        >
-          <LogOut style={styles.logoutIcon} size={22} />
-          {!isCollapsed && <span style={styles.logoutLabel}>Déconnexion</span>}
         </button>
       </div>
 

@@ -1,11 +1,10 @@
-import React, { use } from "react";
+import React from "react";
 import TextType from "./text-type";
 import Header from "../common/Header";
 import Footer from "../common/footer";
 import Features_Section from "./feature_section";
 import AboutComponent from "../common/AboutComponent";
 import Testimonials from "./testimonials";
-import { apiUrl, token } from "../common/http";
 import LatestServices from "../clientInterface/latestService";
 
 

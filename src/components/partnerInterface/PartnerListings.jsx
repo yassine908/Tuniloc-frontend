@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import '../../css/adminInetrface/Listingstable.scss';
 import { apiUrl } from '../common/http';
 import { token } from '../common/http';
-import { Link ,useParams} from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 
 
@@ -10,33 +10,9 @@ import { toast } from 'react-toastify';
 const PartnerListings = () => {
 
   const [services, setServices] = useState([]);
-  const paramas=useParams();
 
   const handleCreate = () => {
     console.log("Créer une annonce");
-  };
-
-  const fetchServices = async (id) => {
-    try {
-      const res = await fetch(apiUrl +"services", {
-        method: "GET",
-        headers: {
-          "content-type": "application/json",
-          "accept": "application/json",
-          "Authorization": "Bearer " + token(),
-        }
-      });
-
-      const result = await res.json();
-      console.log(result);
-
-      if (result?.data) {
-        setServices(result.data);
-      }
-
-    } catch (error) {
-      console.error("Erreur lors du fetch des services :", error);
-    }
   };
   
   const deleteService = async (id) => {
@@ -70,6 +46,29 @@ const PartnerListings = () => {
    
 
   useEffect(() => {
+    const fetchServices = async () => {
+      try {
+        const res = await fetch(apiUrl +"services", {
+          method: "GET",
+          headers: {
+            "content-type": "application/json",
+            "accept": "application/json",
+            "Authorization": "Bearer " + token(),
+          }
+        });
+
+        const result = await res.json();
+        console.log(result);
+
+        if (result?.data) {
+          setServices(result.data);
+        }
+
+      } catch (error) {
+        console.error("Erreur lors du fetch des services :", error);
+      }
+    };
+
     fetchServices();
   }, []);
 

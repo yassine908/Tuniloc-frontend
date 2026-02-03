@@ -11,34 +11,34 @@ const HomeDetails = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
-    const fetchHome = async () => {
-        try {
-            setLoading(true);
-            const res = await fetch(`${apiUrl}service-detail/${params.id}`, {
-                method: 'GET'
-            });
-
-            if (!res.ok) {
-                throw new Error('Hébergement non trouvé');
-            }
-
-            const result = await res.json();
-            console.log(result);
-
-            if (result.status === true) {
-                setHomeDetails(result.data);
-            } else {
-                setError('Hébergement non trouvé');
-            }
-        } catch (error) {
-            console.error('Error fetching home details:', error);
-            setError('Erreur lors du chargement');
-        } finally {
-            setLoading(false);
-        }
-    };
-
     useEffect(() => {
+        const fetchHome = async () => {
+            try {
+                setLoading(true);
+                const res = await fetch(`${apiUrl}service-detail/${params.id}`, {
+                    method: 'GET'
+                });
+
+                if (!res.ok) {
+                    throw new Error('Hébergement non trouvé');
+                }
+
+                const result = await res.json();
+                console.log(result);
+
+                if (result.status === true) {
+                    setHomeDetails(result.data);
+                } else {
+                    setError('Hébergement non trouvé');
+                }
+            } catch (error) {
+                console.error('Error fetching home details:', error);
+                setError('Erreur lors du chargement');
+            } finally {
+                setLoading(false);
+            }
+        };
+
         fetchHome();
     }, [params.id]);
 

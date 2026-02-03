@@ -1,10 +1,11 @@
-import React, { useState } from "react";
+import React, { useState, useContext } from "react";
 import { Search, Bell, DollarSign, Star, User, Settings, LogOut, Menu, X, TrendingUp } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-
+import { Authcontext } from "../authentication/Auth";
 
 const PartnerNavbar = () => {
   const navigate = useNavigate();
+  const { logout } = useContext(Authcontext);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);

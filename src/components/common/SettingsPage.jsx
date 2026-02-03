@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
-import { apiUrl,token } from './http';
+import { apiUrl, token, fileUrl } from './http';
 
 import 'bootstrap/dist/css/bootstrap.min.css';
 import '../../css/adminInetrface/AdminSettings.css';
@@ -20,12 +20,7 @@ const SettingsPage = () => {
   const [message, setMessage] = useState({ type: '', text: '' });
   const [activeTab, setActiveTab] = useState('profile');
 
-  // Récupérer les données de l'utilisateur au chargement
-  useEffect(() => {
-    fetchUserData();
-  }, []);
-
-  const fetchUserData = async () => {
+  const fetchUserData = useCallback(async () => {
     try {
       
       const response = await axios.get(apiUrl+'/user', {
@@ -37,14 +32,14 @@ const SettingsPage = () => {
       
       const userData = response.data.data || response.data;
       
-      setFormData({
-        ...formData,
+      setFormData(prev => ({
+        ...prev,
         name: userData.name || '',
         email: userData.email || ''
-      });
+      }));
 
       if (userData.avatar) {
-        setAvatarPreview(`http://localhost:8000/storage/${userData.avatar}`);
+        setAvatarPreview(`${fileUrl}storage/${userData.avatar}`);
       }
     } catch (error) {
       console.error('Erreur lors de la récupération des données:', error);
@@ -52,7 +47,12 @@ const SettingsPage = () => {
         setMessage({ type: 'danger', text: 'Session expirée. Veuillez vous reconnecter.' });
       }
     }
-  };
+  }, []);
+
+  // Récupérer les données de l'utilisateur au chargement
+  useEffect(() => {
+    fetchUserData();
+  }, [fetchUserData]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;

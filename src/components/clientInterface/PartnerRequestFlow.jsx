@@ -294,7 +294,7 @@ const PartnerRequestFlow = () => {
         throw new Error(errorData.message || 'Erreur lors de la création de la demande');
       }
 
-      const result = await response.json();
+      await response.json();
       const uploadPromises = [];
 
       // Upload des documents

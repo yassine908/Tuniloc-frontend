@@ -1,6 +1,5 @@
-import React, { useState , useEffect } from "react";
-import { token } from "../common/http.jsx";
-import { useNavigate, useLocation, useSearchParams,Link } from "react-router-dom";
+import React, { useState, useEffect, useRef } from "react";
+import { useNavigate, useLocation, useSearchParams, Link } from "react-router-dom";
 import { useContext } from "react";
 import { Authcontext } from "../authentication/Auth";
 
@@ -23,7 +22,21 @@ const ClientNavbar = () => {
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const { logout } = useContext(Authcontext);
-  const [user, setUser] = useState({ name: "", email: "" });
+  const [user] = useState(() => {
+    const userInfo = localStorage.getItem("userInfo");
+    if (userInfo) {
+      try {
+        const data = JSON.parse(userInfo);
+        return {
+          name: data.name || "Utilisateur",
+          email: data.email || "email@gmail.com",
+        };
+      } catch (err) {
+        console.error("Erreur parsing userInfo:", err);
+      }
+    }
+    return { name: "", email: "" };
+  });
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -40,19 +53,6 @@ const ClientNavbar = () => {
   };
 
   useEffect(() => {
-    const userInfo = localStorage.getItem("userInfo");
-    if (userInfo) {
-      try {
-        const data = JSON.parse(userInfo);
-        setUser({
-          name: data.name || "Utilisateur",
-          email: data.email || "email@gmail.com",
-        });
-      } catch (err) {
-        console.error("Erreur parsing userInfo:", err);
-      }
-    }
-
     // Effet de scroll pour la navbar
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 10);
@@ -477,23 +477,6 @@ const styles = {
     boxShadow: "0 2px 8px rgba(0, 0, 0, 0.15)",
     marginRight: "0.5rem",
   },
-  // 🆕 Style pour le bouton "Devenir Partenaire"
-  becomePartnerButton: {
-    display: "flex",
-    alignItems: "center",
-    gap: "0.5rem",
-    padding: "0.6rem 1.2rem",
-    color: "#0A3D62",
-    background: "white",
-    border: "none",
-    borderRadius: "0.75rem",
-    transition: "all 0.3s",
-    cursor: "pointer",
-    fontSize: "0.95rem",
-    fontWeight: "600",
-    boxShadow: "0 2px 8px rgba(0, 0, 0, 0.15)",
-    marginRight: "0.5rem",
-  },
   navIcon: {
     height: "1.25rem",
     width: "1.25rem",
@@ -767,23 +750,6 @@ const styles = {
     fontWeight: "600",
     padding: "0.25rem 0.5rem",
     borderRadius: "50px",
-  },
-  // 🆕 Style pour le bouton mobile "Devenir Partenaire"
-  mobileMenuItemPartner: {
-    width: "100%",
-    display: "flex",
-    alignItems: "center",
-    gap: "0.75rem",
-    padding: "0.75rem 1rem",
-    color: "#0A3D62",
-    background: "white",
-    border: "none",
-    borderRadius: "0.5rem",
-    cursor: "pointer",
-    textAlign: "left",
-    fontSize: "1rem",
-    fontWeight: "600",
-    boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
   },
   // 🆕 Style pour le bouton mobile "Devenir Partenaire"
   mobileMenuItemPartner: {

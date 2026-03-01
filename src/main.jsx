@@ -8,7 +8,7 @@ import NotfoundPage from './components/frontend/notfoundpage.jsx';
 import Partnership from './components/frontend/Partnership.jsx';
 import ContactPage from './components/frontend/contactPage.jsx';
 
-import LoginPage from './components/frontend/loginPage.jsx';
+import LoginPage from './components/frontend/LoginPage.jsx';
 import Signin from './components/authentication/signin.jsx';
 import Signup from './components/authentication/signup.jsx';
 
@@ -25,8 +25,8 @@ import './assets/style.scss';
 
 import RequireAuth from './components/common/RequireAuth.jsx';
 import { AuthProvider } from './components/authentication/Auth.jsx';
-import Create from './components/adminInterface/create.jsx';
-import Edit from './components/adminInterface/edit.jsx';
+import Create from './components/adminInterface/Create.jsx';
+import Edit from './components/adminInterface/Edit.jsx';
 import ListeHomes from './components/frontend/ListeHomes.jsx';
 import HomeDetails from './components/common/HomeDetails.jsx';
 import ClientdetailsPage from './components/clientInterface/ClientdetailsPage.jsx';
@@ -34,7 +34,7 @@ import ClientList from './components/adminInterface/ClientsListe.jsx';
 import PartnerLayout from './components/partnerInterface/LayoutPartner.jsx';
 import PartnerDashboard from './components/partnerInterface/PartnerDashboard.jsx';
 
-import PartnerListings from './components/partnerInterface/partnerListings.jsx';
+import PartnerListings from './components/partnerInterface/PartnerListings.jsx';
 import PartnerReservations from './components/partnerInterface/PartnerReservations.jsx';
 import ClientFavoris from './components/clientInterface/ClientFavoris.jsx';
 import GoogleCallback from './components/authentication/GoogleCallback.jsx';

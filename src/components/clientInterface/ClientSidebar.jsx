@@ -1,7 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { useContext } from "react";
-import { Authcontext } from "../authentication/Auth";
 import {
   LayoutDashboard,
   Home,
@@ -16,24 +14,22 @@ import {
 const ClientSidebar = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { logout } = useContext(Authcontext);
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [user, setUser] = useState({ name: "", email: "" });
-
-  useEffect(() => {
+  const [user] = useState(() => {
     const userInfo = localStorage.getItem("userInfo");
     if (userInfo) {
       try {
         const data = JSON.parse(userInfo);
-        setUser({
+        return {
           name: data.name || "Utilisateur",
           email: data.email || "email@gmail.com",
-        });
+        };
       } catch (err) {
         console.error("Erreur parsing userInfo:", err);
       }
     }
-  }, []);
+    return { name: "", email: "" };
+  });
 
   const menuItems = [
     { 
@@ -58,13 +54,6 @@ const ClientSidebar = () => {
 
   const handleLinkClick = (path) => {
     navigate(path);
-  };
-
-  const handleLogout = () => {
-    if (window.confirm("Êtes-vous sûr de vouloir vous déconnecter ?")) {
-      logout();
-      navigate("/");
-    }
   };
 
   const getInitials = (name) => {

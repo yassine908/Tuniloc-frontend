@@ -1,7 +1,7 @@
 // src/common/http.js
 
-export const apiUrl = "http://127.0.0.1:8000/api/";
-export const fileUrl = "http://127.0.0.1:8000/";
+export const apiUrl = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api/";
+export const fileUrl = import.meta.env.VITE_FILE_URL || "http://127.0.0.1:8000/";
 
 /**
  * Récupère le token d'authentification de manière sécurisée

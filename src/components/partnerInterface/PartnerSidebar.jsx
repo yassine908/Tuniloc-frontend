@@ -1,6 +1,5 @@
-import React, { useState, useContext } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Authcontext } from "../authentication/Auth";
 import { 
   LayoutDashboard, 
   Home, 
@@ -19,7 +18,6 @@ import {
 
 const PartnerSidebar = () => {
   const navigate = useNavigate();
-  const { logout } = useContext(Authcontext);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [activeLink, setActiveLink] = useState("dashboard");
 

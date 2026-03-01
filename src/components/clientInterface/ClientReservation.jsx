@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useContext } from "react";
+import React, { useEffect, useState, useContext, useCallback } from "react";
 import { apiUrl, token } from "../common/http";
 import { Authcontext } from "../authentication/Auth";
 import "bootstrap/dist/css/bootstrap.min.css";
@@ -22,7 +22,7 @@ const ClientReservationsPage = () => {
   console.log("Token exists:", !!token());
   console.log("==========================================");
 
-  const loadReservations = async () => {
+  const loadReservations = useCallback(async () => {
     if (!userId) {
       setError("ID utilisateur introuvable");
       setLoading(false);
@@ -61,11 +61,11 @@ const ClientReservationsPage = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [userId]);
 
   useEffect(() => {
     loadReservations();
-  }, [userId]); // Recharger si userId change
+  }, [loadReservations]);
 
   const getStatusBadge = (status) => {
     const statusMap = {

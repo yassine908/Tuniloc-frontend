@@ -1,4 +1,4 @@
-import React, { useState , useEffect } from "react";
+import React, { useRef,useState , useEffect } from "react";
 import { token } from "../common/http.jsx";
 import { useNavigate, useLocation, useSearchParams,Link } from "react-router-dom";
 import { useContext } from "react";
@@ -15,6 +15,7 @@ import {
   Menu,
   X,
   Bell,
+  Briefcase
 } from "lucide-react";
 
 

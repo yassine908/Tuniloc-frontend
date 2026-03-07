@@ -1,190 +1,163 @@
 import React, { useEffect, useState } from "react";
 import { apiUrl, fileUrl } from "../common/http";
 import { Link } from "react-router-dom";
-import "../../css/LatestServices.css";
+import "../../css/ClientInterface/LatestServices.css"; 
 
-/* Heart SVG used for wishlist */
-const HeartIcon = () => (
-    <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M16 28C16 28 3 20 3 11.5A6.5 6.5 0 0 1 16 7.3 6.5 6.5 0 0 1 29 11.5C29 20 16 28 16 28z" />
-    </svg>
-);
-
-/* Pin icon used for location */
-const PinIcon = () => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-         strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
-        <circle cx="12" cy="9" r="2.5" />
-    </svg>
-);
-
-/* Star icon used for rating */
-const StarIcon = () => (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-    </svg>
-);
-
-/* Three placeholder skeleton cards shown while fetching */
+/* ── Skeleton card pendant le chargement ── */
 const SkeletonCard = () => (
-    <div className="lsc-card skeleton-card" aria-hidden="true">
-        <div className="lsc-img-wrap skeleton-img" />
-        <div className="lsc-body">
-            <div className="skel-line skel-w-50" />
-            <div className="skel-line skel-w-80" />
-            <div className="skel-line skel-w-40" />
-            <div className="skel-line skel-w-60 skel-mt" />
-        </div>
+  <div className="col-lg-4 col-md-6">
+    <div className="ls-skeleton-card">
+      <div className="ls-skeleton-img" />
+      <div className="ls-skeleton-body">
+        <div className="ls-skeleton-line ls-skeleton-line--title" />
+        <div className="ls-skeleton-line ls-skeleton-line--price" />
+        <div className="ls-skeleton-line ls-skeleton-line--loc" />
+      </div>
     </div>
+  </div>
 );
+
+/* ── Badge selon la position ── */
+const BADGES = [
+  { cls: "property-badge",      text: "Featured"  },
+  { cls: "property-badge new",  text: "New"       },
+  { cls: "property-badge hot",  text: "Hot Deal"  },
+];
 
 const LatestServices = () => {
-    const [services, setServices] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [saved, setSaved] = useState({});
+  const [services, setServices] = useState([]);
+  const [loading,  setLoading]  = useState(true);
 
-    useEffect(() => {
-        const load = async () => {
-            try {
-                const res = await fetch(apiUrl + "latestServices?limit=3");
-                const data = await res.json();
-                setServices(Array.isArray(data) ? data : (data.data ?? []));
-            } catch {
-                setServices([]);
-            } finally {
-                setLoading(false);
-            }
-        };
-        load();
-    }, []);
+  useEffect(() => {
+    const fetchLatestServices = async () => {
+      try {
+        setLoading(true);
+        const res    = await fetch(`${apiUrl}latestServices?limit=3`);
+        const result = await res.json();
 
-    const toggleSaved = (id, e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        setSaved(prev => ({ ...prev, [id]: !prev[id] }));
+        if (Array.isArray(result))  setServices(result);
+        else if (result.data)       setServices(result.data);
+        else                        setServices([]);
+      } catch (error) {
+        console.error("Erreur LatestServices:", error);
+        setServices([]);
+      } finally {
+        setLoading(false);
+      }
     };
+    fetchLatestServices();
+  }, []);
 
-    return (
-        <section className="lsc-section">
-            <div className="container">
+  return (
+    <section className="section-3 py-5">
+      <div className="container">
 
-                {/* ── Section header ── */}
-                <div className="lsc-header">
-                    <div>
-                        <h2 className="lsc-heading">Séjours populaires</h2>
-                        <p className="lsc-subheading">
-                            Hébergements les plus appréciés par nos clients
-                        </p>
+        {/* ── En-tête de section ── */}
+        <div className="text-center mb-5">
+          <span className="section-tag">AVAILABLE NOW</span>
+          <h2 className="section-title mt-3">
+            Ready-to-Book <em>Stays</em>
+          </h2>
+          <p className="section-description">
+            Explore curated listings available right now, offering comfort,
+            convenience, and verified quality.
+          </p>
+        </div>
+
+        {/* ── Grille ── */}
+        <div className="row g-4">
+
+          {/* Chargement — squelettes */}
+          {loading && (
+            <>
+              <SkeletonCard />
+              <SkeletonCard />
+              <SkeletonCard />
+            </>
+          )}
+
+          {/* Cartes de propriétés */}
+          {!loading && services.length > 0 &&
+            services.map((service, index) => {
+              const badge    = BADGES[index] || BADGES[0];
+              const imgSrc   = `${fileUrl}uploads/services/small/${service.image}`;
+              const fallback = "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=600&q=80";
+              const desc     =
+                service.short_description && service.short_description !== "NULL"
+                  ? service.short_description
+                  : service.content || "Belle propriété disponible à la location.";
+
+              return (
+                <div className="col-lg-4 col-md-6" key={service.id || index}>
+                  <div className="property-card">
+
+                    {/* Image */}
+                    <div className="property-image">
+                      <img
+                        src={imgSrc}
+                        alt={service.title || "Property"}
+                        onError={(e) => { e.target.src = fallback; }}
+                      />
+                      <span className={badge.cls}>{badge.text}</span>
                     </div>
-                    <Link to="/homes" className="lsc-view-all">
-                        Voir tout
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                             strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-                             aria-hidden="true">
-                            <path d="M5 12h14M12 5l7 7-7 7" />
-                        </svg>
-                    </Link>
+
+                    {/* Contenu */}
+                    <div className="property-content">
+                      <div className="property-header">
+                        <h3 className="property-title">{service.title}</h3>
+                        <span className="property-price">
+                          {parseFloat(service.price || 0).toFixed(0)} DT
+                          <span>/mois</span>
+                        </span>
+                      </div>
+                      <p className="property-location">
+                        📍 {service.localisation || service.location || "Tunisie"}
+                      </p>
+                    </div>
+
+                    {/* Overlay au survol */}
+                    <div className="property-overlay">
+                      <p className="overlay-description">
+                        {desc.length > 120 ? desc.slice(0, 120) + "…" : desc}
+                      </p>
+                      <Link to={`/homes`} className="btn-reserve">
+                        Reserve Now
+                      </Link>
+                    </div>
+
+                  </div>
                 </div>
+              );
+            })
+          }
 
-                {/* ── Grid ── */}
-                <div className="lsc-grid">
-                    {loading ? (
-                        [0, 1, 2].map(i => <SkeletonCard key={i} />)
-                    ) : services.length > 0 ? (
-                        services.map((service, index) => (
-                            <Link
-                                to={`/service/${service.id}`}
-                                key={service.id ?? index}
-                                className="lsc-card-link"
-                            >
-                                <article className="lsc-card">
-
-                                    {/* Image block */}
-                                    <div className="lsc-img-wrap">
-                                        {service.images?.[0]?.name ? (
-                                            <img
-                                                className="lsc-img"
-                                                src={`${fileUrl}uploads/services/small/${service.images[0].name}`}
-                                                alt={service.title ?? "Hébergement"}
-                                                onError={e => {
-                                                    e.target.src =
-                                                        "https://placehold.co/600x400/e2e8f0/94a3b8?text=TuniLoc";
-                                                }}
-                                            />
-                                        ) : (
-                                            <div className="lsc-img-placeholder">
-                                                <svg viewBox="0 0 24 24" fill="none"
-                                                     stroke="currentColor" strokeWidth="1.5"
-                                                     aria-hidden="true">
-                                                    <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
-                                                    <polyline points="9 22 9 12 15 12 15 22" />
-                                                </svg>
-                                            </div>
-                                        )}
-
-                                        {/* Wishlist */}
-                                        <button
-                                            className={`lsc-wishlist${saved[service.id] ? " saved" : ""}`}
-                                            onClick={e => toggleSaved(service.id, e)}
-                                            aria-label={saved[service.id] ? "Retirer des favoris" : "Sauvegarder"}
-                                        >
-                                            <HeartIcon />
-                                        </button>
-
-                                        {/* Badges – data-driven only */}
-                                        {service.is_featured && (
-                                            <span className="lsc-badge badge-featured">À&nbsp;la&nbsp;une</span>
-                                        )}
-                                        {!service.is_featured && service.is_new && (
-                                            <span className="lsc-badge badge-new">Nouveau</span>
-                                        )}
-                                    </div>
-
-                                    {/* Card body */}
-                                    <div className="lsc-body">
-                                        {/* Row 1 – location + rating */}
-                                        <div className="lsc-row-top">
-                                            <span className="lsc-location">
-                                                <PinIcon />
-                                                {service.localisation ?? "Tunisie"}
-                                            </span>
-                                            {service.rating && (
-                                                <span className="lsc-rating">
-                                                    <StarIcon />
-                                                    {parseFloat(service.rating).toFixed(1)}
-                                                </span>
-                                            )}
-                                        </div>
-
-                                        {/* Row 2 – title */}
-                                        <h3 className="lsc-title">{service.title}</h3>
-
-                                        {/* Row 3 – type */}
-                                        {service.type && (
-                                            <p className="lsc-type">{service.type}</p>
-                                        )}
-
-                                        {/* Row 4 – price */}
-                                        <div className="lsc-price-row">
-                                            <strong className="lsc-price">{service.price}&nbsp;DT</strong>
-                                            <span className="lsc-period">&nbsp;/&nbsp;mois</span>
-                                        </div>
-                                    </div>
-
-                                </article>
-                            </Link>
-                        ))
-                    ) : (
-                        <div className="lsc-empty">
-                            <p>Aucun hébergement disponible pour le moment.</p>
-                        </div>
-                    )}
-                </div>
-
+          {/* État vide */}
+          {!loading && services.length === 0 && (
+            <div className="col-12">
+              <div className="ls-empty-state">
+                <span className="ls-empty-state__icon">🏡</span>
+                <h4 className="ls-empty-state__title">Aucune propriété disponible</h4>
+                <p className="ls-empty-state__sub">
+                  Revenez bientôt — de nouvelles annonces arrivent régulièrement.
+                </p>
+              </div>
             </div>
-        </section>
-    );
+          )}
+        </div>
+
+        {/* ── Bouton Voir tout ── */}
+        {!loading && services.length > 0 && (
+          <div className="text-center mt-5">
+            <Link to="/homes" className="btn-view-more">
+              View All Properties
+              <span className="arrow-icon">→</span>
+            </Link>
+          </div>
+        )}
+
+      </div>
+    </section>
+  );
 };
 
 export default LatestServices;

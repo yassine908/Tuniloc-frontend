@@ -1,121 +1,163 @@
 import React, { useEffect, useState } from "react";
-import { apiUrl } from "../common/http";
-import { fileUrl } from "../common/http";
+import { apiUrl, fileUrl } from "../common/http";
 import { Link } from "react-router-dom";
+import "../../css/ClientInterface/LatestServices.css"; 
+
+/* ── Skeleton card pendant le chargement ── */
+const SkeletonCard = () => (
+  <div className="col-lg-4 col-md-6">
+    <div className="ls-skeleton-card">
+      <div className="ls-skeleton-img" />
+      <div className="ls-skeleton-body">
+        <div className="ls-skeleton-line ls-skeleton-line--title" />
+        <div className="ls-skeleton-line ls-skeleton-line--price" />
+        <div className="ls-skeleton-line ls-skeleton-line--loc" />
+      </div>
+    </div>
+  </div>
+);
+
+/* ── Badge selon la position ── */
+const BADGES = [
+  { cls: "property-badge",      text: "Featured"  },
+  { cls: "property-badge new",  text: "New"       },
+  { cls: "property-badge hot",  text: "Hot Deal"  },
+];
 
 const LatestServices = () => {
-    const [services, setServices] = useState([]);
-    const [loading, setLoading] = useState(true);
+  const [services, setServices] = useState([]);
+  const [loading,  setLoading]  = useState(true);
 
-    useEffect(() => {
-        const fetchLatestServices = async () => {
-            try {
-                setLoading(true);
-                const res = await fetch(apiUrl + "latestServices?limit=3", {
-                    method: "GET",
-                });
-                const result = await res.json();
-                console.log("API Response:", result);
-                
-                // Gestion flexible de la structure
-                if (Array.isArray(result)) {
-                    setServices(result);
-                } else if (result.data) {
-                    setServices(result.data);
-                } else {
-                    setServices([]);
-                }
-            } catch (error) {
-                console.error("Erreur:", error);
-                setServices([]);
-            } finally {
-                setLoading(false);
-            }
-        };
+  useEffect(() => {
+    const fetchLatestServices = async () => {
+      try {
+        setLoading(true);
+        const res    = await fetch(`${apiUrl}latestServices?limit=3`);
+        const result = await res.json();
 
-        fetchLatestServices();
-    }, []);
-
-    // Fonction pour le badge
-    const getBadgeInfo = (index) => {
-        if (index === 0) return { class: 'property-badge', text: 'Featured' };
-        if (index === 1) return { class: 'property-badge new', text: 'New' };
-        return { class: 'property-badge hot', text: 'Hot Deal' };
+        if (Array.isArray(result))  setServices(result);
+        else if (result.data)       setServices(result.data);
+        else                        setServices([]);
+      } catch (error) {
+        console.error("Erreur LatestServices:", error);
+        setServices([]);
+      } finally {
+        setLoading(false);
+      }
     };
+    fetchLatestServices();
+  }, []);
 
-    return (
-        <section className="section-3 py-5">
-            <div className="container">
-                {/* Section Header */}
-                <div className="text-center mb-5">
-                    <span className="section-tag">AVAILABLE NOW</span>
-                    <h2 className="section-title mt-3">Ready-to-Book Stays</h2>
-                    <p className="section-description">
-                        Explore curated listings available right now, offering comfort, convenience, and verified quality.
-                    </p>
-                </div>
+  return (
+    <section className="section-3 py-5">
+      <div className="container">
 
-                {/* Properties Grid */}
-                <div className="row g-4">
-                    {loading ? (
-                        <div className="col-12 text-center py-5">
-                            <div className="spinner-border text-primary" role="status">
-                                <span className="visually-hidden">Loading...</span>
-                            </div>
-                            <p className="mt-3 text-muted">Chargement des propriétés...</p>
-                        </div>
-                    ) : services && services.length > 0 ? (
-                        services.map((service, index) => {
-                            const badgeInfo = getBadgeInfo(index);
-                            return (
-                                <div className="col-lg-4 col-md-6" key={service.id || index}>
-                                    <div className="property-card">
-                                        <div className="property-image">
-                                            <img 
-                                                src={`${fileUrl}uploads/services/small/${service.image}`}
-                                                alt={service.title || 'Property'}
-                                            />
-                                            <div className={badgeInfo.class}>{badgeInfo.text}</div>
-                                        </div>
-                                        <div className="property-content">
-                                            <div className="property-header">
-                                                <h3 className="property-title">{service.title}</h3>
-                                                <span className="property-price">
-                                                    {service.price} DT<span>/month</span>
-                                                </span>
-                                            </div>
-                                            <p className="property-location">📍 {service.localisation}</p>
-                                            
-                                        </div>
-                                        <div className="property-overlay">
-                                            <p className="overlay-description">
-                                                {service.short_description && service.short_description !== 'NULL' 
-                                                    ? service.short_description 
-                                                    : service.content || 'Belle propriété disponible à la location.'}
-                                            </p>
-                                            <Link to="/homes" className="btn-reserve">Reserve Now</Link>
-                                        </div>
-                                    </div>
-                                </div>
-                            );
-                        })
-                    ) : (
-                        <div className="col-12 text-center py-5">
-                            <p className="text-muted">Aucune propriété disponible pour le moment.</p>
-                        </div>
-                    )}
-                </div>
+        {/* ── En-tête de section ── */}
+        <div className="text-center mb-5">
+          <span className="section-tag">AVAILABLE NOW</span>
+          <h2 className="section-title mt-3">
+            Ready-to-Book <em>Stays</em>
+          </h2>
+          <p className="section-description">
+            Explore curated listings available right now, offering comfort,
+            convenience, and verified quality.
+          </p>
+        </div>
 
-                {/* View More Button */}
-                <div className="text-center mt-5">
-                    <Link to="/homes" className="btn-view-more">
-                        View All Properties
-                        <span className="arrow-icon">→</span>
-                    </Link>
+        {/* ── Grille ── */}
+        <div className="row g-4">
+
+          {/* Chargement — squelettes */}
+          {loading && (
+            <>
+              <SkeletonCard />
+              <SkeletonCard />
+              <SkeletonCard />
+            </>
+          )}
+
+          {/* Cartes de propriétés */}
+          {!loading && services.length > 0 &&
+            services.map((service, index) => {
+              const badge    = BADGES[index] || BADGES[0];
+              const imgSrc   = `${fileUrl}uploads/services/small/${service.image}`;
+              const fallback = "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=600&q=80";
+              const desc     =
+                service.short_description && service.short_description !== "NULL"
+                  ? service.short_description
+                  : service.content || "Belle propriété disponible à la location.";
+
+              return (
+                <div className="col-lg-4 col-md-6" key={service.id || index}>
+                  <div className="property-card">
+
+                    {/* Image */}
+                    <div className="property-image">
+                      <img
+                        src={imgSrc}
+                        alt={service.title || "Property"}
+                        onError={(e) => { e.target.src = fallback; }}
+                      />
+                      <span className={badge.cls}>{badge.text}</span>
+                    </div>
+
+                    {/* Contenu */}
+                    <div className="property-content">
+                      <div className="property-header">
+                        <h3 className="property-title">{service.title}</h3>
+                        <span className="property-price">
+                          {parseFloat(service.price || 0).toFixed(0)} DT
+                          <span>/mois</span>
+                        </span>
+                      </div>
+                      <p className="property-location">
+                        📍 {service.localisation || service.location || "Tunisie"}
+                      </p>
+                    </div>
+
+                    {/* Overlay au survol */}
+                    <div className="property-overlay">
+                      <p className="overlay-description">
+                        {desc.length > 120 ? desc.slice(0, 120) + "…" : desc}
+                      </p>
+                      <Link to={`/homes`} className="btn-reserve">
+                        Reserve Now
+                      </Link>
+                    </div>
+
+                  </div>
                 </div>
+              );
+            })
+          }
+
+          {/* État vide */}
+          {!loading && services.length === 0 && (
+            <div className="col-12">
+              <div className="ls-empty-state">
+                <span className="ls-empty-state__icon">🏡</span>
+                <h4 className="ls-empty-state__title">Aucune propriété disponible</h4>
+                <p className="ls-empty-state__sub">
+                  Revenez bientôt — de nouvelles annonces arrivent régulièrement.
+                </p>
+              </div>
             </div>
-        </section>
-    );
+          )}
+        </div>
+
+        {/* ── Bouton Voir tout ── */}
+        {!loading && services.length > 0 && (
+          <div className="text-center mt-5">
+            <Link to="/homes" className="btn-view-more">
+              View All Properties
+              <span className="arrow-icon">→</span>
+            </Link>
+          </div>
+        )}
+
+      </div>
+    </section>
+  );
 };
 
 export default LatestServices;

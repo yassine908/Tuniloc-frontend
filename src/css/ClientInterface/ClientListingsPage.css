@@ -1,734 +1,161 @@
-/* ========================================
-   Variables CSS pour cohérence
-======================================== */
-:root {
-    --primary: #0A3D62;
-    --primary-light: #3278e0;
-    --primary-gradient: linear-gradient(135deg, #0A3D62 0%, #3278e0 100%);
-    --secondary: #667eea;
-    --secondary-light: #764ba2;
-    --success: #10b981;
-    --warning: #f59e0b;
-    --danger: #ef4444;
-    --gray-50: #f9fafb;
-    --gray-100: #f3f4f6;
-    --gray-200: #e5e7eb;
-    --gray-300: #d1d5db;
-    --gray-400: #9ca3af;
-    --gray-500: #6b7280;
-    --gray-600: #4b5563;
-    --gray-700: #374151;
-    --gray-800: #1f2937;
-    --gray-900: #111827;
-    --white: #ffffff;
-    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
-    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
-    --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.12);
-    --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.15);
-    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    --border-radius: 16px;
+/* ================================================================
+   ClientListingsPage.css  —  Grille des hébergements
+================================================================ */
+@import './variables.css';
+
+/* ── Grille principale ─────────────────────────────────────────── */
+.tl-listings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+/* ── Carte hébergement ─────────────────────────────────────────── */
+.tl-property-card {
+  background: var(--c-surface);
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  border: 1px solid var(--c-border);
+  box-shadow: var(--sh-sm);
+  display: flex; flex-direction: column;
+  position: relative;
+  transition: transform .35s cubic-bezier(.34,1.56,.64,1), box-shadow .3s ease;
+  animation: tl-fade-up .4s ease-out both;
+}
+.tl-property-card:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--sh-xl), var(--sh-glow);
+}
+
+/* ── Zone image ────────────────────────────────────────────────── */
+.tl-property-card__img-link { display: contents; }
+
+.tl-property-card__img-wrap {
+  position: relative; height: 224px; overflow: hidden;
+  background: var(--c-surface2);
+}
+
+.tl-property-card__img {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform .55s cubic-bezier(.4,0,.2,1);
+}
+.tl-property-card:hover .tl-property-card__img { transform: scale(1.08); }
+
+/* Aucune image */
+.tl-property-card__no-img {
+  width: 100%; height: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: .5rem; color: var(--c-muted); font-size: .82rem; font-weight: 500;
+}
+
+/* Badge type (Appartement / Villa / Maison) */
+.tl-property-card__type-badge {
+  position: absolute; bottom: .875rem; left: .875rem;
+  background: rgba(10,61,98,.88);
+  color: #fff; padding: 4px 12px; border-radius: 8px;
+  font-size: .7rem; font-weight: 700; letter-spacing: .3px;
+  backdrop-filter: blur(10px);
+  transition: var(--ease);
+}
+.tl-property-card:hover .tl-property-card__type-badge { background: var(--c-primary); }
+
+/* Badge disponibilité */
+.tl-property-card__avail-badge {
+  position: absolute; bottom: .875rem; right: .875rem;
+  background: rgba(16,185,129,.88);
+  color: #fff; padding: 4px 12px; border-radius: 8px;
+  font-size: .7rem; font-weight: 700;
+  backdrop-filter: blur(10px);
+}
+.tl-property-card__avail-badge--unavailable { background: rgba(239,68,68,.88); }
+
+/* Overlay au survol — "Voir les détails" */
+.tl-property-card__overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(10,61,98,.9), rgba(50,120,224,.85));
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: .6rem; opacity: 0; transition: opacity .32s ease; color: #fff; z-index: 1;
+}
+.tl-property-card:hover .tl-property-card__overlay { opacity: 1; }
+.tl-property-card__overlay svg { transform: scale(.8); transition: transform .3s .05s; }
+.tl-property-card:hover .tl-property-card__overlay svg { transform: scale(1); }
+.tl-property-card__overlay span {
+  font-size: .92rem; font-weight: 700; letter-spacing: .3px;
+  transform: translateY(6px); transition: transform .3s .05s;
+}
+.tl-property-card:hover .tl-property-card__overlay span { transform: translateY(0); }
+
+/* Bouton favori ♥ */
+.tl-property-card__fav {
+  position: absolute; top: .875rem; right: .875rem;
+  width: 38px; height: 38px; border-radius: 50%;
+  background: rgba(255,255,255,.96); border: none;
+  display: flex; align-items: center; justify-content: center;
+  color: #9ca3af; cursor: pointer; z-index: 3;
+  box-shadow: 0 2px 14px rgba(0,0,0,.16);
+  transition: var(--spring);
+}
+.tl-property-card__fav:hover { transform: scale(1.22); color: var(--c-red); }
+.tl-property-card__fav--active {
+  color: var(--c-red) !important;
+  animation: tl-heartbeat .45s ease both;
 }
 
-/* ========================================
-   Loading State - Design Moderne
-======================================== */
-.loading-container {
-    min-height: 60vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1.5rem;
-    background: var(--gray-50);
+/* Bouton retrait favoris */
+.tl-property-card__remove {
+  position: absolute; top: .875rem; right: .875rem;
+  width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(255,255,255,.96); border: none;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--c-red); cursor: pointer; z-index: 3;
+  box-shadow: 0 2px 12px rgba(0,0,0,.14);
+  transition: var(--spring);
 }
+.tl-property-card__remove:hover { transform: scale(1.18); background: var(--c-red-bg); }
 
-.spinner-wrapper {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1.5rem;
+/* ── Corps de la carte ─────────────────────────────────────────── */
+.tl-property-card__body {
+  padding: 1.25rem; flex: 1;
+  display: flex; flex-direction: column; gap: .55rem;
 }
 
-.spinner {
-    width: 60px;
-    height: 60px;
-    border: 4px solid var(--gray-200);
-    border-top: 4px solid var(--primary);
-    border-radius: 50%;
-    animation: spin 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
-    box-shadow: 0 4px 12px rgba(10, 61, 98, 0.15);
+/* Titre */
+.tl-property-card__title {
+  font-size: 1rem; font-weight: 800; color: var(--c-text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  transition: color .2s;
 }
+.tl-property-card:hover .tl-property-card__title { color: var(--c-primary); }
+.tl-dark .tl-property-card:hover .tl-property-card__title { color: var(--c-light); }
 
-@keyframes spin {
-    0% { 
-        transform: rotate(0deg) scale(1);
-    }
-    50% {
-        transform: rotate(180deg) scale(1.1);
-    }
-    100% { 
-        transform: rotate(360deg) scale(1);
-    }
+/* Localisation */
+.tl-property-card__location {
+  display: flex; align-items: center; gap: 4px;
+  font-size: .82rem; color: var(--c-sub); font-weight: 500;
 }
 
-.spinner-wrapper p {
-    color: var(--gray-600);
-    font-size: 1.1rem;
-    font-weight: 500;
-    animation: pulse 1.5s ease-in-out infinite;
+/* Description courte */
+.tl-property-card__desc {
+  font-size: .82rem; color: var(--c-sub); line-height: 1.6; flex: 1;
 }
 
-@keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.6; }
+/* Pied de carte — prix + bouton */
+.tl-property-card__footer {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-top: .875rem;
+  border-top: 1px solid var(--c-border);
+  margin-top: auto; gap: .75rem;
 }
 
-/* ========================================
-   Main Container - Layout Optimisé
-======================================== */
-.listings-page {
-    background: linear-gradient(to bottom, #f9fafb 0%, #ffffff 100%);
-    min-height: 100vh;
-    padding: 2rem 1rem;
+.tl-property-card__price-amount {
+  font-size: 1.55rem; font-weight: 900;
+  background: var(--c-grad);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
+.tl-property-card__price-unit { font-size: .8rem; color: var(--c-sub); font-weight: 500; }
 
-.listings-page .container {
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 0 1rem;
-}
-
-/* ========================================
-   Filters Bar - Header Élégant
-======================================== */
-.filters-bar {
-    background: var(--white);
-    padding: 1.75rem 2rem;
-    border-radius: var(--border-radius);
-    box-shadow: var(--shadow-md);
-    margin-bottom: 2.5rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 1.5rem;
-    border: 1px solid var(--gray-100);
-    position: relative;
-    overflow: hidden;
-}
-
-.filters-bar::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 4px;
-    background: var(--primary-gradient);
-}
-
-.results-count {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    font-size: 1.2rem;
-    font-weight: 600;
-    color: var(--gray-800);
-}
-
-.results-count i {
-    font-size: 1.8rem;
-    color: var(--primary);
-    padding: 0.75rem;
-    background: linear-gradient(135deg, rgba(10, 61, 98, 0.1) 0%, rgba(50, 120, 224, 0.1) 100%);
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.results-count span {
-    background: var(--primary-gradient);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-}
-
-/* ========================================
-   Properties Grid - Layout Responsive
-======================================== */
-.properties-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-    gap: 2rem;
-    animation: fadeInUp 0.6s ease-out;
-}
-
-@keyframes fadeInUp {
-    from {
-        opacity: 0;
-        transform: translateY(30px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-/* ========================================
-   Property Card - Design Premium
-======================================== */
-.property-card {
-    background: var(--white);
-    border-radius: var(--border-radius);
-    overflow: hidden;
-    box-shadow: var(--shadow-sm);
-    transition: var(--transition);
-    border: 1px solid var(--gray-100);
-    position: relative;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-}
-
-.property-card:hover {
-    transform: translateY(-8px);
-    box-shadow: var(--shadow-xl);
-    border-color: var(--primary);
-}
-
-.property-link {
-    text-decoration: none;
-    color: inherit;
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-}
-
-/* ========================================
-   Image Wrapper - Effet Visuel
-======================================== */
-.property-image-wrapper {
-    position: relative;
-    width: 100%;
-    height: 260px;
-    overflow: hidden;
-    background: linear-gradient(135deg, var(--gray-100) 0%, var(--gray-200) 100%);
-}
-
-.property-image {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.property-card:hover .property-image {
-    transform: scale(1.08);
-}
-
-.no-image {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-    background: linear-gradient(135deg, var(--gray-100) 0%, var(--gray-200) 100%);
-}
-
-.no-image i {
-    font-size: 3rem;
-    color: var(--gray-400);
-}
-
-.no-image p {
-    font-size: 0.95rem;
-    color: var(--gray-500);
-    margin: 0;
-}
-
-/* ========================================
-   Badges - Style Moderne
-======================================== */
-.property-badges {
-    position: absolute;
-    top: 1rem;
-    left: 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    z-index: 2;
-}
-
-.badge-type,
-.badge-available {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 1rem;
-    border-radius: 50px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    backdrop-filter: blur(12px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    transition: var(--transition);
-}
-
-.badge-type {
-    background: rgba(10, 61, 98, 0.95);
-    color: var(--white);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-.badge-available {
-    background: rgba(16, 185, 129, 0.95);
-    color: var(--white);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-.badge-type i,
-.badge-available i {
-    font-size: 0.95rem;
-}
-
-/* ========================================
-   Favoris - Bouton Interactif
-======================================== */
-.property-favoris {
-    position: absolute;
-    top: 1rem;
-    right: 70px;
-    z-index: 3;
-}
-
-.badge-favorite {
-    width: 48px;
-    height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(12px);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-    cursor: pointer;
-    transition: var(--transition);
-    border: 2px solid transparent;
-}
-
-.badge-favorite:hover {
-    transform: scale(1.15);
-    background: var(--white);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
-}
-
-.badge-favorite i {
-    font-size: 1.3rem;
-    color: var(--gray-400);
-    transition: var(--transition);
-}
-
-.badge-favorite.favorited {
-    background: rgba(239, 68, 68, 0.1);
-    border-color: var(--danger);
-}
-
-.badge-favorite.favorited i {
-    color: var(--danger);
-    animation: heartBeat 0.4s ease-in-out;
-}
-
-@keyframes heartBeat {
-    0%, 100% { transform: scale(1); }
-    25% { transform: scale(1.3); }
-    50% { transform: scale(0.9); }
-    75% { transform: scale(1.2); }
-}
-
-/* ========================================
-   Hover Overlay - Effet Premium
-======================================== */
-.property-hover-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: linear-gradient(135deg, rgba(10, 61, 98, 0.9) 0%, rgba(50, 120, 224, 0.9) 100%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-    opacity: 0;
-    transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    z-index: 1;
-}
-
-.property-card:hover .property-hover-overlay {
-    opacity: 1;
-}
-
-.property-hover-overlay i {
-    font-size: 3rem;
-    color: var(--white);
-    animation: scaleIn 0.5s ease-out;
-}
-
-.property-hover-overlay span {
-    color: var(--white);
-    font-size: 1.1rem;
-    font-weight: 600;
-    letter-spacing: 0.5px;
-    animation: slideUp 0.5s ease-out;
-}
-
-@keyframes scaleIn {
-    from {
-        transform: scale(0);
-        opacity: 0;
-    }
-    to {
-        transform: scale(1);
-        opacity: 1;
-    }
-}
-
-@keyframes slideUp {
-    from {
-        transform: translateY(20px);
-        opacity: 0;
-    }
-    to {
-        transform: translateY(0);
-        opacity: 1;
-    }
-}
-
-/* ========================================
-   Property Content - Typographie
-======================================== */
-.property-content {
-    padding: 1.75rem;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    flex: 1;
-}
-
-.property-title {
-    font-size: 1.3rem;
-    font-weight: 700;
-    color: var(--gray-900);
-    margin: 0;
-    line-height: 1.4;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    transition: var(--transition);
-}
-
-.property-card:hover .property-title {
-    color: var(--primary);
-}
-
-.property-location {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.95rem;
-    color: var(--gray-600);
-    margin: 0;
-}
-
-.property-location i {
-    color: var(--primary);
-    font-size: 1.1rem;
-}
-
-.property-description {
-    font-size: 0.9rem;
-    color: var(--gray-500);
-    line-height: 1.6;
-    margin: 0;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-
-/* ========================================
-   Property Footer - Prix et CTA
-======================================== */
-.property-footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: auto;
-    padding-top: 1rem;
-    border-top: 1px solid var(--gray-100);
-}
-
-.property-price {
-    display: flex;
-    align-items: baseline;
-    gap: 0.25rem;
-}
-
-.price-amount {
-    font-size: 1.8rem;
-    font-weight: 700;
-    background: var(--primary-gradient);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-}
-
-.price-currency {
-    font-size: 1.2rem;
-    font-weight: 600;
-    color: var(--gray-600);
-}
-
-.price-period {
-    font-size: 0.85rem;
-    color: var(--gray-500);
-}
-
-.btn-view-details {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.75rem 1.5rem;
-    background: var(--primary-gradient);
-    color: var(--white);
-    border-radius: 50px;
-    font-size: 0.9rem;
-    font-weight: 600;
-    transition: var(--transition);
-    box-shadow: 0 4px 12px rgba(10, 61, 98, 0.2);
-}
-
-.property-card:hover .btn-view-details {
-    transform: translateX(4px);
-    box-shadow: 0 6px 16px rgba(10, 61, 98, 0.3);
-}
-
-.btn-view-details i {
-    font-size: 1rem;
-    transition: transform 0.3s ease;
-}
-
-.property-card:hover .btn-view-details i {
-    transform: translateX(4px);
-}
-
-/* ========================================
-   Empty State - Design Amélioré
-======================================== */
-.empty-state {
-    background: var(--white);
-    border-radius: var(--border-radius);
-    padding: 5rem 2rem;
-    text-align: center;
-    box-shadow: var(--shadow-md);
-    border: 2px dashed var(--gray-200);
-    animation: fadeIn 0.5s ease-out;
-}
-
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: scale(0.95);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
-}
-
-.empty-state i {
-    font-size: 6rem;
-    color: var(--gray-300);
-    margin-bottom: 2rem;
-    display: block;
-    animation: float 3s ease-in-out infinite;
-}
-
-@keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-20px); }
-}
-
-.empty-state h3 {
-    font-size: 1.8rem;
-    font-weight: 700;
-    color: var(--gray-800);
-    margin: 0 0 1rem 0;
-}
-
-.empty-state p {
-    color: var(--gray-600);
-    font-size: 1.1rem;
-    margin: 0;
-}
-
-/* ========================================
-   Responsive Design - Mobile First
-======================================== */
-@media (max-width: 1200px) {
-    .properties-grid {
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-        gap: 1.5rem;
-    }
-}
-
-@media (max-width: 992px) {
-    .listings-page {
-        padding: 1.5rem 0.75rem;
-    }
-
-    .filters-bar {
-        padding: 1.5rem 1.5rem;
-        margin-bottom: 2rem;
-    }
-
-    .results-count {
-        font-size: 1.1rem;
-    }
-
-    .results-count i {
-        font-size: 1.5rem;
-        padding: 0.6rem;
-    }
-}
-
-@media (max-width: 768px) {
-    .properties-grid {
-        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-        gap: 1.25rem;
-    }
-
-    .property-image-wrapper {
-        height: 220px;
-    }
-
-    .property-content {
-        padding: 1.5rem;
-    }
-
-    .property-title {
-        font-size: 1.15rem;
-    }
-
-    .price-amount {
-        font-size: 1.6rem;
-    }
-}
-
-@media (max-width: 576px) {
-    .listings-page {
-        padding: 1rem 0.5rem;
-    }
-
-    .filters-bar {
-        padding: 1.25rem 1rem;
-        margin-bottom: 1.5rem;
-    }
-
-    .results-count {
-        font-size: 1rem;
-    }
-
-    .properties-grid {
-        grid-template-columns: 1fr;
-        gap: 1.5rem;
-    }
-
-    .property-image-wrapper {
-        height: 200px;
-    }
-
-    .property-content {
-        padding: 1.25rem;
-        gap: 0.75rem;
-    }
-
-    .property-title {
-        font-size: 1.1rem;
-    }
-
-    .badge-favorite {
-        width: 42px;
-        height: 42px;
-    }
-
-    .badge-favorite i {
-        font-size: 1.15rem;
-    }
-
-    .btn-view-details {
-        padding: 0.625rem 1.25rem;
-        font-size: 0.85rem;
-    }
-
-    .empty-state {
-        padding: 3rem 1.5rem;
-    }
-
-    .empty-state i {
-        font-size: 4rem;
-        margin-bottom: 1.5rem;
-    }
-
-    .empty-state h3 {
-        font-size: 1.4rem;
-    }
-
-    .empty-state p {
-        font-size: 1rem;
-    }
-}
-
-/* ========================================
-   Accessibilité
-======================================== */
-@media (prefers-reduced-motion: reduce) {
-    * {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-    }
-}
-
-/* Focus visible pour l'accessibilité */
-.property-link:focus-visible,
-.badge-favorite:focus-visible,
-.btn-view-details:focus-visible {
-    outline: 3px solid var(--primary);
-    outline-offset: 2px;
-}
-
-/* ========================================
-   Amélioration Progressive
-======================================== */
-@supports (backdrop-filter: blur(10px)) {
-    .badge-type,
-    .badge-available,
-    .badge-favorite {
-        backdrop-filter: blur(12px);
-    }
-}
-
-@supports (-webkit-background-clip: text) {
-    .results-count span,
-    .price-amount {
-        background: var(--primary-gradient);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-    }
+/* ── Responsive ────────────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .tl-listings-grid { grid-template-columns: 1fr; }
 }

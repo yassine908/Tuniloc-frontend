@@ -1,3 +1,263 @@
+/* ================================================================
+   PartnerRequestFlow.css  —  Formulaire Demande de Partenariat
+@import './variables.css';
+
+/* ── Barre d'étapes ────────────────────────────────────────────── */
+.tl-steps-bar {
+  display: flex; align-items: center; justify-content: center;
+  background: var(--c-surface);
+  border-radius: var(--r-xl); padding: 1.6rem 2rem;
+  border: 1px solid var(--c-border); box-shadow: var(--sh-sm);
+  margin-bottom: 2rem;
+  animation: tl-fade-up .3s ease-out;
+}
+
+/* Une étape */
+.tl-step {
+  display: flex; flex-direction: column; align-items: center;
+  gap: .5rem; flex: 1; max-width: 160px;
+}
+
+/* Cercle numéroté */
+.tl-step__circle {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: var(--c-surface2); border: 2px solid var(--c-border);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: .9rem; color: var(--c-muted);
+  transition: var(--spring); position: relative;
+}
+/* Halo pour l'étape active */
+.tl-step--active .tl-step__circle::after {
+  content: '';
+  position: absolute; inset: -5px; border-radius: 50%;
+  background: rgba(50,120,224,.18);
+  animation: tl-pulse-ring 1.6s ease-out infinite;
+}
+
+.tl-step--active .tl-step__circle {
+  background: var(--c-grad);
+  border-color: transparent; color: #fff;
+  box-shadow: 0 4px 18px rgba(10,61,98,.32);
+  transform: scale(1.12);
+}
+.tl-step--done .tl-step__circle {
+  background: rgba(16,185,129,.12);
+  border-color: var(--c-green); color: var(--c-green);
+}
+
+/* Label de l'étape */
+.tl-step__label {
+  font-size: .78rem; font-weight: 700; color: var(--c-muted);
+  white-space: nowrap; transition: color .25s;
+}
+.tl-step--active .tl-step__label { color: var(--c-primary); }
+.tl-dark  .tl-step--active .tl-step__label { color: var(--c-light); }
+.tl-step--done .tl-step__label  { color: var(--c-green); }
+
+/* Ligne de connexion */
+.tl-step__line {
+  flex: 1; height: 2px;
+  background: var(--c-border); max-width: 90px;
+  margin-bottom: 26px;
+  transition: background .4s;
+}
+.tl-step__line--done { background: var(--c-green); }
+
+/* ── Contenu d'une étape ───────────────────────────────────────── */
+.tl-step-content { margin-bottom: 2rem; animation: tl-scale-in .3s ease-out; }
+
+.tl-step-content__title {
+  font-size: 1.35rem; font-weight: 900; color: var(--c-text);
+  letter-spacing: -.4px; margin-bottom: 5px;
+}
+.tl-step-content__sub {
+  color: var(--c-sub); font-size: .875rem; margin-bottom: 1.75rem; font-weight: 500;
+}
+
+/* ── Grille de formulaire ──────────────────────────────────────── */
+.tl-partner-form-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem;
+}
+
+/* Champ individuel */
+.tl-field { display: flex; flex-direction: column; }
+.tl-field--full { grid-column: 1 / -1; }
+
+.tl-field__label {
+  display: block; font-size: .72rem; font-weight: 800;
+  color: var(--c-sub); margin-bottom: .5rem;
+  text-transform: uppercase; letter-spacing: .5px;
+}
+
+.tl-field__error {
+  display: block; color: var(--c-red); font-size: .78rem;
+  margin-top: 5px; font-weight: 600;
+  animation: tl-fade-up .2s ease-out;
+}
+
+/* Input / Textarea */
+.tl-input {
+  width: 100%;
+  background: var(--c-surface2); border: 1.5px solid var(--c-border);
+  border-radius: var(--r-md); padding: .78rem 1rem;
+  color: var(--c-text); font-size: .9rem; outline: none;
+  transition: var(--ease);
+}
+.tl-input:focus {
+  border-color: var(--c-light);
+  box-shadow: 0 0 0 3px rgba(50,120,224,.12);
+  background: var(--c-surface);
+}
+.tl-input--error { border-color: var(--c-red); }
+.tl-input--error:focus { box-shadow: 0 0 0 3px rgba(239,68,68,.12); }
+.tl-input--textarea { resize: vertical; min-height: 88px; line-height: 1.6; }
+
+/* ── Zone d'upload ─────────────────────────────────────────────── */
+.tl-upload {
+  display: block;
+  border: 2px dashed var(--c-border);
+  border-radius: var(--r-lg); cursor: pointer;
+  transition: var(--ease); background: transparent;
+}
+.tl-upload:hover {
+  border-color: var(--c-light);
+  background: var(--c-grad-soft);
+  transform: scale(1.01);
+}
+.tl-upload--error { border-color: var(--c-red); }
+
+.tl-upload__content {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 2.5rem 1.5rem; gap: .5rem;
+}
+.tl-upload__text { font-weight: 700; font-size: .9rem; color: var(--c-text); }
+.tl-upload__hint { font-size: .78rem; color: var(--c-muted); }
+
+/* Aperçu du fichier */
+.tl-file-preview {
+  position: relative; border: 1.5px solid var(--c-border);
+  border-radius: var(--r-lg); padding: .9rem;
+  background: var(--c-surface2);
+  animation: tl-scale-in .25s cubic-bezier(.34,1.56,.64,1);
+}
+.tl-file-preview__img {
+  width: 100%; max-height: 190px; object-fit: contain;
+  border-radius: var(--r-md);
+}
+.tl-file-preview__pdf {
+  display: flex; align-items: center; gap: .75rem;
+  color: var(--c-text); font-weight: 600; padding: .5rem; font-size: .875rem;
+}
+.tl-file-preview__remove {
+  position: absolute; top: .55rem; right: .55rem;
+  width: 28px; height: 28px; background: var(--c-red);
+  color: #fff; border: none; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: var(--spring); font-size: .8rem;
+}
+.tl-file-preview__remove:hover { transform: scale(1.2) rotate(90deg); }
+
+/* ── Récapitulatif étape 3 ─────────────────────────────────────── */
+.tl-summary-block {
+  background: var(--c-surface2); border-radius: var(--r-lg);
+  padding: 1.3rem; margin-bottom: 1.1rem;
+  border-left: 4px solid var(--c-primary);
+  animation: tl-slide-r .3s ease-out both;
+}
+.tl-dark .tl-summary-block { border-left-color: var(--c-light); }
+.tl-summary-block:nth-child(2) { animation-delay: 80ms; }
+
+.tl-summary-block__title {
+  font-weight: 800; font-size: .9rem; color: var(--c-text); margin-bottom: 1rem;
+}
+.tl-summary-row {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  padding: .6rem 0; border-bottom: 1px solid var(--c-border); gap: 1rem;
+}
+.tl-summary-row:last-child { border-bottom: none; }
+.tl-summary-row__label { font-size: .82rem; color: var(--c-sub); font-weight: 500; flex-shrink: 0; }
+.tl-summary-row__value { font-size: .875rem; font-weight: 700; color: var(--c-text); text-align: right; }
+
+/* Note de sécurité */
+.tl-security-note {
+  display: flex; align-items: center; gap: .6rem;
+  padding: .9rem 1.1rem;
+  background: rgba(16,185,129,.07); border: 1px solid rgba(16,185,129,.2);
+  border-radius: var(--r-md); color: #065f46; font-size: .84rem; font-weight: 600;
+  margin-top: 1rem;
+  animation: tl-fade-up .3s ease-out .2s both;
+}
+.tl-dark .tl-security-note { color: #34d399; }
+
+/* Boutons d'étapes */
+.tl-step-actions {
+  display: flex; justify-content: flex-end; gap: .875rem;
+  padding-top: 1.5rem; border-top: 1px solid var(--c-border);
+}
+
+/* ── Carte statut demande existante ────────────────────────────── */
+.tl-partner-status__header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-bottom: 1.25rem; border-bottom: 1px solid var(--c-border); margin-bottom: 1.5rem;
+}
+.tl-partner-status__title {
+  font-size: 1.25rem; font-weight: 900; color: var(--c-text); letter-spacing: -.3px;
+}
+.tl-partner-status__row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: .85rem 0; border-bottom: 1px solid var(--c-border); gap: 1rem;
+}
+.tl-partner-status__row:last-child { border-bottom: none; }
+.tl-partner-status__row-label { color: var(--c-sub); font-size: .875rem; font-weight: 500; }
+.tl-partner-status__row-value { font-weight: 700; color: var(--c-text); text-align: right; }
+
+.tl-partner-status__msg {
+  padding: 1rem 1.25rem; border-radius: var(--r-md);
+  font-size: .875rem; line-height: 1.55; margin-bottom: 1rem;
+}
+.tl-partner-status__msg--info {
+  background: var(--c-grad-soft); border: 1px solid var(--c-border2); color: var(--c-primary);
+}
+.tl-dark .tl-partner-status__msg--info { color: var(--c-light); }
+.tl-partner-status__msg--success {
+  background: var(--c-green-bg); border: 1px solid rgba(16,185,129,.22); color: #065f46;
+}
+.tl-dark .tl-partner-status__msg--success { color: #34d399; }
+.tl-partner-status__msg--danger {
+  background: var(--c-red-bg); border: 1px solid rgba(239,68,68,.22); color: var(--c-red);
+}
+
+.tl-partner-status__doc-item {
+  padding: .75rem 1rem; background: var(--c-surface2);
+  border-radius: var(--r-md); margin-bottom: .45rem;
+  color: var(--c-sub); font-size: .85rem; font-weight: 500;
+  border: 1px solid var(--c-border);
+  transition: var(--ease);
+}
+.tl-partner-status__doc-item:hover { background: var(--c-surface3); }
+
+/* ── Écran de succès ───────────────────────────────────────────── */
+.tl-partner-success {
+  text-align: center; max-width: 480px; margin: 0 auto;
+  padding: 3.5rem 2rem;
+  display: flex; flex-direction: column; align-items: center; gap: 1rem;
+}
+.tl-partner-success__icon {
+  font-size: 4.5rem;
+  animation: tl-bounce-in .6s cubic-bezier(.34,1.56,.64,1);
+}
+.tl-partner-success__title {
+  font-size: 1.65rem; font-weight: 900; color: var(--c-text); letter-spacing: -.5px;
+}
+.tl-partner-success__sub { color: var(--c-sub); line-height: 1.7; font-size: .95rem; }
+.tl-partner-success__security { color: var(--c-green); font-size: .82rem; font-weight: 700; }
+
+/* ── Responsive ────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .tl-partner-form-grid { grid-template-columns: 1fr; }
+  .tl-steps-bar { padding: 1.1rem; }
+  .tl-step__label { display: none; }
+  .tl-step__line { max-width: 30px; }
 /* ========================================
    PARTNER REQUEST FLOW - STYLES TUNILOC
    🆕 MODIFICATIONS:

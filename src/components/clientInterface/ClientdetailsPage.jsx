@@ -1,440 +1,355 @@
-import React, { useState, useEffect, useContext } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
-import { Authcontext } from "../authentication/Auth";
-import { apiUrl, fileUrl } from "../common/http";
-import "../../css/ClientInterface/ClientDetailsPage.css";
+import React, { useEffect, useState, useContext } from "react";
+import { useParams, useNavigate, useOutletContext } from "react-router-dom";
 import { toast } from "react-toastify";
+import { apiUrl, fileUrl, token } from "../common/http";
+import { Authcontext } from "../authentication/Auth";
+import "../../css/ClientInterface/ClientDetailsPage.css";
 
-const ClientdeatilsPage = () => {
-    const params = useParams();
-    const navigate = useNavigate();
-    const { user } = useContext(Authcontext);
-    
-    const [homeDetails, setHomeDetails] = useState(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-    const [nbMois, setNbMois] = useState(1);
-    const [reserving, setReserving] = useState(false);
-    const [lightbox, setLightbox] = useState({ open: false, index: 0 });
+const ClientDetailsPage = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { user } = useContext(Authcontext);
+  const { darkMode } = useOutletContext?.() || {};
 
-    const openLightbox = (index) => setLightbox({ open: true, index });
-    const closeLightbox = () => setLightbox({ open: false, index: 0 });
-    const prevImg = (total) => setLightbox(lb => ({ ...lb, index: (lb.index - 1 + total) % total }));
-    const nextImg = (total) => setLightbox(lb => ({ ...lb, index: (lb.index + 1) % total }));
+  const [service, setService] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [months, setMonths] = useState(1);
+  const [booking, setBooking] = useState(false);
+  const [booked, setBooked] = useState(false);
 
-    const fetchHome = async () => {
-        try {
-            setLoading(true);
-            const res = await fetch(`${apiUrl}service-detail/${params.id}`, {
-                method: 'GET'
-            });
-
-            if (!res.ok) {
-                throw new Error('Hébergement non trouvé');
-            }
-
-            const result = await res.json();
-
-            if (result.status === true) {
-                setHomeDetails(result.data);
-            } else {
-                setError('Hébergement non trouvé');
-            }
-        } catch (error) {
-            console.error('Error fetching home details:', error);
-            setError('Erreur lors du chargement');
-        } finally {
-            setLoading(false);
-        }
+  useEffect(() => {
+    const load = async () => {
+      setLoading(true);
+      try {
+        const res = await fetch(`${apiUrl}service-detail/${id}`, {
+          headers: { Accept: "application/json", Authorization: "Bearer " + token() },
+        });
+        const data = await res.json();
+        setService(data.data || data);
+      } catch {}
+      setLoading(false);
     };
+    load();
+  }, [id]);
 
-    useEffect(() => {
-        fetchHome();
-    }, [params.id]);
+  const isAvailable =
+    service &&
+    service.availability !== 0 &&
+    service.availability !== false &&
+    service.availability !== "unavailable";
 
-    const reserveHome = async () => {
-        if (!user || !user.id) {
-            alert('Veuillez vous connecter pour réserver cet hébergement');
-            navigate('/auth/signin', { state: { from: `/homes/${params.id}` } });
-            return;
-        }
+  const pricePerMonth = parseFloat(service?.price || 0);
+  const totalPrice = (pricePerMonth * months).toFixed(2);
 
-        try {
-            setReserving(true);
-            
-            const token = user.token || localStorage.getItem('token') || localStorage.getItem('auth_token');
-            const headers = {
-                'Content-Type': 'application/json',
-            };
-            
-            if (token) {
-                headers['Authorization'] = `Bearer ${token}`;
-            }
-
-            const res = await fetch(`${apiUrl}reserve/${params.id}`, {
-                method: 'POST',
-                headers: headers,
-                body: JSON.stringify({
-                    user_id: parseInt(user.id),
-                    nb_mois: nbMois
-                })
-            });
-            
-            const result = await res.json();
-            
-            if (result.status === true) {
-                toast.success(' Hébergement réservé avec succès !');
-                
-            } else {
-                alert(`❌ ${result.message || 'Échec de la réservation. Veuillez réessayer.'}`);
-            }
-        } catch (error) {
-            console.error('Error reserving home:', error);
-            toast.error(' Erreur lors de la réservation. Veuillez réessayer.');
-        } finally {
-            setReserving(false);
-        }
-    };
-
-    const translateType = (type) => {
-        const translations = {
-            apartment: "Appartement",
-            house: "Maison",
-            villa: "Villa",
-        };
-        return translations[type] || type;
-    };
-
-    const calculateTotalPrice = () => {
-        if (!homeDetails) return 0;
-        return homeDetails.price * nbMois;
-    };
-
-    if (loading) {
-        return (
-            <div className="loading-container">
-                <div className="spinner-wrapper">
-                    <div className="spinner"></div>
-                    <p>Chargement des détails...</p>
-                </div>
-            </div>
-        );
+  const handleReserve = async () => {
+    if (!user?.id) { toast.error("Vous devez être connecté pour réserver."); return; }
+    if (!isAvailable) { toast.warning("Ce logement n'est pas disponible."); return; }
+    setBooking(true);
+    try {
+      const res = await fetch(`${apiUrl}reserve/${id}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+          Authorization: "Bearer " + token(),
+        },
+        body: JSON.stringify({ user_id: user.id, nb_mois: months }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Erreur lors de la réservation");
+      setBooked(true);
+      toast.success("🎉 Réservation effectuée avec succès !");
+    } catch (err) {
+      toast.error(err.message || "Une erreur est survenue.");
+    } finally {
+      setBooking(false);
     }
+  };
 
-    if (error || !homeDetails) {
-        return (
-            <div className="error-container">
-                <div className="error-content">
-                    <i className="bi bi-exclamation-triangle error-icon"></i>
-                    <h2>Hébergement non trouvé</h2>
-                    <p>L'hébergement que vous recherchez n'existe pas ou a été supprimé.</p>
-                    <Link to="/clienthomepage" className="btn-primary">
-                        <i className="bi bi-arrow-left"></i>
-                        Retour aux hébergements
-                    </Link>
-                </div>
-            </div>
-        );
-    }
+  const FEATURES = service
+    ? [
+        service.rooms     && { emoji: "🛏️", label: "Chambres",      value: `${service.rooms} chambre${service.rooms > 1 ? "s" : ""}` },
+        service.bathrooms && { emoji: "🚿", label: "Salles de bain", value: `${service.bathrooms} sdb` },
+        service.surface   && { emoji: "📐", label: "Superficie",     value: `${service.surface} m²` },
+        service.floor     && { emoji: "🏢", label: "Étage",          value: service.floor },
+        service.parking   && { emoji: "🚗", label: "Parking",        value: "Inclus" },
+        service.wifi      && { emoji: "📶", label: "WiFi",           value: "Disponible" },
+        service.pool      && { emoji: "🏊", label: "Piscine",        value: "Oui" },
+        service.type      && { emoji: "🏷️", label: "Type",           value: service.type },
+      ].filter(Boolean)
+    : [];
 
+  if (loading) {
     return (
-        <>
-            
+      <div className={`tl-page${darkMode ? " tl-dark" : ""}`}>
+        <div className="tl-details-layout">
+          <div className="tl-details-main">
+            <div className="tl-skeleton" style={{ height: 460, borderRadius: 20 }} />
+            <div className="tl-card">
+              <div className="tl-skeleton" style={{ height: 28, width: "60%", marginBottom: 12 }} />
+              <div className="tl-skeleton" style={{ height: 14, width: "40%" }} />
+            </div>
+          </div>
+          <div className="tl-details-sidebar">
+            <div className="tl-card">
+              <div className="tl-skeleton" style={{ height: 200 }} />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
-            <div className="home-details-page">
-                <div className="container">
-                    <div className="row g-4">
-                        <div className="col-lg-8">
-                            {/* ── Gallery ── */}
-                            {(() => {
-                                const imgs = homeDetails.images ?? [];
-                                const count = imgs.length;
-                                const badges = (
-                                    <div className="image-badges">
-                                        <span className="badge-type"><i className="bi bi-building"></i> {translateType(homeDetails.type)}</span>
-                                        {homeDetails.availability === 'available'
-                                            ? <span className="badge-available"><i className="bi bi-check-circle"></i> Disponible</span>
-                                            : <span className="badge-reserved"><i className="bi bi-x-circle"></i> Réservé</span>}
-                                    </div>
-                                );
-                                if (count === 0) {
-                                    return (
-                                        <div className="main-image-container">
-                                            <div className="no-image-placeholder"><i className="bi bi-image"></i><p>Aucune image disponible</p></div>
-                                            {badges}
-                                        </div>
-                                    );
-                                }
-                                if (count === 1) {
-                                    return (
-                                        <div className="main-image-container">
-                                            <img src={`${fileUrl}uploads/services/large/${imgs[0].name}`} alt={homeDetails.title}
-                                                className="main-image" style={{ cursor: 'pointer' }}
-                                                onClick={() => openLightbox(0)}
-                                                onError={e => { e.target.src = 'https://via.placeholder.com/800x500?text=Image+Non+Disponible'; }} />
-                                            {badges}
-                                        </div>
-                                    );
-                                }
-                                if (count <= 3) {
-                                    return (
-                                        <div className={`cdp-gallery-row cdp-gallery-${count}`}>
-                                            {imgs.map((img, i) => (
-                                                <div key={img.id} className="cdp-gallery-cell" onClick={() => openLightbox(i)}>
-                                                    <img src={`${fileUrl}uploads/services/large/${img.name}`} alt={`Photo ${i + 1}`}
-                                                        onError={e => { e.target.src = 'https://via.placeholder.com/800x500?text=Photo'; }} />
-                                                </div>
-                                            ))}
-                                            {badges}
-                                        </div>
-                                    );
-                                }
-                                return (
-                                    <div className="cdp-gallery-airbnb">
-                                        <div className="cdp-gallery-main" onClick={() => openLightbox(0)}>
-                                            <img src={`${fileUrl}uploads/services/large/${imgs[0].name}`} alt="Photo principale"
-                                                onError={e => { e.target.src = 'https://via.placeholder.com/800x500?text=Photo'; }} />
-                                        </div>
-                                        <div className="cdp-gallery-grid">
-                                            {imgs.slice(1, 5).map((img, i) => (
-                                                <div key={img.id} className="cdp-gallery-cell" onClick={() => openLightbox(i + 1)}>
-                                                    <img src={`${fileUrl}uploads/services/large/${img.name}`} alt={`Photo ${i + 2}`}
-                                                        onError={e => { e.target.src = 'https://via.placeholder.com/800x500?text=Photo'; }} />
-                                                    {i === 3 && count > 5 && (
-                                                        <div className="cdp-gallery-more">+{count - 5} photos</div>
-                                                    )}
-                                                </div>
-                                            ))}
-                                        </div>
-                                        {badges}
-                                        <button className="cdp-gallery-all-btn" onClick={() => openLightbox(0)}>
-                                            <i className="bi bi-grid-3x2-gap"></i> Voir toutes les photos ({count})
-                                        </button>
-                                    </div>
-                                );
-                            })()}
+  if (!service) {
+    return (
+      <div className={`tl-page${darkMode ? " tl-dark" : ""}`}>
+        <div className="tl-card">
+          <div className="tl-state-center">
+            <span style={{ fontSize: "3.5rem" }}>🔍</span>
+            <h3 style={{ fontWeight: 800, color: "var(--c-text)" }}>Hébergement introuvable</h3>
+            <button className="tl-btn tl-btn--primary" onClick={() => navigate("/client/clienthomepage")}>
+              Retour aux hébergements
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
-                            <div className="property-info-card">
-                                <div className="property-header">
-                                    <div className="property-title-wrapper">
-                                        <h1 className="property-title">{homeDetails.title}</h1>
-                                        <p className="property-location">
-                                            <i className="bi bi-geo-alt-fill"></i>
-                                            {homeDetails.localisation}
-                                        </p>
-                                    </div>
-                                    <div className="property-price-tag">
-                                        <span className="price-amount">{homeDetails.price}</span>
-                                        <span className="price-currency">DT</span>
-                                        <span className="price-period">/mois</span>
-                                    </div>
-                                </div>
+  return (
+    <div className={`tl-page${darkMode ? " tl-dark" : ""}`}>
+      {/* Retour */}
+      <div style={{ marginBottom: "1.25rem" }}>
+        <button className="tl-btn tl-btn--ghost tl-btn--sm" onClick={() => navigate(-1)}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="14" height="14">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+          Retour
+        </button>
+      </div>
 
-                                {homeDetails.short_description && (
-                                    <div className="short-description">
-                                        <p>{homeDetails.short_description}</p>
-                                    </div>
-                                )}
+      <div className="tl-details-layout">
+        {/* ── Colonne principale ── */}
+        <div className="tl-details-main">
 
-                                <div className="full-description">
-                                    <h3 className="section-title">
-                                        <i className="bi bi-text-paragraph"></i>
-                                        Description complète
-                                    </h3>
-                                    <div 
-                                        className="description-content"
-                                        dangerouslySetInnerHTML={{ 
-                                            __html: homeDetails.full_description || homeDetails.content || 'Aucune description disponible.' 
-                                        }}
-                                    />
-                                </div>
+          {/* Héro image */}
+          <div className="tl-details-hero">
+            {service.image ? (
+              <img
+                className="tl-details-hero__img"
+                src={`${fileUrl}uploads/services/large/${service.image}`}
+                alt={service.title}
+                onError={(e) => { e.target.style.display = "none"; }}
+              />
+            ) : (
+              <div className="tl-details-hero__placeholder">
+                <span style={{ fontSize: "4rem" }}>🏠</span>
+                <span>Aucune photo disponible</span>
+              </div>
+            )}
+            <div className="tl-details-hero__badges">
+              {service.type && (
+                <span className="tl-badge" style={{ background: "rgba(10,61,98,.88)", color: "#fff" }}>
+                  {service.type}
+                </span>
+              )}
+              <span className="tl-badge" style={{
+                background: isAvailable ? "rgba(16,185,129,.88)" : "rgba(239,68,68,.88)",
+                color: "#fff"
+              }}>
+                {isAvailable ? "✓ Disponible" : "✗ Indisponible"}
+              </span>
+            </div>
+          </div>
 
-                                <div className="property-features">
-                                    <h3 className="section-title">
-                                        <i className="bi bi-star-fill"></i>
-                                        Caractéristiques
-                                    </h3>
-                                    <div className="features-grid">
-                                        <div className="feature-item">
-                                            <i className="bi bi-house-door-fill"></i>
-                                            <div>
-                                                <span className="feature-label">Type</span>
-                                                <span className="feature-value">{translateType(homeDetails.type)}</span>
-                                            </div>
-                                        </div>
-                                        <div className="feature-item">
-                                            <i className="bi bi-geo-alt-fill"></i>
-                                            <div>
-                                                <span className="feature-label">Localisation</span>
-                                                <span className="feature-value">{homeDetails.localisation}</span>
-                                            </div>
-                                        </div>
-                                        <div className="feature-item">
-                                            <i className="bi bi-cash-coin"></i>
-                                            <div>
-                                                <span className="feature-label">Prix mensuel</span>
-                                                <span className="feature-value">{homeDetails.price} DT</span>
-                                            </div>
-                                        </div>
-                                        <div className="feature-item">
-                                            <i className={`bi ${homeDetails.availability === 'available' ? 'bi-check-circle-fill text-success' : 'bi-x-circle-fill text-danger'}`}></i>
-                                            <div>
-                                                <span className="feature-label">Disponibilité</span>
-                                                <span className="feature-value">
-                                                    {homeDetails.availability === 'available' ? 'Disponible' : 'Réservé'}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="col-lg-4">
-                            <div className="reservation-card sticky-card">
-                                <div className="card-header">
-                                    <h3>
-                                        <i className="bi bi-calendar-check"></i>
-                                        Réserver cet hébergement
-                                    </h3>
-                                </div>
-                                <div className="card-body">
-                                    <div className="price-display">
-                                        <div className="price-wrapper">
-                                            <span className="price">{homeDetails.price}</span>
-                                            <span className="currency">DT</span>
-                                        </div>
-                                        <span className="period">par mois</span>
-                                    </div>
-
-                                    {homeDetails.availability === 'available' ? (
-                                        <>
-                                            <div className="form-group">
-                                                <label className="form-label">
-                                                    <i className="bi bi-calendar3"></i>
-                                                    Nombre de mois
-                                                </label>
-                                                <select 
-                                                    className="form-select"
-                                                    value={nbMois}
-                                                    onChange={(e) => setNbMois(parseInt(e.target.value))}
-                                                    disabled={reserving}
-                                                >
-                                                    {[...Array(12)].map((_, i) => (
-                                                        <option key={i + 1} value={i + 1}>
-                                                            {i + 1} {i === 0 ? 'mois' : 'mois'}
-                                                        </option>
-                                                    ))}
-                                                </select>
-                                            </div>
-
-                                            <div className="price-breakdown">
-                                                <div className="breakdown-row">
-                                                    <span>Prix mensuel</span>
-                                                    <span>{homeDetails.price} DT</span>
-                                                </div>
-                                                <div className="breakdown-row">
-                                                    <span>Durée</span>
-                                                    <span>{nbMois} mois</span>
-                                                </div>
-                                                <div className="breakdown-divider"></div>
-                                                <div className="breakdown-row total">
-                                                    <span>Total</span>
-                                                    <span>{calculateTotalPrice()} DT</span>
-                                                </div>
-                                            </div>
-
-                                            <button
-                                                onClick={reserveHome}
-                                                className="btn-reserve"
-                                                disabled={reserving || !user}
-                                            >
-                                                {reserving ? (
-                                                    <>
-                                                        <span className="spinner-sm"></span>
-                                                        Réservation en cours...
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        <i className="bi bi-check-circle"></i>
-                                                        Réserver Maintenant
-                                                    </>
-                                                )}
-                                            </button>
-                                            
-                                            {!user ? (
-                                                <div className="info-box info">
-                                                    <i className="bi bi-info-circle"></i>
-                                                    <span>
-                                                        <Link to="/auth/signin" className="auth-link">
-                                                            Connectez-vous
-                                                        </Link> pour réserver
-                                                    </span>
-                                                </div>
-                                            ) : (
-                                                <div className="info-box success">
-                                                    <i className="bi bi-person-check"></i>
-                                                    <span>{user.email || `User #${user.id}`}</span>
-                                                </div>
-                                            )}
-                                        </>
-                                    ) : (
-                                        <div className="not-available">
-                                            <i className="bi bi-x-circle-fill"></i>
-                                            <p className="not-available-title">Hébergement réservé</p>
-                                            <p className="not-available-text">Cet hébergement n'est plus disponible. Il a déjà été réservé.</p>
-                                            <Link to="/homes" className="btn-back-to-homes">
-                                                <i className="bi bi-search"></i>
-                                                Voir d'autres hébergements
-                                            </Link>
-                                        </div>
-                                    )}
-
-                                    <div className="contact-section">
-                                        <h4>
-                                            <i className="bi bi-headset"></i>
-                                            Besoin d'aide ?
-                                        </h4>
-                                        <div className="contact-links">
-                                            <a href="tel:+21612345678" className="contact-link">
-                                                <i className="bi bi-telephone-fill"></i>
-                                                <span>+216 92037668</span>
-                                            </a>
-                                            <a href="mailto:contact@tuniloc.tn" className="contact-link">
-                                                <i className="bi bi-envelope-fill"></i>
-                                                <span>yassin@tuniloc.tn</span>
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            
-                        </div>
-                    </div>
-                </div>
+          {/* Info principale */}
+          <div className="tl-card">
+            <div className="tl-details-info-header">
+              <div>
+                <h1 className="tl-details-title">{service.title}</h1>
+                {service.location && (
+                  <p className="tl-details-location">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="14" height="14">
+                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" />
+                    </svg>
+                    {service.location}
+                  </p>
+                )}
+              </div>
+              <div className="tl-details-price-tag">
+                <span className="tl-details-price-amount">{pricePerMonth.toFixed(0)} DT</span>
+                <span className="tl-details-price-period">par mois</span>
+              </div>
             </div>
 
-            {/* Lightbox */}
-            {lightbox.open && (() => {
-                const imgs = homeDetails.images ?? [];
-                const total = imgs.length;
-                return (
-                    <div className="cdp-lightbox" onClick={closeLightbox}>
-                        <button className="cdp-lb-close" onClick={closeLightbox}><i className="bi bi-x-lg"></i></button>
-                        <button className="cdp-lb-prev" onClick={e => { e.stopPropagation(); prevImg(total); }}><i className="bi bi-chevron-left"></i></button>
-                        <div className="cdp-lb-img-wrap" onClick={e => e.stopPropagation()}>
-                            <img src={`${fileUrl}uploads/services/large/${imgs[lightbox.index].name}`}
-                                alt={`Photo ${lightbox.index + 1}`}
-                                onError={e => { e.target.src = 'https://placehold.co/1200x800/0A3D62/ffffff?text=Photo'; }} />
-                            <div className="cdp-lb-counter">{lightbox.index + 1} / {total}</div>
-                        </div>
-                        <button className="cdp-lb-next" onClick={e => { e.stopPropagation(); nextImg(total); }}><i className="bi bi-chevron-right"></i></button>
+            {/* Description courte */}
+            {service.short_description && (
+              <div className="tl-details-short-desc">
+                {service.short_description}
+              </div>
+            )}
+
+            {/* Caractéristiques */}
+            {FEATURES.length > 0 && (
+              <div className="tl-details-section">
+                <h2 className="tl-details-section-title">✨ Caractéristiques</h2>
+                <div className="tl-features-grid">
+                  {FEATURES.map((f, i) => (
+                    <div key={i} className="tl-feature-item">
+                      <span className="tl-feature-item__emoji">{f.emoji}</span>
+                      <div>
+                        <p className="tl-feature-item__label">{f.label}</p>
+                        <p className="tl-feature-item__value">{f.value}</p>
+                      </div>
                     </div>
-                );
-            })()}
-        </>
-    );
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Description complète */}
+            {service.description && (
+              <div className="tl-details-section">
+                <h2 className="tl-details-section-title">📋 Description</h2>
+                <div className="tl-details-desc-content">
+                  {service.description.split("\n").map((p, i) => <p key={i}>{p}</p>)}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* ── Sidebar réservation ── */}
+        <div className="tl-details-sidebar">
+          <div className="tl-resa-card">
+            {/* Header */}
+            <div className="tl-resa-card__header">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="18" height="18">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+              Réserver ce logement
+            </div>
+
+            {/* Grand prix */}
+            <div className="tl-resa-card__price-box">
+              <span className="tl-resa-card__price-big">{pricePerMonth.toFixed(0)} DT</span>
+              <p className="tl-resa-card__price-label">par mois</p>
+            </div>
+
+            {isAvailable ? (
+              <>
+                {/* Sélecteur de mois */}
+                <div className="tl-resa-card__field">
+                  <label className="tl-resa-card__label">Durée de location</label>
+                  <div className="tl-months-selector">
+                    <button className="tl-months-selector__btn" onClick={() => setMonths((m) => Math.max(1, m - 1))} disabled={months <= 1}>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="18" height="18">
+                        <circle cx="12" cy="12" r="10" /><line x1="8" y1="12" x2="16" y2="12" />
+                      </svg>
+                    </button>
+                    <span className="tl-months-selector__value">{months} mois</span>
+                    <button className="tl-months-selector__btn" onClick={() => setMonths((m) => Math.min(12, m + 1))} disabled={months >= 12}>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="18" height="18">
+                        <circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="16" />
+                        <line x1="8" y1="12" x2="16" y2="12" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Récapitulatif */}
+                <div className="tl-resa-card__breakdown">
+                  <div className="tl-resa-card__breakdown-row">
+                    <span>{pricePerMonth.toFixed(0)} DT × {months} mois</span>
+                    <span>{(pricePerMonth * months).toFixed(2)} DT</span>
+                  </div>
+                  <div className="tl-resa-card__breakdown-divider" />
+                  <div className="tl-resa-card__breakdown-row tl-resa-card__breakdown-row--total">
+                    <span>Total</span>
+                    <span>{totalPrice} DT</span>
+                  </div>
+                </div>
+
+                {/* Bouton */}
+                {booked ? (
+                  <div className="tl-resa-card__info tl-resa-card__info--ok" style={{ margin: "0 1.5rem 1.5rem" }}>
+                    ✅ Réservation confirmée ! Rendez-vous dans Mes réservations.
+                  </div>
+                ) : (
+                  <button
+                    className="tl-btn tl-btn--primary tl-btn--full tl-btn--lg"
+                    onClick={handleReserve}
+                    disabled={booking}
+                    style={{ margin: "0 1.5rem", width: "calc(100% - 3rem)" }}
+                  >
+                    {booking ? (
+                      <>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="16" height="16"
+                          style={{ animation: "tl-spin .8s linear infinite" }}>
+                          <line x1="12" y1="2" x2="12" y2="6" /><line x1="12" y1="18" x2="12" y2="22" />
+                          <line x1="4.93" y1="4.93" x2="7.76" y2="7.76" /><line x1="16.24" y1="16.24" x2="19.07" y2="19.07" />
+                          <line x1="2" y1="12" x2="6" y2="12" /><line x1="18" y1="12" x2="22" y2="12" />
+                        </svg>
+                        Réservation en cours...
+                      </>
+                    ) : `Réserver — ${totalPrice} DT`}
+                  </button>
+                )}
+
+                <div className="tl-resa-card__info tl-resa-card__info--ok" style={{ marginBottom: ".5rem" }}>
+                  🔒 Paiement sécurisé — Annulation flexible
+                </div>
+              </>
+            ) : (
+              <div className="tl-resa-card__unavailable">
+                <span style={{ fontSize: "2rem", display: "block", marginBottom: ".75rem" }}>🚫</span>
+                <p style={{ fontWeight: 800, color: "var(--c-text)", marginBottom: ".4rem" }}>Non disponible</p>
+                <p style={{ fontSize: ".82rem", color: "var(--c-sub)" }}>
+                  Cet hébergement est actuellement indisponible. Revenez bientôt ou explorez d'autres annonces.
+                </p>
+                <button className="tl-btn tl-btn--ghost tl-btn--full" style={{ marginTop: "1rem" }}
+                  onClick={() => navigate("/client/clienthomepage")}>
+                  Voir les disponibles →
+                </button>
+              </div>
+            )}
+
+            {/* Contact */}
+            {(service.phone || service.email || service.whatsapp) && (
+              <div className="tl-resa-card__contact">
+                <p className="tl-resa-card__contact-title">📞 Contacter le propriétaire</p>
+                {service.phone && (
+                  <a href={`tel:${service.phone}`} className="tl-contact-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="15" height="15">
+                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.76a16 16 0 0 0 6.07 6.07l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+                    </svg>
+                    {service.phone}
+                  </a>
+                )}
+                {service.whatsapp && (
+                  <a href={`https://wa.me/${service.whatsapp}`} target="_blank" rel="noreferrer" className="tl-contact-link">
+                    <span style={{ fontSize: "1rem" }}>💬</span>
+                    WhatsApp
+                  </a>
+                )}
+                {service.email && (
+                  <a href={`mailto:${service.email}`} className="tl-contact-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="15" height="15">
+                      <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                      <polyline points="22,6 12,13 2,6" />
+                    </svg>
+                    {service.email}
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 };
 
-export default ClientdeatilsPage;
+export default ClientDetailsPage;

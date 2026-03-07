@@ -19,6 +19,8 @@ import ListingsTable from './components/adminInterface/Listingstable.jsx';
 import ClientLayout from './components/clientInterface/ClientLayout.jsx'; // ⚠️ Import Layout
 import ClientListingsPage from './components/clientInterface/ClientListingsPage.jsx'; // ⚠️ Import Client Dashboard
 import ClientReservation from './components/clientInterface/ClientReservation.jsx';
+import PartnerRequestFlow from "./components/clientInterface/PartnerRequestFlow";
+
 
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './assets/style.scss';
@@ -40,6 +42,7 @@ import ClientFavoris from './components/clientInterface/ClientFavoris.jsx';
 import GoogleCallback from './components/authentication/GoogleCallback.jsx';
 import PartnerList from './components/adminInterface/PartnersListe.jsx';
 import SettingsPage from './components/common/SettingsPage.jsx';
+
 
 
 
@@ -113,6 +116,10 @@ const router = createBrowserRouter([
       {
         path: 'favoris',  // ⚠️ Nouvelle route pour les détails
         element: <ClientFavoris />
+      },
+      {
+        path: 'partner-request',  
+        element: <PartnerRequestFlow />
       },
       {
         path: 'settings',

@@ -1,531 +1,199 @@
-// ClientFavoritesPage.jsx
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import { apiUrl, fileUrl, token } from "../common/http";
-import "bootstrap-icons/font/bootstrap-icons.css";
+import "../../css/ClientInterface/ClientListingsPage.css";
+import "../../css/ClientInterface/ClientFavoritesPage.css";
 
 const ClientFavoritesPage = () => {
+  const navigate = useNavigate();
+  const { darkMode } = useOutletContext?.() || {};
+
   const [favorites, setFavorites] = useState([]);
+  const [removing, setRemoving] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [removing, setRemoving] = useState(null);
-
-  const loadFavorites = async () => {
-    const authToken = token();
-    if (!authToken) {
-      setLoading(false);
-      return;
-    }
-
-    try {
-      const response = await fetch(apiUrl + "favorites", {
-        headers: {
-          Authorization: `Bearer ${authToken}`,
-          Accept: "application/json",
-        },
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setFavorites(data);
-      }
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   useEffect(() => {
-    loadFavorites();
+    const load = async () => {
+      setLoading(true);
+      try {
+        const res = await fetch(`${apiUrl}favorites`, {
+          headers: { Accept: "application/json", Authorization: "Bearer " + token() },
+        });
+        const data = await res.json();
+        setFavorites(data.data || []);
+      } catch {}
+      setLoading(false);
+    };
+    load();
   }, []);
 
-  const translateType = (type) => {
-    const map = { apartment: "Appartement", house: "Maison", villa: "Villa" };
-    return map[type] || type;
+  const handleRemove = async (favoriteId, serviceId) => {
+    setRemoving((prev) => [...prev, serviceId]);
+    setTimeout(async () => {
+      try {
+        await fetch(`${apiUrl}favorites/${favoriteId}`, {
+          method: "DELETE",
+          headers: { Authorization: "Bearer " + token() },
+        });
+        setFavorites((prev) => prev.filter((f) => f.id !== favoriteId));
+      } catch {
+        setRemoving((prev) => prev.filter((id) => id !== serviceId));
+      }
+    }, 300);
   };
 
-  const removeFromFavorites = async (serviceId) => {
-    const authToken = token();
-    if (!authToken) return;
-
-    setFavorites((prev) => prev.filter((s) => s.id !== serviceId));
-    setRemoving(serviceId);
-
-    try {
-      await fetch(apiUrl + `favorites/${serviceId}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${authToken}` },
-      });
-    } catch (err) {
-      alert("Erreur suppression. Rechargement...");
-      loadFavorites();
-    } finally {
-      setRemoving(null);
-    }
-  };
-
-  if (loading) {
-    return (
-      <div style={styles.loadingContainer}>
-        <div style={styles.loadingContent}>
-          <div style={styles.spinner}></div>
-          <p style={styles.loadingText}>Chargement de vos favoris...</p>
+  const SkeletonCard = () => (
+    <div className="tl-property-card" style={{ pointerEvents: "none" }}>
+      <div className="tl-skeleton" style={{ height: 224, borderRadius: 0 }} />
+      <div style={{ padding: "1.25rem", display: "flex", flexDirection: "column", gap: 10 }}>
+        <div className="tl-skeleton" style={{ height: 16, width: "75%" }} />
+        <div className="tl-skeleton" style={{ height: 12, width: "50%" }} />
+        <div className="tl-skeleton" style={{ height: 12, width: "90%", marginTop: 4 }} />
+        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 12, paddingTop: 12, borderTop: "1px solid var(--c-border)" }}>
+          <div className="tl-skeleton" style={{ height: 24, width: "35%" }} />
+          <div className="tl-skeleton" style={{ height: 34, width: "38%", borderRadius: 10 }} />
         </div>
       </div>
-    );
-  }
-
-  if (!token()) {
-    return (
-      <div style={styles.page}>
-        <div style={styles.emptyState}>
-          <div style={styles.emptyIcon}>
-            <i className="bi bi-shield-lock"></i>
-          </div>
-          <h2 style={styles.emptyTitle}>Connexion requise</h2>
-          <p style={styles.emptyDescription}>
-            Veuillez vous connecter pour accéder à vos favoris
-          </p>
-          <Link to="/login" style={styles.primaryButton}>
-            <i className="bi bi-box-arrow-in-right"></i>
-            Se connecter
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div style={styles.page}>
-      <div style={styles.container}>
-        {/* Header Section - Compact */}
-        <div style={styles.headerSection}>
-          <div style={styles.headerContent}>
-            <i className="bi bi-heart-fill" style={styles.headerIcon}></i>
-            <div>
-              <h1 style={styles.mainTitle}>Mes Favoris</h1>
-              <p style={styles.headerSubtitle}>
-                {favorites.length} hébergement{favorites.length > 1 ? "s" : ""} sauvegardé{favorites.length > 1 ? "s" : ""}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Empty State */}
-        {favorites.length === 0 ? (
-          <div style={styles.emptyState}>
-            <div style={styles.emptyIconLarge}>
-              <i className="bi bi-heart"></i>
-            </div>
-            <h2 style={styles.emptyTitle}>Votre liste est vide</h2>
-            <p style={styles.emptyDescription}>
-              Commencez à sauvegarder vos hébergements préférés
-            </p>
-            <Link to="/client/clienthomepage" style={styles.primaryButton}>
-              <i className="bi bi-search"></i>
-              Découvrir les hébergements
-            </Link>
-          </div>
-        ) : (
-          /* Grid Section - Horizontal Cards */
-          <div style={styles.grid}>
-            {favorites.map((service) => (
-              <div key={service.id} style={styles.card} className="favorite-card">
-                <Link to={`/client/service/${service.id}`} style={styles.cardLink}>
-                  {/* Image Container - Smaller */}
-                  <div style={styles.imageContainer}>
-                    {service.image ? (
-                      <img
-                        src={`${fileUrl}uploads/services/small/${service.image}`}
-                        alt={service.title}
-                        style={styles.image}
-                        className="card-image"
-                        onError={(e) => (e.target.src = "https://via.placeholder.com/300x200")}
-                      />
-                    ) : (
-                      <div style={styles.noImage}>
-                        <i className="bi bi-image" style={styles.noImageIcon}></i>
-                      </div>
-                    )}
-                    
-                    {/* Remove Button */}
-                    <button
-                      onClick={(e) => {
-                        e.preventDefault();
-                        removeFromFavorites(service.id);
-                      }}
-                      style={styles.removeButton}
-                      className="remove-btn"
-                      disabled={removing === service.id}
-                    >
-                      {removing === service.id ? (
-                        <i className="bi bi-hourglass-split" style={styles.removingIcon}></i>
-                      ) : (
-                        <i className="bi bi-heart-fill" style={styles.heartIcon}></i>
-                      )}
-                    </button>
-                  </div>
-
-                  {/* Card Content - Inline */}
-                  <div style={styles.cardContent}>
-                    <div style={styles.contentTop}>
-                      <div>
-                        <div style={styles.badgeType}>
-                          <i className="bi bi-building"></i>
-                          {translateType(service.type)}
-                        </div>
-                        <h3 style={styles.cardTitle}>{service.title}</h3>
-                        <div style={styles.locationRow}>
-                          <i className="bi bi-geo-alt-fill" style={styles.locationIcon}></i>
-                          <span style={styles.locationText}>{service.localisation}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div style={styles.cardFooter}>
-                      <div style={styles.priceContainer}>
-                        <span style={styles.priceAmount}>{service.price}</span>
-                        <span style={styles.priceCurrency}>DT</span>
-                        <span style={styles.pricePeriod}>/mois</span>
-                      </div>
-                      {service.availability === "available" && (
-                        <span style={styles.availableBadge}>
-                          <i className="bi bi-check-circle-fill"></i>
-                          Disponible
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </Link>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Inline CSS for animations */}
-      <style>{`
-        @keyframes spin {
-          to { transform: rotate(360deg); }
-        }
-        
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(10px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-
-        .favorite-card {
-          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .favorite-card:hover {
-          transform: translateY(-4px);
-          box-shadow: 0 8px 30px rgba(10, 61, 98, 0.15) !important;
-        }
-
-        .favorite-card:hover .card-image {
-          transform: scale(1.05);
-        }
-
-        .remove-btn:hover {
-          transform: scale(1.15);
-          background: rgba(239, 68, 68, 0.1) !important;
-        }
-
-        .primaryButton:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 10px 30px rgba(10, 61, 98, 0.35) !important;
-        }
-      `}</style>
     </div>
   );
-};
 
-const styles = {
-  page: {
-    minHeight: "100vh",
-    background: "linear-gradient(135deg, #f8fafc 0%, #e7eef6 50%, #f1f5f9 100%)",
-    padding: "2rem 0 3rem",
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-  },
-  container: {
-    maxWidth: "1200px",
-    margin: "0 auto",
-    padding: "0 1.5rem",
-  },
-  
-  // Header Styles - More Compact
-  headerSection: {
-    background: "linear-gradient(135deg, #0A3D62 0%, #3278e0 100%)",
-    borderRadius: "20px",
-    padding: "2rem 2.5rem",
-    marginBottom: "2rem",
-    boxShadow: "0 10px 40px rgba(10, 61, 98, 0.2)",
-  },
-  headerContent: {
-    display: "flex",
-    alignItems: "center",
-    gap: "1.25rem",
-  },
-  headerIcon: {
-    fontSize: "2.5rem",
-    color: "#ff6b6b",
-  },
-  mainTitle: {
-    fontSize: "2rem",
-    fontWeight: "800",
-    color: "white",
-    margin: "0 0 0.25rem",
-    letterSpacing: "-0.02em",
-  },
-  headerSubtitle: {
-    fontSize: "1rem",
-    color: "rgba(255, 255, 255, 0.9)",
-    margin: 0,
-    fontWeight: "500",
-  },
+  return (
+    <div className={`tl-page${darkMode ? " tl-dark" : ""}`}>
+      {/* ── En-tête ── */}
+      <div className="tl-page-header">
+        <div>
+          <h1 className="tl-page-title">
+            <span className="tl-favorites-header-icon">❤️</span>
+            Mes Favoris
+            {favorites.length > 0 && (
+              <span className="tl-favorites-count">{favorites.length}</span>
+            )}
+          </h1>
+          <p className="tl-page-sub">
+            {favorites.length > 0
+              ? `${favorites.length} hébergement${favorites.length > 1 ? "s" : ""} sauvegardé${favorites.length > 1 ? "s" : ""}`
+              : "Sauvegardez vos hébergements préférés pour y revenir facilement"}
+          </p>
+        </div>
+      </div>
 
-  // Grid Styles - Single Column for Horizontal Cards
-  grid: {
-    display: "flex",
-    flexDirection: "row",
-    gap: "1.25rem",
-    animation: "fadeIn 0.5s ease-in",
-  },
+      {/* ── Loading ── */}
+      {loading && (
+        <div className="tl-listings-grid">
+          {Array.from({ length: 4 }).map((_, i) => <SkeletonCard key={i} />)}
+        </div>
+      )}
 
-  // Card Styles - Horizontal Layout
-  card: {
-    background: "white",
-    borderRadius: "16px",
-    overflow: "hidden",
-    boxShadow: "0 2px 15px rgba(0, 0, 0, 0.08)",
-    transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
-    display: "flex",
-    height: "160px",
-  },
-  cardLink: {
-    textDecoration: "none",
-    color: "inherit",
-    display: "flex",
-    width: "100%",
-  },
+      {/* ── Liste vide ── */}
+      {!loading && favorites.length === 0 && (
+        <div className="tl-favorites-empty">
+          <span className="tl-favorites-empty__icon">💔</span>
+          <h3 className="tl-favorites-empty__title">Aucun favori pour le moment</h3>
+          <p className="tl-favorites-empty__sub">
+            Vous n'avez pas encore ajouté d'hébergements à vos favoris. Explorez nos annonces
+            et cliquez sur ❤️ pour sauvegarder ceux qui vous plaisent.
+          </p>
+          <button className="tl-btn tl-btn--primary tl-btn--lg" onClick={() => navigate("/client/clienthomepage")}>
+            Explorer les hébergements
+          </button>
+        </div>
+      )}
 
-  // Image Styles - Smaller Width
-  imageContainer: {
-    position: "relative",
-    width: "240px",
-    flexShrink: 0,
-    overflow: "hidden",
-    background: "#f1f5f9",
-  },
-  image: {
-    width: "100%",
-    height: "100%",
-    objectFit: "cover",
-    transition: "transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)",
-  },
-  noImage: {
-    height: "100%",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    background: "linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%)",
-  },
-  noImageIcon: {
-    fontSize: "2.5rem",
-    color: "#cbd5e1",
-  },
+      {/* ── Grille de favoris ── */}
+      {!loading && favorites.length > 0 && (
+        <div className="tl-listings-grid">
+          {favorites.map((fav, i) => {
+            const s = fav.service || fav;
+            const isRemoving = removing.includes(s.id);
+            const isAvailable = s.availability !== 0 && s.availability !== false && s.availability !== "unavailable";
 
-  // Remove Button - Smaller
-  removeButton: {
-    position: "absolute",
-    top: "10px",
-    right: "10px",
-    width: "36px",
-    height: "36px",
-    background: "rgba(255, 255, 255, 0.95)",
-    border: "none",
-    borderRadius: "50%",
-    cursor: "pointer",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
-    zIndex: 10,
-    transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
-  },
-  heartIcon: {
-    fontSize: "1.1rem",
-    color: "#ef4444",
-  },
-  removingIcon: {
-    fontSize: "1rem",
-    color: "#94a3b8",
-    animation: "spin 1s linear infinite",
-  },
+            return (
+              <div
+                key={fav.id}
+                className={`tl-property-card${isRemoving ? " tl-property-card--removing" : ""}`}
+                style={{ animationDelay: `${i * 60}ms` }}
+              >
+                {/* Image */}
+                <div className="tl-property-card__img-wrap">
+                  {s.image ? (
+                    <img
+                      className="tl-property-card__img"
+                      src={`${fileUrl}uploads/services/small/${s.image}`}
+                      alt={s.title}
+                      onError={(e) => { e.target.style.display = "none"; }}
+                    />
+                  ) : (
+                    <div className="tl-property-card__no-img">
+                      <span style={{ fontSize: "2.5rem" }}>🏠</span>
+                      <span>Aucune photo</span>
+                    </div>
+                  )}
 
-  // Card Content - Flex Layout
-  cardContent: {
-    flex: 1,
-    padding: "1.25rem 1.5rem",
-    display: "flex",
-    flexDirection: "column",
-    justifyContent: "space-between",
-  },
-  contentTop: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-  },
-  badgeType: {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: "6px",
-    background: "rgba(10, 61, 98, 0.08)",
-    color: "#0A3D62",
-    padding: "4px 12px",
-    borderRadius: "8px",
-    fontSize: "0.75rem",
-    fontWeight: "600",
-    marginBottom: "0.5rem",
-  },
-  cardTitle: {
-    fontSize: "1.15rem",
-    fontWeight: "700",
-    color: "#1e293b",
-    margin: "0 0 0.5rem",
-    lineHeight: "1.3",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    whiteSpace: "nowrap",
-  },
-  locationRow: {
-    display: "flex",
-    alignItems: "center",
-    gap: "6px",
-  },
-  locationIcon: {
-    fontSize: "0.95rem",
-    color: "#0A3D62",
-  },
-  locationText: {
-    color: "#64748b",
-    fontSize: "0.875rem",
-    fontWeight: "500",
-  },
+                  {/* Overlay */}
+                  <div className="tl-property-card__overlay"
+                    onClick={() => navigate(`/client/service/${s.id}`)}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="24" height="24">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" />
+                    </svg>
+                    <span>Voir les détails</span>
+                  </div>
 
-  // Footer - Inline
-  cardFooter: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingTop: "0.75rem",
-    borderTop: "1px solid #f1f5f9",
-  },
-  priceContainer: {
-    display: "flex",
-    alignItems: "baseline",
-    gap: "4px",
-  },
-  priceAmount: {
-    fontSize: "1.5rem",
-    fontWeight: "800",
-    color: "#0A3D62",
-  },
-  priceCurrency: {
-    fontSize: "1rem",
-    fontWeight: "700",
-    color: "#3278e0",
-  },
-  pricePeriod: {
-    fontSize: "0.8rem",
-    color: "#94a3b8",
-    fontWeight: "500",
-  },
-  availableBadge: {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: "6px",
-    background: "rgba(16, 185, 129, 0.1)",
-    color: "#10b981",
-    padding: "6px 14px",
-    borderRadius: "8px",
-    fontSize: "0.8rem",
-    fontWeight: "600",
-  },
+                  {/* Badges */}
+                  {s.type && <span className="tl-property-card__type-badge">{s.type}</span>}
+                  <span className={`tl-property-card__avail-badge${!isAvailable ? " tl-property-card__avail-badge--unavailable" : ""}`}>
+                    {isAvailable ? "✓ Disponible" : "✗ Indisponible"}
+                  </span>
 
-  // Empty State
-  emptyState: {
-    textAlign: "center",
-    padding: "5rem 2rem",
-    background: "white",
-    borderRadius: "20px",
-    boxShadow: "0 2px 15px rgba(0, 0, 0, 0.06)",
-  },
-  emptyIconLarge: {
-    fontSize: "5rem",
-    color: "#cbd5e1",
-    marginBottom: "1.5rem",
-  },
-  emptyIcon: {
-    fontSize: "4rem",
-    color: "#ef4444",
-    marginBottom: "1.5rem",
-  },
-  emptyTitle: {
-    fontSize: "1.75rem",
-    fontWeight: "700",
-    color: "#1e293b",
-    margin: "0 0 0.75rem",
-  },
-  emptyDescription: {
-    fontSize: "1rem",
-    color: "#64748b",
-    margin: "0 0 2rem",
-    maxWidth: "400px",
-    marginLeft: "auto",
-    marginRight: "auto",
-  },
-  primaryButton: {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: "10px",
-    padding: "0.875rem 2rem",
-    background: "linear-gradient(135deg, #0A3D62 0%, #3278e0 100%)",
-    color: "white",
-    borderRadius: "12px",
-    textDecoration: "none",
-    fontSize: "1rem",
-    fontWeight: "600",
-    boxShadow: "0 6px 20px rgba(10, 61, 98, 0.25)",
-    transition: "all 0.3s ease",
-  },
+                  {/* Bouton retrait */}
+                  <button
+                    className="tl-property-card__remove"
+                    onClick={(e) => { e.stopPropagation(); handleRemove(fav.id, s.id); }}
+                    title="Retirer des favoris"
+                  >
+                    <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="2" width="15" height="15">
+                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                    </svg>
+                  </button>
+                </div>
 
-  // Loading State
-  loadingContainer: {
-    minHeight: "100vh",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    background: "linear-gradient(135deg, #f8fafc 0%, #e7eef6 50%, #f1f5f9 100%)",
-  },
-  loadingContent: {
-    textAlign: "center",
-  },
-  spinner: {
-    width: "50px",
-    height: "50px",
-    border: "4px solid rgba(10, 61, 98, 0.1)",
-    borderTop: "4px solid #0A3D62",
-    borderRadius: "50%",
-    animation: "spin 1s linear infinite",
-    margin: "0 auto 1.25rem",
-  },
-  loadingText: {
-    fontSize: "1.1rem",
-    color: "#64748b",
-    fontWeight: "500",
-  },
+                {/* Corps */}
+                <div className="tl-property-card__body">
+                  <h3 className="tl-property-card__title">{s.title}</h3>
+                  {s.location && (
+                    <p className="tl-property-card__location">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="13" height="13">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" />
+                      </svg>
+                      {s.location}
+                    </p>
+                  )}
+                  {s.short_description && (
+                    <p className="tl-property-card__desc">
+                      {s.short_description.length > 80 ? s.short_description.slice(0, 80) + "..." : s.short_description}
+                    </p>
+                  )}
+
+                  <div className="tl-property-card__footer">
+                    <div>
+                      <span className="tl-property-card__price-amount">{parseFloat(s.price || 0).toFixed(0)} DT</span>
+                      <span className="tl-property-card__price-unit"> / mois</span>
+                    </div>
+                    <button
+                      className="tl-btn tl-btn--primary tl-btn--sm"
+                      disabled={!isAvailable}
+                      onClick={() => navigate(`/client/details/${s.id}`)}
+                    >
+                      {isAvailable ? "Réserver →" : "Indisponible"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
 };
 
 export default ClientFavoritesPage;

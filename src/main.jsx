@@ -42,6 +42,9 @@ import ClientFavoris from './components/clientInterface/ClientFavoris.jsx';
 import GoogleCallback from './components/authentication/GoogleCallback.jsx';
 import PartnerList from './components/adminInterface/PartnersListe.jsx';
 import SettingsPage from './components/common/SettingsPage.jsx';
+import PartnerRequestFlow from './components/clientInterface/PartnerRequestFlow.jsx';
+import ListePartnerRequest from './components/adminInterface/ListPartnerRequest.jsx';
+import AdminContactMessages from './components/adminInterface/ContactTable.jsx';
 
 
 
@@ -125,6 +128,10 @@ const router = createBrowserRouter([
         path: 'settings',
         element: <SettingsPage />
       },
+      {
+        path: 'partner-request',
+        element: <PartnerRequestFlow />
+      },
 
 
 
@@ -206,9 +213,18 @@ const router = createBrowserRouter([
       },
       {
         path: 'partners',
-        element: <PartnerList /> // ⚠️ ListingsTable s'affiche dans <Outlet />
+        element: <PartnerList /> 
+      },
+
+      {
+        path: 'partners-requests',
+        element: <ListePartnerRequest/> 
       },
       {
+        path: 'contact',
+        element: <AdminContactMessages/> 
+      },
+       {
         path: 'settings',
         element: <SettingsPage />
       },
@@ -217,9 +233,10 @@ const router = createBrowserRouter([
       { path: 'testimonials', element: <h1>Testimonials Page</h1> },
       { path: 'clients', element: <h1>Clients Page</h1> },
       { path: 'partners', element: PartnerList },
-      { path: 'settings', element: SettingsPage },
+      { path: 'settings', element: <h1>Settings Page</h1> },
     ],
   },
+
 
   // ------------------------------
   // ❌ 404

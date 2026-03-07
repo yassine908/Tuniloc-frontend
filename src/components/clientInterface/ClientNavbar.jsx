@@ -1,24 +1,7 @@
-import React, { useRef,useState , useEffect } from "react";
-import { token } from "../common/http.jsx";
-import { useNavigate, useLocation, useSearchParams,Link } from "react-router-dom";
-import { useContext } from "react";
 import React, { useRef, useState, useEffect, useContext } from "react";
 import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { Authcontext } from "../authentication/Auth";
 
-
-import {
-  Search,
-  BookmarkCheck,
-  Heart,
-  User,
-  Settings,
-  LogOut,
-  Menu,
-  X,
-  Bell,
-  Briefcase
-} from "lucide-react";
 
 import "../../css/ClientInterface/ClientNavbar.css";
 

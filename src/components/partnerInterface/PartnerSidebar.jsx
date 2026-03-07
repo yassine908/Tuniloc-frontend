@@ -28,58 +28,58 @@ const PartnerSidebar = () => {
       id: "dashboard", 
       label: "Tableau de bord", 
       icon: LayoutDashboard, 
-      path: "/Partner/partnerhomepage" 
+      path: "/partner/partnerhomepage" 
     },
     { 
       id: "properties", 
       label: "Mes Propriétés", 
       icon: Home, 
-      path: "/Partner/properties"
+      path: "/partner/properties"
     },
     { 
       id: "add-property", 
       label: "Ajouter Propriété", 
       icon: PlusCircle, 
-      path: "/Partner/listings/create",
+      path: "/partner/listings/create",
       highlight: true
     },
     { 
       id: "reservations", 
       label: "Réservations", 
       icon: Calendar, 
-      path: "/Partner/reservations",
+      path: "/partner/reservations",
       badge: "5"
     },
     { 
       id: "earnings", 
       label: "Gains", 
       icon: DollarSign, 
-      path: "/Partner/earnings" 
+      path: "/partner/earnings" 
     },
     { 
       id: "reviews", 
       label: "Avis & Notes", 
       icon: Star, 
-      path: "/Partner/reviews" 
+      path: "/partner/reviews" 
     },
     { 
       id: "messages", 
       label: "Messages", 
       icon: MessageSquare, 
-      path: "/Partner/messages",
+      path: "/partner/messages",
       badge: "3"
     },
     { 
       id: "analytics", 
       label: "Statistiques", 
       icon: BarChart3, 
-      path: "/Partner/analytics" 
+      path: "/partner/analytics" 
     },
     { 
       id: "reports", 
       label: "Rapports", 
       icon: FileText, 
-      path: "/Partner/reports" 
+      path: "/partner/reports" 
     },
   ];
 

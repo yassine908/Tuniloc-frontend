@@ -6,8 +6,8 @@ import { Link } from "react-router-dom";
 function NotfoundPage() {
   return (
     <>
-      <div class="hamburger-menu">
-        <button class="burger" data-state="closed">
+      <div className="hamburger-menu">
+        <button className="burger" data-state="closed">
           <span></span>
           <span></span>
           <span></span>
@@ -30,9 +30,9 @@ function NotfoundPage() {
         </ul>
       </nav>
       <main>
-        <div class="container">
-          <div class="row">
-            <div class="col-md-6 align-self-center">
+        <div className="container">
+          <div className="row">
+            <div className="col-md-6 align-self-center">
               <svg
                 version="1.1"
                 xmlns="http://www.w3.org/2000/svg"
@@ -734,7 +734,7 @@ function NotfoundPage() {
                 </g>
               </svg>
             </div>
-            <div class="col-md-6 align-self-center">
+            <div className="col-md-6 align-self-center">
               <h1>404</h1>
               <h2>UH OH! You're lost.</h2>
               <p>

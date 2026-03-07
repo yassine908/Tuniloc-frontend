@@ -1,9 +1,11 @@
-import React, { useState } from "react";
+import React, { useState, useContext } from "react";
 import { Search, User, Settings, LogOut, Menu, X, Bell } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { Authcontext } from "../authentication/Auth";
 
 const AdminNavbar = ({ onSearchChange, searchQuery = "" }) => {
   const navigate = useNavigate();
+  const { logout } = useContext(Authcontext);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -208,7 +210,7 @@ const AdminNavbar = ({ onSearchChange, searchQuery = "" }) => {
 
 const styles = {
   navbar: {
-    background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+    background: "linear-gradient(135deg, #66a4ea 0%, #4b5fa2 100%)",
     boxShadow: "0 8px 32px rgba(102, 126, 234, 0.2)",
     position: "sticky",
     top: 0,
@@ -243,7 +245,7 @@ const styles = {
     justifyContent: "center",
     fontWeight: "800",
     fontSize: "1rem",
-    color: "#667eea",
+    color: "#6694ea",
     boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
   },
   logoText: {
@@ -334,7 +336,7 @@ const styles = {
     fontWeight: "700",
     padding: "0.125rem 0.375rem",
     borderRadius: "10px",
-    border: "2px solid #667eea",
+    border: "2px solid #66a4ea",
   },
   profileDropdown: {
     position: "relative",
@@ -360,7 +362,7 @@ const styles = {
     justifyContent: "center",
     fontWeight: "700",
     fontSize: "0.875rem",
-    color: "#667eea",
+    color: "#66a4ea",
     boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
   },
   profileInfo: {
@@ -412,7 +414,7 @@ const styles = {
     width: "48px",
     height: "48px",
     borderRadius: "12px",
-    background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+    background: "linear-gradient(135deg, #66a4ea 0%, #4b5fa2 100%)",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
@@ -513,7 +515,7 @@ const styles = {
     width: "48px",
     height: "48px",
     borderRadius: "12px",
-    background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+    background: "linear-gradient(135deg, #66a4ea 0%, #4b5fa2 100%)",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",

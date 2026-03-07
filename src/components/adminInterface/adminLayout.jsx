@@ -161,7 +161,7 @@ const styles = {
     gap: '8px',
     padding: '12px 20px',
     marginBottom: '20px',
-    backgroundColor: '#667eea',
+    backgroundColor: '#66afea',
     color: 'white',
     border: 'none',
     borderRadius: '8px',

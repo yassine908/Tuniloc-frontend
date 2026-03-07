@@ -1,4 +1,4 @@
-* Container principal avec fond dégradé subtil */
+/* Container principal avec fond dégradé subtil */
 .client-list-container {
   padding: 2rem;
   background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);

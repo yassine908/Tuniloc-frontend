@@ -2,8 +2,7 @@
 import pdfMake from "pdfmake/build/pdfmake";
 import pdfFonts from "pdfmake/build/vfs_fonts";
 
-// Important : on doit indiquer où trouver les fonts (sinon police défectueuse)
-pdfMake.vfs = pdfFonts.pdfMake.vfs;
+pdfMake.vfs = pdfFonts?.pdfMake?.vfs ?? pdfFonts?.default?.pdfMake?.vfs ?? pdfFonts;
 
 export const generateInvoicePDF = (reservation) => {
   const {
@@ -54,7 +53,7 @@ export const generateInvoicePDF = (reservation) => {
               "123 Rue de Tunis\n",
               "1000 Tunis, Tunisie\n",
               "Tél: +216 12 345 678\n",
-              "Email: contact@agence.tn\n",
+              "Email: contact@tuniloc.tn\n",
             ],
             margin: [0, 0, 0, 30],
           },

@@ -42,6 +42,7 @@ import ClientFavoris from './components/clientInterface/ClientFavoris.jsx';
 import GoogleCallback from './components/authentication/GoogleCallback.jsx';
 import PartnerList from './components/adminInterface/PartnersListe.jsx';
 import SettingsPage from './components/common/SettingsPage.jsx';
+
 import ListePartnerRequest from './components/adminInterface/ListPartnerRequest.jsx';
 import AdminContactMessages from './components/adminInterface/ContactTable.jsx';
 
@@ -130,13 +131,14 @@ const router = createBrowserRouter([
 
 
 
+
     ],
   },
   // ------------------------------
   // 👤 Partner Interface (Main) - PROTÉGÉ
   // ------------------------------
   {
-    path: '/Partner',
+    path: '/partner',
     element: (
       <RequireAuth role="partner">
         <PartnerLayout /> {/* ⚠️ Layout qui contient Sidebar + Navbar */}
@@ -224,11 +226,6 @@ const router = createBrowserRouter([
         element: <SettingsPage />
       },
 
-      // ⚠️ Ajoutez d'autres routes ici
-      { path: 'testimonials', element: <h1>Testimonials Page</h1> },
-      { path: 'clients', element: <h1>Clients Page</h1> },
-      { path: 'partners', element: PartnerList },
-      { path: 'settings', element: <h1>Settings Page</h1> },
     ],
   },
 

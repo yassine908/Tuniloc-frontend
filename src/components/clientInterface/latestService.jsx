@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { apiUrl, fileUrl } from "../common/http";
+import { apiUrl, fileUrl } from "../common/http";
 import { Link } from "react-router-dom";
 import "../../css/LatestServices.css";
 

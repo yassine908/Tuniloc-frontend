@@ -1,0 +1,46 @@
+/* ================================================================
+   AdminLayout.css  —  Structure principale de la mise en page
+================================================================ */
+@import './variables.css';
+
+/* ── Wrapper racine ────────────────────────────────────────────── */
+.tl-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--c-bg);
+  color: var(--c-text);
+  transition: background .3s, color .3s;
+}
+
+/* ── Corps (sidebar + contenu) ─────────────────────────────────── */
+.tl-body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ── Zone contenu principale ───────────────────────────────────── */
+.tl-main {
+  flex: 1;
+  margin-left: 262px;
+  padding: 2rem 2.25rem;
+  min-height: calc(100vh - 66px);
+  overflow-x: hidden;
+  transition: margin-left .32s cubic-bezier(.4,0,.2,1);
+}
+
+/* Quand la sidebar est réduite */
+.tl-sidebar--collapsed ~ .tl-main { margin-left: 74px; }
+
+/* ── Responsive ────────────────────────────────────────────────── */
+@media (max-width: 920px) {
+  .tl-main {
+    margin-left: 0 !important;
+    padding: 1.25rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .tl-main { padding: 1rem; }
+}

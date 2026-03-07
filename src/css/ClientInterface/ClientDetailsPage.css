@@ -852,3 +852,414 @@
         font-size: 1.25rem;
     }
 }
+/* =============================================
+   CDP GALLERY STYLES (cdp- prefix)
+============================================= */
+
+.cdp-gallery-row,
+.cdp-gallery-airbnb {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 12px;
+    margin-bottom: 24px;
+}
+
+.cdp-gallery-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+    height: 420px;
+}
+
+.cdp-gallery-3 {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 3px;
+    height: 420px;
+}
+
+.cdp-gallery-3 .cdp-gallery-cell:first-child {
+    grid-row: span 2;
+}
+
+.cdp-gallery-cell {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    background: #0A3D62;
+}
+
+.cdp-gallery-cell img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+}
+
+.cdp-gallery-cell:hover img {
+    transform: scale(1.05);
+}
+
+.cdp-gallery-airbnb {
+    display: grid;
+    grid-template-columns: 60% 40%;
+    gap: 3px;
+    height: 420px;
+}
+
+.cdp-gallery-main {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    background: #0A3D62;
+}
+
+.cdp-gallery-main img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+}
+
+.cdp-gallery-main:hover img {
+    transform: scale(1.04);
+}
+
+.cdp-gallery-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 3px;
+}
+
+.cdp-gallery-more {
+    position: absolute;
+    inset: 0;
+    background: rgba(10, 61, 98, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 1.2rem;
+    font-weight: 700;
+    pointer-events: none;
+}
+
+.cdp-gallery-all-btn {
+    position: absolute;
+    bottom: 14px;
+    right: 14px;
+    background: #fff;
+    color: #0A3D62;
+    border: 2px solid #0A3D62;
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.2s ease, color 0.2s ease;
+    z-index: 20;
+}
+
+.cdp-gallery-all-btn:hover {
+    background: #0A3D62;
+    color: #fff;
+}
+
+.cdp-gallery-row .image-badges,
+.cdp-gallery-airbnb .image-badges {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 20;
+}
+
+/* ---- Lightbox ---- */
+.cdp-lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.92);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cdp-lb-img-wrap {
+    position: relative;
+    max-width: 88vw;
+    max-height: 88vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cdp-lb-img-wrap img {
+    max-width: 88vw;
+    max-height: 82vh;
+    object-fit: contain;
+    border-radius: 8px;
+    display: block;
+}
+
+.cdp-lb-counter {
+    position: absolute;
+    bottom: -32px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(255,255,255,0.75);
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.cdp-lb-close,
+.cdp-lb-prev,
+.cdp-lb-next {
+    position: fixed;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    border-radius: 50%;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    transition: background 0.2s ease;
+    z-index: 10000;
+}
+
+.cdp-lb-close:hover,
+.cdp-lb-prev:hover,
+.cdp-lb-next:hover {
+    background: rgba(255,255,255,0.25);
+}
+
+.cdp-lb-close { top: 20px; right: 20px; }
+.cdp-lb-prev  { left: 20px; top: 50%; transform: translateY(-50%); }
+.cdp-lb-next  { right: 20px; top: 50%; transform: translateY(-50%); }
+
+@media (max-width: 768px) {
+    .cdp-gallery-2,
+    .cdp-gallery-3,
+    .cdp-gallery-airbnb { height: 260px; }
+    .cdp-gallery-grid { display: none; }
+    .cdp-gallery-airbnb { grid-template-columns: 1fr; }
+    .cdp-lb-prev { left: 8px; }
+    .cdp-lb-next { right: 8px; }
+}
+
+/* =============================================
+   CDP GALLERY STYLES (cdp- prefix)
+============================================= */
+
+.cdp-gallery-row,
+.cdp-gallery-airbnb {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 12px;
+    margin-bottom: 24px;
+}
+
+.cdp-gallery-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+    height: 420px;
+}
+
+.cdp-gallery-3 {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 3px;
+    height: 420px;
+}
+
+.cdp-gallery-3 .cdp-gallery-cell:first-child {
+    grid-row: span 2;
+}
+
+.cdp-gallery-cell {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    background: #0A3D62;
+}
+
+.cdp-gallery-cell img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+}
+
+.cdp-gallery-cell:hover img {
+    transform: scale(1.05);
+}
+
+.cdp-gallery-airbnb {
+    display: grid;
+    grid-template-columns: 60% 40%;
+    gap: 3px;
+    height: 420px;
+}
+
+.cdp-gallery-main {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    background: #0A3D62;
+}
+
+.cdp-gallery-main img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+}
+
+.cdp-gallery-main:hover img {
+    transform: scale(1.04);
+}
+
+.cdp-gallery-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 3px;
+}
+
+.cdp-gallery-more {
+    position: absolute;
+    inset: 0;
+    background: rgba(10, 61, 98, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 1.2rem;
+    font-weight: 700;
+    pointer-events: none;
+}
+
+.cdp-gallery-all-btn {
+    position: absolute;
+    bottom: 14px;
+    right: 14px;
+    background: #fff;
+    color: #0A3D62;
+    border: 2px solid #0A3D62;
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.2s ease, color 0.2s ease;
+    z-index: 20;
+}
+
+.cdp-gallery-all-btn:hover {
+    background: #0A3D62;
+    color: #fff;
+}
+
+.cdp-gallery-row .image-badges,
+.cdp-gallery-airbnb .image-badges {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 20;
+}
+
+/* ---- Lightbox ---- */
+.cdp-lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.92);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cdp-lb-img-wrap {
+    position: relative;
+    max-width: 88vw;
+    max-height: 88vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cdp-lb-img-wrap img {
+    max-width: 88vw;
+    max-height: 82vh;
+    object-fit: contain;
+    border-radius: 8px;
+    display: block;
+}
+
+.cdp-lb-counter {
+    position: absolute;
+    bottom: -32px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(255,255,255,0.75);
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.cdp-lb-close,
+.cdp-lb-prev,
+.cdp-lb-next {
+    position: fixed;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    border-radius: 50%;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    transition: background 0.2s ease;
+    z-index: 10000;
+}
+
+.cdp-lb-close:hover,
+.cdp-lb-prev:hover,
+.cdp-lb-next:hover {
+    background: rgba(255,255,255,0.25);
+}
+
+.cdp-lb-close { top: 20px; right: 20px; }
+.cdp-lb-prev  { left: 20px; top: 50%; transform: translateY(-50%); }
+.cdp-lb-next  { right: 20px; top: 50%; transform: translateY(-50%); }
+
+@media (max-width: 768px) {
+    .cdp-gallery-2,
+    .cdp-gallery-3,
+    .cdp-gallery-airbnb { height: 260px; }
+    .cdp-gallery-grid { display: none; }
+    .cdp-gallery-airbnb { grid-template-columns: 1fr; }
+    .cdp-lb-prev { left: 8px; }
+    .cdp-lb-next { right: 8px; }
+}

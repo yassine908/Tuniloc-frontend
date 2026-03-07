@@ -10,9 +10,13 @@ const Edit = ({ placeholder }) => {
   const editor = useRef(null);
   const [content, setContent] = useState("");
   const [service, setService] = useState(null);
-  const [isDisabled, setIsDisable] = useState(false); 
-  const [imageId, setImageId] = useState(null);
+  const [isDisabled, setIsDisable] = useState(false);
+  // existing images from the API: [{id, name}]
+  const [existingImages, setExistingImages] = useState([]);
+  // newly uploaded temp images: [{tempId, previewUrl, name}]
+  const [uploadedImages, setUploadedImages] = useState([]);
   const [isUploading, setIsUploading] = useState(false);
+  const MAX_IMAGES = 10;
   const [isLoading, setIsLoading] = useState(true);
   const params = useParams();
   const navigate = useNavigate();
@@ -53,7 +57,8 @@ const Edit = ({ placeholder }) => {
         if (result.status === true) {
           setService(result.data);
           setContent(result.data.full_description || result.data.content || "");
-          
+          setExistingImages(result.data.images ?? []);
+
           reset({
             title: result.data.title,
             slug: result.data.slug,
@@ -80,27 +85,43 @@ const Edit = ({ placeholder }) => {
     fetchService();
   }, [params.id, reset, navigate]);
 
-  // ✅ Upload image (optionnel)
-  const handleFile = async (e) => {
-    const file = e.target.files?.[0];
+  // ── Upload de nouvelles images (multi) ──────────────────────────────────
+  const handleFiles = async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
 
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-      toast.error("Veuillez sélectionner une image valide");
+    const totalExisting = existingImages.length + uploadedImages.length;
+    const remaining = MAX_IMAGES - totalExisting;
+    if (remaining <= 0) {
+      toast.warning(`Nombre maximum d'images atteint (${MAX_IMAGES}).`);
+      e.target.value = "";
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error("L'image ne doit pas dépasser 5MB");
-      return;
+    if (files.length > remaining) {
+      toast.warning(`Seules les ${remaining} première(s) image(s) seront ajoutées.`);
+    }
+    const filesToUpload = files.slice(0, remaining);
+
+    for (const file of filesToUpload) {
+      if (!file.type.startsWith("image/")) {
+        toast.error(`"${file.name}" n'est pas une image valide`);
+        e.target.value = "";
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error(`"${file.name}" dépasse la taille maximale de 5MB`);
+        e.target.value = "";
+        return;
+      }
     }
 
     setIsUploading(true);
+    setIsDisable(true);
 
     try {
       const formData = new FormData();
-      formData.append("image", file);
+      filesToUpload.forEach((file, i) => formData.append(`image[${i}]`, file));
 
       const res = await fetch(apiUrl + "temp-images", {
         method: "POST",
@@ -112,28 +133,49 @@ const Edit = ({ placeholder }) => {
       });
 
       if (!res.ok) {
-        throw new Error(`HTTP error! status: ${res.status}`);
-      }
-
-      const result = await res.json();
-
-      if (result.status === false) {
-        toast.error(result.errors?.image?.[0] || "Image invalide");
-        setImageId(null);
-      } else if (result.data?.id) {
-        setImageId(result.data.id);
-        toast.success("Nouvelle image uploadée !");
+        const errBody = await res.json().catch(() => ({}));
+        toast.error(errBody?.message || `Erreur serveur (${res.status})`);
       } else {
-        toast.error("Réponse invalide du serveur");
-        setImageId(null);
+        const result = await res.json();
+        if (result.status === false) {
+          const firstErr = Object.values(result.errors || {})?.[0]?.[0] || "Erreur lors de l'upload";
+          toast.error(firstErr);
+        } else {
+          const savedList = Array.isArray(result.data) ? result.data : [result.data];
+          const newImgs = filesToUpload
+            .map((file, i) => {
+              const saved = savedList[i];
+              if (!saved?.id) return null;
+              return { tempId: saved.id, previewUrl: URL.createObjectURL(file), name: file.name };
+            })
+            .filter(Boolean);
+          setUploadedImages((prev) => [...prev, ...newImgs]);
+          toast.success(`${newImgs.length} image(s) uploadée(s) ✓`);
+        }
       }
-    } catch (error) {
-      console.error("Upload error:", error);
-      toast.error("Erreur lors de l'upload de l'image");
-      setImageId(null);
-    } finally {
-      setIsUploading(false);
+    } catch (err) {
+      console.error("Upload error:", err);
+      toast.error("Erreur de connexion lors de l'upload");
     }
+
+    setIsUploading(false);
+    setIsDisable(false);
+    e.target.value = "";
+  };
+
+  // ── Supprimer une image existante (locale uniquement) ────────────────────
+  const removeExistingImage = (id) => {
+    setExistingImages((prev) => prev.filter((img) => img.id !== id));
+  };
+
+  // ── Supprimer une nouvelle image uploadée ────────────────────────────────
+  const removeUploadedImage = (index) => {
+    setUploadedImages((prev) => {
+      const updated = [...prev];
+      URL.revokeObjectURL(updated[index].previewUrl);
+      updated.splice(index, 1);
+      return updated;
+    });
   };
 
   const onSubmit = async (data) => {
@@ -147,7 +189,8 @@ const Edit = ({ placeholder }) => {
     try {
       const payload = {
         ...data,
-        imageId: imageId, //
+        existing_image_ids: existingImages.map((img) => img.id),
+        temp_image_ids: uploadedImages.map((img) => img.tempId),
         full_description: content,
       };
 
@@ -335,37 +378,117 @@ const Edit = ({ placeholder }) => {
             {errors.localisation && <p className="text-danger">{errors.localisation.message}</p>}
           </div>
 
-          {/* Image Upload */}
+          {/* ── Images ──────────────────────────────────────────── */}
           <div className="mb-3">
-            <label className="form-label">Image (optionnel)</label>
-            <input
-              onChange={handleFile}
-              type="file"
-              className="form-control"
-              accept="image/*"
-              disabled={isUploading}
-            />
-            <small className="form-text text-muted">
-              Formats acceptés: JPG, PNG, GIF. Taille max: 5MB
-              {imageId && <span className="text-success"> ✓ Nouvelle image uploadée</span>}
-            </small>
-            {isUploading && <p className="text-info">Upload en cours...</p>}
+            <label className="form-label">
+              Images ({existingImages.length + uploadedImages.length}/{MAX_IMAGES})
+            </label>
 
-            {/* Image actuelle */}
-            {service?.image && (
-              <div className="mt-3">
-                <label className="form-label">Image actuelle:</label>
-                <div>
-                  <img
-                    src={fileUrl + "uploads/services/small/" + service.image}
-                    alt={service.title}
-                    style={{ maxWidth: "200px", height: "auto", border: "1px solid #ddd", borderRadius: "4px" }}
-                  />
+            {/* Images existantes */}
+            {existingImages.length > 0 && (
+              <div className="mb-2">
+                <small className="form-text text-muted d-block mb-1">Images actuelles :</small>
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fill, minmax(110px, 1fr))",
+                    gap: "8px",
+                  }}
+                >
+                  {existingImages.map((img) => (
+                    <div
+                      key={img.id}
+                      style={{ position: "relative", border: "1px solid #ddd", borderRadius: "6px", overflow: "hidden" }}
+                    >
+                      <img
+                        src={fileUrl + "uploads/services/small/" + img.name}
+                        alt={img.name}
+                        style={{ width: "100%", height: "90px", objectFit: "cover", display: "block" }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeExistingImage(img.id)}
+                        title="Supprimer"
+                        style={{
+                          position: "absolute", top: "4px", right: "4px",
+                          background: "rgba(220,53,69,0.85)", color: "#fff",
+                          border: "none", borderRadius: "50%",
+                          width: "22px", height: "22px", cursor: "pointer",
+                          fontSize: "13px", lineHeight: "1",
+                          display: "flex", alignItems: "center", justifyContent: "center",
+                        }}
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
                 </div>
+              </div>
+            )}
+
+            {/* Nouvelles images uploadées */}
+            {uploadedImages.length > 0 && (
+              <div className="mb-2">
+                <small className="form-text text-muted d-block mb-1">Nouvelles images :</small>
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fill, minmax(110px, 1fr))",
+                    gap: "8px",
+                  }}
+                >
+                  {uploadedImages.map((img, index) => (
+                    <div
+                      key={img.tempId}
+                      style={{ position: "relative", border: "1px solid #ddd", borderRadius: "6px", overflow: "hidden" }}
+                    >
+                      <img
+                        src={img.previewUrl}
+                        alt={img.name}
+                        style={{ width: "100%", height: "90px", objectFit: "cover", display: "block" }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeUploadedImage(index)}
+                        title="Supprimer"
+                        style={{
+                          position: "absolute", top: "4px", right: "4px",
+                          background: "rgba(220,53,69,0.85)", color: "#fff",
+                          border: "none", borderRadius: "50%",
+                          width: "22px", height: "22px", cursor: "pointer",
+                          fontSize: "13px", lineHeight: "1",
+                          display: "flex", alignItems: "center", justifyContent: "center",
+                        }}
+                      >
+                        ×
+                      </button>
+                      <div style={{ fontSize: "11px", padding: "2px 4px", backgroundColor: "#f8f9fa", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                        {img.name}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Input ajout d'images */}
+            {existingImages.length + uploadedImages.length < MAX_IMAGES ? (
+              <div>
+                <input
+                  type="file"
+                  className="form-control"
+                  accept="image/jpeg,image/png,image/jpg,image/gif"
+                  multiple
+                  onChange={handleFiles}
+                  disabled={isUploading}
+                />
                 <small className="form-text text-muted">
-                  {imageId ? "Cette image sera remplacée lors de la sauvegarde" : "Laissez vide pour conserver cette image"}
+                  Formats: JPG, PNG, GIF. Taille max: 5MB par image.
+                  {isUploading && <span className="text-info"> Upload en cours...</span>}
                 </small>
               </div>
+            ) : (
+              <p className="text-warning mt-1">Nombre maximum d'images atteint ({MAX_IMAGES}).</p>
             )}
           </div>
 

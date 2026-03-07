@@ -1,144 +1,260 @@
-import React, { useState , useEffect } from "react";
-import { token } from "../common/http.jsx";
-import { useNavigate, useLocation, useSearchParams,Link } from "react-router-dom";
-import { useContext } from "react";
-import { Authcontext } from "../authentication/Auth";
+  import React, { useState, useRef , useEffect } from "react";
+  import { token } from "../common/http.jsx";
+  import { useNavigate, useLocation, useSearchParams,Link } from "react-router-dom";
+  import { useContext } from "react";
+  import { Authcontext } from "../authentication/Auth";
+  
 
 
-import {
-  Search,
-  BookmarkCheck,
-  Heart,
-  User,
-  Settings,
-  LogOut,
-  Menu,
-  X,
-  Bell,
-} from "lucide-react";
+  import {
+    Search,
+    BookmarkCheck,
+    Heart,
+    User,
+    Settings,
+    LogOut,
+    Menu,
+    X,
+    Bell,
+    Briefcase,
+  } from "lucide-react";
 
 
-const ClientNavbar = () => {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const { logout } = useContext(Authcontext);
-  const [user, setUser] = useState({ name: "", email: "" });
-  const [isProfileOpen, setIsProfileOpen] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [searchQuery, setSearchQuery] = useState(
-    searchParams.get("search") || ""
-  );
-  const profileRef = useRef(null);
+  const ClientNavbar = () => {
+    const navigate = useNavigate();
+    const location = useLocation();
+    const [searchParams, setSearchParams] = useSearchParams();
+    const { logout } = useContext(Authcontext);
+    const [user, setUser] = useState({ name: "", email: "" });
+    const [isProfileOpen, setIsProfileOpen] = useState(false);
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+    const [isScrolled, setIsScrolled] = useState(false);
+    const [searchQuery, setSearchQuery] = useState(
+      searchParams.get("search") || ""
+    );
+    const profileRef = useRef(null);
 
-  const handleLogout = () => {
-    if (window.confirm("Êtes-vous sûr de vouloir vous déconnecter ?")) {
-      logout();
-      navigate("/auth/signin");
-    }
-  };
-
-  useEffect(() => {
-    const userInfo = localStorage.getItem("userInfo");
-    if (userInfo) {
-      try {
-        const data = JSON.parse(userInfo);
-        setUser({
-          name: data.name || "Utilisateur",
-          email: data.email || "email@gmail.com",
-        });
-      } catch (err) {
-        console.error("Erreur parsing userInfo:", err);
-      }
-    }
-
-    // Effet de scroll pour la navbar
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10);
-    };
-    window.addEventListener("scroll", handleScroll);
-
-    const handleClickOutside = (event) => {
-      if (profileRef.current && !profileRef.current.contains(event.target)) {
-        setIsProfileOpen(false);
+    const handleLogout = () => {
+      if (window.confirm("Êtes-vous sûr de vouloir vous déconnecter ?")) {
+        logout();
+        navigate("/auth/signin");
       }
     };
-    document.addEventListener("mousedown", handleClickOutside);
 
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-      document.removeEventListener("mousedown", handleClickOutside);
+    useEffect(() => {
+      const userInfo = localStorage.getItem("userInfo");
+      if (userInfo) {
+        try {
+          const data = JSON.parse(userInfo);
+          setUser({
+            name: data.name || "Utilisateur",
+            email: data.email || "email@gmail.com",
+          });
+        } catch (err) {
+          console.error("Erreur parsing userInfo:", err);
+        }
+      }
+
+      // Effet de scroll pour la navbar
+      const handleScroll = () => {
+        setIsScrolled(window.scrollY > 10);
+      };
+      window.addEventListener("scroll", handleScroll);
+
+      const handleClickOutside = (event) => {
+        if (profileRef.current && !profileRef.current.contains(event.target)) {
+          setIsProfileOpen(false);
+        }
+      };
+      document.addEventListener("mousedown", handleClickOutside);
+
+      return () => {
+        window.removeEventListener("scroll", handleScroll);
+        document.removeEventListener("mousedown", handleClickOutside);
+      };
+    }, []);
+
+    // Synchronisation de la recherche avec l'URL
+    useEffect(() => {
+      if (searchQuery.trim() !== "") {
+        setSearchParams({ search: searchQuery });
+      } else {
+        setSearchParams({});
+      }
+    }, [searchQuery, setSearchParams]);
+
+    const handleSearchChange = (e) => {
+      const value = e.target.value;
+      setSearchQuery(value);
+
+      if (location.pathname !== "/client/clienthomepage" && value.trim() !== "") {
+        navigate("/client/clienthomepage");
+      }
     };
-  }, []);
 
-  // Synchronisation de la recherche avec l'URL
-  useEffect(() => {
-    if (searchQuery.trim() !== "") {
-      setSearchParams({ search: searchQuery });
-    } else {
-      setSearchParams({});
-    }
-  }, [searchQuery, setSearchParams]);
+    const handleSearch = (e) => {
+      e.preventDefault();
+    };
 
-  const handleSearchChange = (e) => {
-    const value = e.target.value;
-    setSearchQuery(value);
+    const getInitials = (name) => {
+      return name
+        .split(" ")
+        .map((word) => word[0])
+        .join("")
+        .toUpperCase()
+        .slice(0, 2);
+    };
 
-    if (location.pathname !== "/client/clienthomepage" && value.trim() !== "") {
-      navigate("/client/clienthomepage");
-    }
-  };
+    const handleBecomePartner = () => {
+      // Redirection vers la page de demande de partenariat
+    navigate('/client/partner-request');
+    };
 
-  const handleSearch = (e) => {
-    e.preventDefault();
-  };
-
-  const getInitials = (name) => {
-    return name
-      .split(" ")
-      .map((word) => word[0])
-      .join("")
-      .toUpperCase()
-      .slice(0, 2);
-  };
-
-  const handleBecomePartner = () => {
-    // Redirection vers la page de demande de partenariat
-   navigate('/client/partner-request');
-  };
-
-  return (
-    <>
-      <nav
-        style={{
-          ...styles.navbar,
-          boxShadow: isScrolled
-            ? styles.navbarScrolled.boxShadow
-            : styles.navbar.boxShadow,
-          background: isScrolled
-            ? styles.navbarScrolled.background
-            : styles.navbar.background,
-        }}
-      >
-        <div style={styles.container}>
-          <div style={styles.content}>
-            {/* Logo */}
-            <div
-              style={styles.logo}
-              onClick={() => navigate("/client/clienthomepage")}
-            >
-              <div style={styles.logoIcon}>
-                <span style={styles.logoIconText}>T</span>
+    return (
+      <>
+        <nav
+          style={{
+            ...styles.navbar,
+            boxShadow: isScrolled
+              ? styles.navbarScrolled.boxShadow
+              : styles.navbar.boxShadow,
+            background: isScrolled
+              ? styles.navbarScrolled.background
+              : styles.navbar.background,
+          }}
+        >
+          <div style={styles.container}>
+            <div style={styles.content}>
+              {/* Logo */}
+              <div
+                style={styles.logo}
+                onClick={() => navigate("/client/clienthomepage")}
+              >
+                <div style={styles.logoIcon}>
+                  <span style={styles.logoIconText}>T</span>
+                </div>
+                <span style={styles.logoText}>TuniLoc</span>
               </div>
-              <span style={styles.logoText}>TuniLoc</span>
+
+              {/* Search Bar - Desktop */}
+              <form
+                onSubmit={handleSearch}
+                style={styles.searchDesktop}
+                className="search-desktop"
+              >
+                <div style={styles.searchContainer}>
+                  <Search style={styles.searchIcon} />
+                  <input
+                    type="text"
+                    placeholder="Rechercher par titre, type, localisation, prix..."
+                    value={searchQuery}
+                    onChange={handleSearchChange}
+                    style={styles.searchInput}
+                  />
+                  <button type="submit" style={styles.searchButton}>
+                    <span>Rechercher</span>
+                  </button>
+                </div>
+              </form>
+
+            {/* Navigation Items - Desktop */}
+            <div style={styles.navItemsDesktop}>
+              {/* 🆕 Bouton Devenir Partenaire */}
+              <button onClick={handleBecomePartner} style={styles.becomePartnerButton}>
+                <Briefcase style={styles.navIcon} />
+                <span style={styles.navText}>Devenir Partenaire</span>
+              </button>
+              {/* Notifications */}
+                <button style={styles.notificationButton} className="icon-btn" title="Notifications">
+                  <Bell style={styles.navIcon} />
+                  <span style={styles.notificationBadge}>3</span>
+                </button>
+
+                {/* Profil */}
+                <div style={styles.profileDropdown} ref={profileRef}>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setIsProfileOpen(!isProfileOpen);
+                    }}
+                    style={styles.profileButton}
+                    className="profile-btn"
+                  >
+                    <div style={styles.profileAvatar}>
+                      <span style={styles.avatarText}>
+                        {getInitials(user.name || "User")}
+                      </span>
+                    </div>
+                    <div style={styles.profileInfo}>
+                      <span style={styles.profileName}>
+                        {user.name || "Utilisateur"}
+                      </span>
+                    </div>
+                  </button>
+
+                  {/* Dropdown Menu */}
+                  {isProfileOpen && (
+                    <>
+                      <div
+                        style={styles.dropdownOverlay}
+                        onClick={() => setIsProfileOpen(false)}
+                      />
+                      <div style={styles.dropdownMenu} className="dropdown-animate">
+                        <div style={styles.dropdownHeader}>
+                          <div style={styles.dropdownAvatar}>
+                            {getInitials(user.name || "User")}
+                          </div>
+                          <div>
+                            <p style={styles.userName}>
+                              {user.name || "Utilisateur"}
+                            </p>
+                            <p style={styles.userEmail}>
+                              {user.email || "email@gmail.com"}
+                            </p>
+                          </div>
+                        </div>
+                        <div style={styles.dropdownDivider}></div>
+                        <button
+                          style={styles.dropdownItem}
+                          className="dropdown-item"
+                          onClick={() => {
+                            navigate("/client/settings");
+                            setIsProfileOpen(false);
+                          }}
+                        >
+                          <Settings size={18} style={styles.dropdownIcon} />
+                          <span>Paramètres</span>
+                        </button>
+                        <div style={styles.dropdownDivider}></div>
+                        <button
+                          style={styles.dropdownItemLogout}
+                          className="dropdown-item-logout"
+                          onClick={handleLogout}
+                        >
+                          <LogOut size={18} style={styles.dropdownIconLogout} />
+                          <span>Déconnexion</span>
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {/* Mobile Menu Button */}
+              <button
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                style={styles.mobileMenuButton}
+                className="mobile-menu-button"
+              >
+                {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+              </button>
             </div>
 
-            {/* Search Bar - Desktop */}
+            {/* Mobile Search */}
             <form
               onSubmit={handleSearch}
-              style={styles.searchDesktop}
-              className="search-desktop"
+              style={styles.searchMobile}
+              className="search-mobile"
             >
               <div style={styles.searchContainer}>
                 <Search style={styles.searchIcon} />
@@ -149,270 +265,156 @@ const ClientNavbar = () => {
                   onChange={handleSearchChange}
                   style={styles.searchInput}
                 />
-                <button type="submit" style={styles.searchButton}>
-                  <span>Rechercher</span>
-                </button>
               </div>
             </form>
-
-          {/* Navigation Items - Desktop */}
-          <div style={styles.navItemsDesktop}>
-            {/* 🆕 Bouton Devenir Partenaire */}
-            <button onClick={handleBecomePartner} style={styles.becomePartnerButton}>
-              <Briefcase style={styles.navIcon} />
-              <span style={styles.navText}>Devenir Partenaire</span>
-            </button>
-            {/* Notifications */}
-              <button style={styles.notificationButton} className="icon-btn" title="Notifications">
-                <Bell style={styles.navIcon} />
-                <span style={styles.notificationBadge}>3</span>
-              </button>
-
-              {/* Profil */}
-              <div style={styles.profileDropdown} ref={profileRef}>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setIsProfileOpen(!isProfileOpen);
-                  }}
-                  style={styles.profileButton}
-                  className="profile-btn"
-                >
-                  <div style={styles.profileAvatar}>
-                    <span style={styles.avatarText}>
-                      {getInitials(user.name || "User")}
-                    </span>
-                  </div>
-                  <div style={styles.profileInfo}>
-                    <span style={styles.profileName}>
-                      {user.name || "Utilisateur"}
-                    </span>
-                  </div>
-                </button>
-
-                {/* Dropdown Menu */}
-                {isProfileOpen && (
-                  <>
-                    <div
-                      style={styles.dropdownOverlay}
-                      onClick={() => setIsProfileOpen(false)}
-                    />
-                    <div style={styles.dropdownMenu} className="dropdown-animate">
-                      <div style={styles.dropdownHeader}>
-                        <div style={styles.dropdownAvatar}>
-                          {getInitials(user.name || "User")}
-                        </div>
-                        <div>
-                          <p style={styles.userName}>
-                            {user.name || "Utilisateur"}
-                          </p>
-                          <p style={styles.userEmail}>
-                            {user.email || "email@gmail.com"}
-                          </p>
-                        </div>
-                      </div>
-                      <div style={styles.dropdownDivider}></div>
-                      <button
-                        style={styles.dropdownItem}
-                        className="dropdown-item"
-                        onClick={() => {
-                          navigate("/client/settings");
-                          setIsProfileOpen(false);
-                        }}
-                      >
-                        <Settings size={18} style={styles.dropdownIcon} />
-                        <span>Paramètres</span>
-                      </button>
-                      <div style={styles.dropdownDivider}></div>
-                      <button
-                        style={styles.dropdownItemLogout}
-                        className="dropdown-item-logout"
-                        onClick={handleLogout}
-                      >
-                        <LogOut size={18} style={styles.dropdownIconLogout} />
-                        <span>Déconnexion</span>
-                      </button>
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-
-            {/* Mobile Menu Button */}
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              style={styles.mobileMenuButton}
-              className="mobile-menu-button"
-            >
-              {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
           </div>
+        </nav>
 
-          {/* Mobile Search */}
-          <form
-            onSubmit={handleSearch}
-            style={styles.searchMobile}
-            className="search-mobile"
+        {/* Mobile Menu */}
+        {isMobileMenuOpen && (
+          <div
+            style={styles.mobileMenuOverlay}
+            onClick={() => setIsMobileMenuOpen(false)}
           >
-            <div style={styles.searchContainer}>
-              <Search style={styles.searchIcon} />
-              <input
-                type="text"
-                placeholder="Rechercher par titre, type, localisation, prix..."
-                value={searchQuery}
-                onChange={handleSearchChange}
-                style={styles.searchInput}
-              />
-            </div>
-          </form>
-        </div>
-      </nav>
-
-      {/* Mobile Menu */}
-      {isMobileMenuOpen && (
-        <div
-          style={styles.mobileMenuOverlay}
-          onClick={() => setIsMobileMenuOpen(false)}
-        >
-          <div style={styles.mobileMenu} onClick={(e) => e.stopPropagation()}>
-            <div style={styles.mobileMenuHeader}>
-              <div style={styles.mobileUserInfo}>
-                <div style={styles.mobileAvatar}>
-                  {getInitials(user.name || "User")}
-                </div>
-                <div>
-                  <p style={styles.mobileUserName}>
-                    {user.name || "Utilisateur"}
-                  </p>
-                  <p style={styles.mobileUserEmail}>
-                    {user.email || "email@gmail.com"}
-                  </p>
+            <div style={styles.mobileMenu} onClick={(e) => e.stopPropagation()}>
+              <div style={styles.mobileMenuHeader}>
+                <div style={styles.mobileUserInfo}>
+                  <div style={styles.mobileAvatar}>
+                    {getInitials(user.name || "User")}
+                  </div>
+                  <div>
+                    <p style={styles.mobileUserName}>
+                      {user.name || "Utilisateur"}
+                    </p>
+                    <p style={styles.mobileUserEmail}>
+                      {user.email || "email@gmail.com"}
+                    </p>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div style={styles.mobileMenuContent}>
-              {/* 🆕 Bouton Devenir Partenaire Mobile */}
-            <button onClick={handleBecomePartner} style={styles.mobileMenuItemPartner}>
-              <Briefcase size={20} />
-              <span>Devenir Partenaire</span>
-            </button>
-            <div style={styles.mobileDivider}></div>
-            <button
-                style={styles.mobileMenuItem}
-                onClick={() => {
-                  navigate("/client/reservations");
-                  setIsMobileMenuOpen(false);
-                }}
-              >
-                <BookmarkCheck size={20} />
-                <span>Mes Réservations</span>
-              </button>
-              <button
-                style={styles.mobileMenuItem}
-                onClick={() => {
-                  navigate("/client/favoris");
-                  setIsMobileMenuOpen(false);
-                }}
-              >
-                <Heart size={20} />
-                <span>Favoris</span>
-              </button>
-              <button style={styles.mobileMenuItem}>
-                <Bell size={20} />
-                <span>Notifications</span>
-                <span style={styles.mobileBadge}>3</span>
+              <div style={styles.mobileMenuContent}>
+                {/* 🆕 Bouton Devenir Partenaire Mobile */}
+              <button onClick={handleBecomePartner} style={styles.mobileMenuItemPartner}>
+                <Briefcase size={20} />
+                <span>Devenir Partenaire</span>
               </button>
               <div style={styles.mobileDivider}></div>
               <button
-                style={styles.mobileMenuItem}
-                onClick={() => {
-                  navigate("/client/settings");
-                  setIsMobileMenuOpen(false);
-                }}
-              >
-                <Settings size={20} />
-                <span>Paramètres</span>
-              </button>
-              <button
-                style={styles.mobileMenuItemLogout}
-                onClick={handleLogout}
-              >
-                <LogOut size={20} />
-                <span>Déconnexion</span>
-              </button>
+                  style={styles.mobileMenuItem}
+                  onClick={() => {
+                    navigate("/client/reservations");
+                    setIsMobileMenuOpen(false);
+                  }}
+                >
+                  <BookmarkCheck size={20} />
+                  <span>Mes Réservations</span>
+                </button>
+                <button
+                  style={styles.mobileMenuItem}
+                  onClick={() => {
+                    navigate("/client/favoris");
+                    setIsMobileMenuOpen(false);
+                  }}
+                >
+                  <Heart size={20} />
+                  <span>Favoris</span>
+                </button>
+                <button style={styles.mobileMenuItem}>
+                  <Bell size={20} />
+                  <span>Notifications</span>
+                  <span style={styles.mobileBadge}>3</span>
+                </button>
+                <div style={styles.mobileDivider}></div>
+                <button
+                  style={styles.mobileMenuItem}
+                  onClick={() => {
+                    navigate("/client/settings");
+                    setIsMobileMenuOpen(false);
+                  }}
+                >
+                  <Settings size={20} />
+                  <span>Paramètres</span>
+                </button>
+                <button
+                  style={styles.mobileMenuItemLogout}
+                  onClick={handleLogout}
+                >
+                  <LogOut size={20} />
+                  <span>Déconnexion</span>
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      <style>{styleSheet}</style>
-    </>
-  );
-};
+        <style>{styleSheet}</style>
+      </>
+    );
+  };
 
-const styles = {
-  navbar: {
-    background: "linear-gradient(135deg, #0A3D62 0%, #3278e0 100%)",
-    boxShadow: "0 2px 8px rgba(0, 0, 0, 0.08)",
-    position: "sticky",
-    top: 0,
-    zIndex: 1000,
-    transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
-  },
-  navbarScrolled: {
-    background: "rgba(10, 61, 98, 0.95)",
-    backdropFilter: "blur(20px)",
-    boxShadow: "0 4px 20px rgba(0, 0, 0, 0.15)",
-  },
-  container: {
-    maxWidth: "1400px",
-    margin: "0 auto",
-    padding: "0 1.5rem",
-  },
-  content: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    height: "75px",
-    gap: "2rem",
-  },
-  logo: {
-    display: "flex",
-    alignItems: "center",
-    gap: "0.75rem",
-    cursor: "pointer",
-    transition: "transform 0.3s ease",
-  },
-  logoIcon: {
-    width: "42px",
-    height: "42px",
-    background: "white",
-    borderRadius: "12px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
-  },
-  logoIconText: {
-    fontSize: "1.5rem",
-    fontWeight: "800",
-    background: "linear-gradient(135deg, #0A3D62 0%, #3278e0 100%)",
-    WebkitBackgroundClip: "text",
-    WebkitTextFillColor: "transparent",
-  },
-  logoText: {
-    fontSize: "1.6rem",
-    fontWeight: "700",
-    color: "white",
-    letterSpacing: "-0.5px",
-  },
-  searchDesktop: {
-    display: "flex",
-    flex: 1,
-    maxWidth: "600px",
-  },
-  searchMobile: {
+  const styles = {
+    navbar: {
+      background: "linear-gradient(135deg, #0A3D62 0%, #3278e0 100%)",
+      boxShadow: "0 2px 8px rgba(0, 0, 0, 0.08)",
+      position: "sticky",
+      top: 0,
+      zIndex: 1000,
+      transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+    },
+    navbarScrolled: {
+      background: "rgba(10, 61, 98, 0.95)",
+      backdropFilter: "blur(20px)",
+      boxShadow: "0 4px 20px rgba(0, 0, 0, 0.15)",
+    },
+    container: {
+      maxWidth: "1400px",
+      margin: "0 auto",
+      padding: "0 1.5rem",
+    },
+    content: {
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
+      height: "75px",
+      gap: "2rem",
+    },
+    logo: {
+      display: "flex",
+      alignItems: "center",
+      gap: "0.75rem",
+      cursor: "pointer",
+      transition: "transform 0.3s ease",
+    },
+    logoIcon: {
+      width: "42px",
+      height: "42px",
+      background: "white",
+      borderRadius: "12px",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
+    },
+    logoIconText: {
+      fontSize: "1.5rem",
+      fontWeight: "800",
+      background: "linear-gradient(135deg, #0A3D62 0%, #3278e0 100%)",
+      WebkitBackgroundClip: "text",
+      WebkitTextFillColor: "transparent",
+    },
+    logoText: {
+      fontSize: "1.6rem",
+      fontWeight: "700",
+      color: "white",
+      letterSpacing: "-0.5px",
+    },
+    searchDesktop: {
+      display: "flex",
+      flex: 1,
+      maxWidth: "600px",
+    },
+    searchMobile: {
     display: "none",
     paddingBottom: "1rem",
   },

@@ -75,9 +75,9 @@ const ListeHomes = () => {
                                     <div className="col-lg-4 col-md-6" key={service.id || index}>
                                         <div className="property-card">
                                             <div className="property-image">
-                                                {service.image ? (
+                                                {service.images?.[0]?.name ? (
                                                     <img 
-                                                        src={`${fileUrl}uploads/services/small/${service.image}`}
+                                                        src={`${fileUrl}uploads/services/small/${service.images[0].name}`}
                                                         alt={service.title || 'Hébergement'}
                                                         onError={(e) => {
                                                             e.target.src = 'https://via.placeholder.com/400x280?text=Image+Non+Disponible';

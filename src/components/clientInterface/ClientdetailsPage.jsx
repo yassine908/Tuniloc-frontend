@@ -15,6 +15,12 @@ const ClientdeatilsPage = () => {
     const [error, setError] = useState(null);
     const [nbMois, setNbMois] = useState(1);
     const [reserving, setReserving] = useState(false);
+    const [lightbox, setLightbox] = useState({ open: false, index: 0 });
+
+    const openLightbox = (index) => setLightbox({ open: true, index });
+    const closeLightbox = () => setLightbox({ open: false, index: 0 });
+    const prevImg = (total) => setLightbox(lb => ({ ...lb, index: (lb.index - 1 + total) % total }));
+    const nextImg = (total) => setLightbox(lb => ({ ...lb, index: (lb.index + 1) % total }));
 
     const fetchHome = async () => {
         try {
@@ -139,41 +145,74 @@ const ClientdeatilsPage = () => {
                 <div className="container">
                     <div className="row g-4">
                         <div className="col-lg-8">
-                            <div className="main-image-container">
-                                {homeDetails.image ? (
-                                    <img
-                                        src={`${fileUrl}uploads/services/large/${homeDetails.image}`}
-                                        alt={homeDetails.title}
-                                        className="main-image"
-                                        onError={(e) => {
-                                            e.target.src = 'https://via.placeholder.com/800x500?text=Image+Non+Disponible';
-                                        }}
-                                    />
-                                ) : (
-                                    <div className="no-image-placeholder">
-                                        <i className="bi bi-image"></i>
-                                        <p>Aucune image disponible</p>
+                            {/* ── Gallery ── */}
+                            {(() => {
+                                const imgs = homeDetails.images ?? [];
+                                const count = imgs.length;
+                                const badges = (
+                                    <div className="image-badges">
+                                        <span className="badge-type"><i className="bi bi-building"></i> {translateType(homeDetails.type)}</span>
+                                        {homeDetails.availability === 'available'
+                                            ? <span className="badge-available"><i className="bi bi-check-circle"></i> Disponible</span>
+                                            : <span className="badge-reserved"><i className="bi bi-x-circle"></i> Réservé</span>}
                                     </div>
-                                )}
-                                
-                                <div className="image-badges">
-                                    <span className="badge-type">
-                                        <i className="bi bi-building"></i>
-                                        {translateType(homeDetails.type)}
-                                    </span>
-                                    {homeDetails.availability === 'available' ? (
-                                        <span className="badge-available">
-                                            <i className="bi bi-check-circle"></i>
-                                            Disponible
-                                        </span>
-                                    ) : (
-                                        <span className="badge-reserved">
-                                            <i className="bi bi-x-circle"></i>
-                                            Réservé
-                                        </span>
-                                    )}
-                                </div>
-                            </div>
+                                );
+                                if (count === 0) {
+                                    return (
+                                        <div className="main-image-container">
+                                            <div className="no-image-placeholder"><i className="bi bi-image"></i><p>Aucune image disponible</p></div>
+                                            {badges}
+                                        </div>
+                                    );
+                                }
+                                if (count === 1) {
+                                    return (
+                                        <div className="main-image-container">
+                                            <img src={`${fileUrl}uploads/services/large/${imgs[0].name}`} alt={homeDetails.title}
+                                                className="main-image" style={{ cursor: 'pointer' }}
+                                                onClick={() => openLightbox(0)}
+                                                onError={e => { e.target.src = 'https://via.placeholder.com/800x500?text=Image+Non+Disponible'; }} />
+                                            {badges}
+                                        </div>
+                                    );
+                                }
+                                if (count <= 3) {
+                                    return (
+                                        <div className={`cdp-gallery-row cdp-gallery-${count}`}>
+                                            {imgs.map((img, i) => (
+                                                <div key={img.id} className="cdp-gallery-cell" onClick={() => openLightbox(i)}>
+                                                    <img src={`${fileUrl}uploads/services/large/${img.name}`} alt={`Photo ${i + 1}`}
+                                                        onError={e => { e.target.src = 'https://via.placeholder.com/800x500?text=Photo'; }} />
+                                                </div>
+                                            ))}
+                                            {badges}
+                                        </div>
+                                    );
+                                }
+                                return (
+                                    <div className="cdp-gallery-airbnb">
+                                        <div className="cdp-gallery-main" onClick={() => openLightbox(0)}>
+                                            <img src={`${fileUrl}uploads/services/large/${imgs[0].name}`} alt="Photo principale"
+                                                onError={e => { e.target.src = 'https://via.placeholder.com/800x500?text=Photo'; }} />
+                                        </div>
+                                        <div className="cdp-gallery-grid">
+                                            {imgs.slice(1, 5).map((img, i) => (
+                                                <div key={img.id} className="cdp-gallery-cell" onClick={() => openLightbox(i + 1)}>
+                                                    <img src={`${fileUrl}uploads/services/large/${img.name}`} alt={`Photo ${i + 2}`}
+                                                        onError={e => { e.target.src = 'https://via.placeholder.com/800x500?text=Photo'; }} />
+                                                    {i === 3 && count > 5 && (
+                                                        <div className="cdp-gallery-more">+{count - 5} photos</div>
+                                                    )}
+                                                </div>
+                                            ))}
+                                        </div>
+                                        {badges}
+                                        <button className="cdp-gallery-all-btn" onClick={() => openLightbox(0)}>
+                                            <i className="bi bi-grid-3x2-gap"></i> Voir toutes les photos ({count})
+                                        </button>
+                                    </div>
+                                );
+                            })()}
 
                             <div className="property-info-card">
                                 <div className="property-header">
@@ -375,6 +414,25 @@ const ClientdeatilsPage = () => {
                     </div>
                 </div>
             </div>
+
+            {/* Lightbox */}
+            {lightbox.open && (() => {
+                const imgs = homeDetails.images ?? [];
+                const total = imgs.length;
+                return (
+                    <div className="cdp-lightbox" onClick={closeLightbox}>
+                        <button className="cdp-lb-close" onClick={closeLightbox}><i className="bi bi-x-lg"></i></button>
+                        <button className="cdp-lb-prev" onClick={e => { e.stopPropagation(); prevImg(total); }}><i className="bi bi-chevron-left"></i></button>
+                        <div className="cdp-lb-img-wrap" onClick={e => e.stopPropagation()}>
+                            <img src={`${fileUrl}uploads/services/large/${imgs[lightbox.index].name}`}
+                                alt={`Photo ${lightbox.index + 1}`}
+                                onError={e => { e.target.src = 'https://placehold.co/1200x800/0A3D62/ffffff?text=Photo'; }} />
+                            <div className="cdp-lb-counter">{lightbox.index + 1} / {total}</div>
+                        </div>
+                        <button className="cdp-lb-next" onClick={e => { e.stopPropagation(); nextImg(total); }}><i className="bi bi-chevron-right"></i></button>
+                    </div>
+                );
+            })()}
         </>
     );
 };

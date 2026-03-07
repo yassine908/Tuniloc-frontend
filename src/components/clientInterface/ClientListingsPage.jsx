@@ -159,9 +159,9 @@ const ClientListingsPage = () => {
                                 <div className="property-card" key={service.id}>
                                     <Link to={`/client/service/${service.id}`} className="property-link">
                                         <div className="property-image-wrapper">
-                                            {service.image ? (
+                                            {service.images?.[0]?.name ? (
                                                 <img
-                                                    src={`${fileUrl}uploads/services/small/${service.image}`}
+                                                    src={`${fileUrl}uploads/services/small/${service.images[0].name}`}
                                                     alt={service.title}
                                                     className="property-image"
                                                     onError={(e) => e.target.src = "https://via.placeholder.com/400x300?text=Image+Non+Disponible"}

@@ -134,9 +134,9 @@ const ClientFavoritesPage = () => {
                 <Link to={`/client/service/${service.id}`} style={styles.cardLink}>
                   {/* Image Container - Smaller */}
                   <div style={styles.imageContainer}>
-                    {service.image ? (
+                    {service.images?.[0]?.name ? (
                       <img
-                        src={`${fileUrl}uploads/services/small/${service.image}`}
+                        src={`${fileUrl}uploads/services/small/${service.images[0].name}`}
                         alt={service.title}
                         style={styles.image}
                         className="card-image"

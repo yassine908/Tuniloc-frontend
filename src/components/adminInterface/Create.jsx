@@ -12,14 +12,20 @@ const MAX_IMAGES = 10;
 const Create = ({ placeholder }) => {
   const editor = useRef(null);
   const [content, setContent] = useState("");
+  const [contentError, setContentError] = useState("");
   const [isDisabled, setIsDisable] = useState(false);
 
-  // Chaque entrée : { tempId: number, previewUrl: string, name: string }
+  // Image principale séparée
+  const [mainImageFile, setMainImageFile] = useState(null);
+  const [mainImagePreview, setMainImagePreview] = useState(null);
+
+  // Galerie : { tempId, previewUrl, name }
   const [uploadedImages, setUploadedImages] = useState([]);
+  const [imagesError, setImagesError] = useState("");
   const [isUploading, setIsUploading] = useState(false);
 
   const config = useMemo(
-    () => ({ readonly: false, placeholder: placeholder || "content" }),
+    () => ({ readonly: false, placeholder: placeholder || "Description complète du service..." }),
     [placeholder]
   );
 
@@ -31,12 +37,36 @@ const Create = ({ placeholder }) => {
 
   const navigate = useNavigate();
 
-  // ─── Upload d'une ou plusieurs images vers /temp-images ───────────────────
+  // ─── Image principale (sélection locale, uploadée après création) ─────────
+  const handleMainImage = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error(`"${file.name}" n'est pas une image valide`);
+      e.target.value = "";
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error(`"${file.name}" dépasse la taille maximale de 5 MB`);
+      e.target.value = "";
+      return;
+    }
+    if (mainImagePreview) URL.revokeObjectURL(mainImagePreview);
+    setMainImageFile(file);
+    setMainImagePreview(URL.createObjectURL(file));
+  };
+
+  const removeMainImage = () => {
+    if (mainImagePreview) URL.revokeObjectURL(mainImagePreview);
+    setMainImageFile(null);
+    setMainImagePreview(null);
+  };
+
+  // ─── Upload galerie vers /temp-images ─────────────────────────────────────
   const handleFiles = async (e) => {
     const files = Array.from(e.target.files || []);
     if (!files.length) return;
 
-    // Vérifier qu'on ne dépasse pas MAX_IMAGES
     const remaining = MAX_IMAGES - uploadedImages.length;
     if (files.length > remaining) {
       toast.warning(
@@ -45,14 +75,15 @@ const Create = ({ placeholder }) => {
     }
     const filesToUpload = files.slice(0, remaining);
 
-    // Validation rapide côté client
     for (const file of filesToUpload) {
       if (!file.type.startsWith("image/")) {
         toast.error(`"${file.name}" n'est pas une image valide`);
+        e.target.value = "";
         return;
       }
       if (file.size > 5 * 1024 * 1024) {
-        toast.error(`"${file.name}" dépasse la taille maximale de 5MB`);
+        toast.error(`"${file.name}" dépasse la taille maximale de 5 MB`);
+        e.target.value = "";
         return;
       }
     }
@@ -61,12 +92,8 @@ const Create = ({ placeholder }) => {
     setIsDisable(true);
 
     try {
-      // Envoyer TOUTES les images en une seule requête
-      // Laravel attend : image[] → validé comme 'image' => 'required|array'
       const formData = new FormData();
-      filesToUpload.forEach((file, i) => {
-        formData.append(`image[${i}]`, file);
-      });
+      filesToUpload.forEach((file, i) => formData.append(`image[${i}]`, file));
 
       const res = await fetch(apiUrl + "temp-images", {
         method: "POST",
@@ -86,29 +113,24 @@ const Create = ({ placeholder }) => {
         toast.error(msg);
       } else {
         const result = await res.json();
-
         if (result.status === false) {
           const firstErr =
-            Object.values(result.errors || {})?.[0]?.[0] ||
-            "Erreur lors de l'upload";
+            Object.values(result.errors || {})?.[0]?.[0] || "Erreur lors de l'upload";
           toast.error(firstErr);
         } else {
-          // data: [{id, name}, ...]
           const savedList = Array.isArray(result.data) ? result.data : [result.data];
-
           const newImages = filesToUpload
             .map((file, i) => {
               const saved = savedList[i];
               if (!saved?.id) return null;
-              return {
-                tempId: saved.id,
-                previewUrl: URL.createObjectURL(file),
-                name: file.name,
-              };
+              return { tempId: saved.id, previewUrl: URL.createObjectURL(file), name: file.name };
             })
             .filter(Boolean);
-
-          setUploadedImages((prev) => [...prev, ...newImages]);
+          setUploadedImages((prev) => {
+            const next = [...prev, ...newImages];
+            if (next.length >= MIN_IMAGES) setImagesError("");
+            return next;
+          });
           toast.success(`${newImages.length} image(s) uploadée(s) avec succès ✓`);
         }
       }
@@ -122,7 +144,6 @@ const Create = ({ placeholder }) => {
     e.target.value = "";
   };
 
-  // ─── Supprimer une image de la liste locale (pas de DELETE back) ───────────
   const removeImage = (index) => {
     setUploadedImages((prev) => {
       const updated = [...prev];
@@ -132,21 +153,31 @@ const Create = ({ placeholder }) => {
     });
   };
 
-  // ─── Soumission du formulaire ─────────────────────────────────────────────
+  // ─── Soumission ───────────────────────────────────────────────────────────
   const onSubmit = async (data) => {
-    if (!content || content.trim() === "" || content === "<p><br></p>") {
+    // Validation inline de la description complète
+    const contentInvalid = !content || content.trim() === "" || content === "<p><br></p>";
+    if (contentInvalid) {
+      setContentError("La description complète est requise");
       toast.error("La description complète est requise");
       return;
     }
+    setContentError("");
 
+    // Validation inline du nombre d'images galerie
     if (uploadedImages.length < MIN_IMAGES) {
-      toast.error(`Vous devez ajouter au minimum ${MIN_IMAGES} images`);
+      setImagesError(
+        `Veuillez ajouter au minimum ${MIN_IMAGES} images (actuellement ${uploadedImages.length})`
+      );
+      toast.error(`Veuillez ajouter au minimum ${MIN_IMAGES} images`);
       return;
     }
+    setImagesError("");
 
     setIsDisable(true);
 
     try {
+      // Étape 1 — Créer le service
       const payload = {
         ...data,
         temp_image_ids: uploadedImages.map((img) => img.tempId),
@@ -163,18 +194,56 @@ const Create = ({ placeholder }) => {
         body: JSON.stringify(payload),
       });
 
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        const msg = errBody?.message || `Erreur serveur (${res.status})`;
+        toast.error(msg);
+        setIsDisable(false);
+        return;
+      }
 
       const result = await res.json();
 
-      if (result.status === true) {
-        toast.success("Annonce créée avec succès !");
-        navigate("/admin/listings");
-      } else {
-        const errorMsg =
-          result.message || result.errors || "Erreur lors de la création";
+      if (result.status !== true) {
+        const errorMsg = result.message || result.errors || "Erreur lors de la création";
         toast.error(typeof errorMsg === "string" ? errorMsg : "Erreur lors de la création");
+        setIsDisable(false);
+        return;
       }
+
+      const newId = result.data?.id;
+
+      // Étape 2 — Uploader l'image principale si fournie
+      if (mainImageFile && newId) {
+        try {
+          const fd = new FormData();
+          fd.append("image", mainImageFile);
+          const mainRes = await fetch(apiUrl + `services/${newId}/main-image`, {
+            method: "POST",
+            headers: {
+              accept: "application/json",
+              Authorization: "Bearer " + token(),
+            },
+            body: fd,
+          });
+          if (!mainRes.ok) {
+            const errBody = await mainRes.json().catch(() => ({}));
+            toast.warning(
+              `Annonce créée, mais l'upload de l'image principale a échoué : ${errBody?.message || mainRes.status}`
+            );
+          } else {
+            const mainResult = await mainRes.json();
+            if (mainResult.status === false) {
+              toast.warning("Annonce créée, mais l'image principale n'a pas pu être enregistrée");
+            }
+          }
+        } catch {
+          toast.warning("Annonce créée, mais erreur lors de l'upload de l'image principale");
+        }
+      }
+
+      toast.success("Annonce créée avec succès !");
+      navigate("/admin/listings");
     } catch (error) {
       console.error("Submit error:", error);
       toast.error("Erreur de connexion au serveur");
@@ -201,70 +270,72 @@ const Create = ({ placeholder }) => {
               {...register("title", {
                 required: "Le titre est requis",
                 minLength: { value: 3, message: "Le titre doit contenir au moins 3 caractères" },
+                maxLength: { value: 100, message: "Le titre ne peut pas dépasser 100 caractères" },
               })}
               type="text"
               className={`form-control ${errors.title ? "is-invalid" : ""}`}
               placeholder="Titre de l'annonce"
             />
-            {errors.title && <p className="text-danger">{errors.title.message}</p>}
+            {errors.title && (
+              <div className="invalid-feedback d-block">{errors.title.message}</div>
+            )}
           </div>
 
-          {/* Availability */}
+          {/* Disponibilité */}
           <div className="mb-3">
             <label className="form-label">Disponibilité *</label>
             <select
               className={`form-control ${errors.availability ? "is-invalid" : ""}`}
-              {...register("availability", { required: "La disponibilité est requise" })}
+              {...register("availability", { required: "Veuillez sélectionner la disponibilité" })}
             >
+              <option value="">-- Sélectionner --</option>
               <option value="available">Disponible</option>
               <option value="reserved">Réservé</option>
             </select>
-            {errors.availability && <p className="text-danger">{errors.availability.message}</p>}
+            {errors.availability && (
+              <div className="invalid-feedback d-block">{errors.availability.message}</div>
+            )}
           </div>
 
-          {/* Slug */}
-          <div className="mb-3">
-            <label className="form-label">Slug *</label>
-            <input
-              {...register("slug", {
-                required: "Le slug est requis",
-                pattern: {
-                  value: /^[a-z0-9-]+$/,
-                  message: "Le slug ne peut contenir que des lettres minuscules, chiffres et tirets",
-                },
-              })}
-              type="text"
-              className={`form-control ${errors.slug ? "is-invalid" : ""}`}
-              placeholder="exemple-de-slug"
-            />
-            {errors.slug && <p className="text-danger">{errors.slug.message}</p>}
-          </div>
-
-          {/* Short Description */}
+          {/* Description courte */}
           <div className="mb-3">
             <label className="form-label">Description courte *</label>
             <textarea
-              {...register("content", {
+              {...register("short_description", {
                 required: "La description courte est requise",
                 minLength: { value: 10, message: "La description doit contenir au moins 10 caractères" },
+                maxLength: { value: 500, message: "La description courte ne peut pas dépasser 500 caractères" },
               })}
-              className={`form-control ${errors.content ? "is-invalid" : ""}`}
-              placeholder="Description courte de l'annonce"
+              className={`form-control ${errors.short_description ? "is-invalid" : ""}`}
+              placeholder="Description courte de l'annonce (10–500 caractères)"
               rows="3"
             />
-            {errors.content && <p className="text-danger">{errors.content.message}</p>}
+            {errors.short_description && (
+              <div className="invalid-feedback d-block">{errors.short_description.message}</div>
+            )}
           </div>
 
-          {/* Description longue */}
+          {/* Description complète */}
           <div className="mb-3">
             <label className="form-label">Description complète *</label>
             <JoditEditor
               ref={editor}
               value={content}
               config={config}
-              onBlur={(newContent) => setContent(newContent)}
+              onBlur={(newContent) => {
+                setContent(newContent);
+                if (newContent && newContent.trim() !== "" && newContent !== "<p><br></p>") {
+                  setContentError("");
+                }
+              }}
             />
-            <small className="form-text text-muted">Cette description complète est obligatoire</small>
+            {contentError ? (
+              <div className="text-danger mt-1" style={{ fontSize: "0.875rem" }}>
+                {contentError}
+              </div>
+            ) : (
+              <small className="form-text text-muted">Contenu riche obligatoire</small>
+            )}
           </div>
 
           {/* Type */}
@@ -272,44 +343,52 @@ const Create = ({ placeholder }) => {
             <label className="form-label">Type *</label>
             <select
               className={`form-control ${errors.type ? "is-invalid" : ""}`}
-              {...register("type", { required: "Le type est requis" })}
+              {...register("type", { required: "Veuillez sélectionner un type" })}
             >
               <option value="">-- Sélectionner un type --</option>
               <option value="apartment">Appartement</option>
               <option value="house">Maison</option>
               <option value="villa">Villa</option>
             </select>
-            {errors.type && <p className="text-danger">{errors.type.message}</p>}
+            {errors.type && (
+              <div className="invalid-feedback d-block">{errors.type.message}</div>
+            )}
           </div>
 
-          {/* Status */}
+          {/* Statut */}
           <div className="mb-3">
             <label className="form-label">Statut *</label>
             <select
               className={`form-control ${errors.status ? "is-invalid" : ""}`}
-              {...register("status", { required: "Le statut est requis" })}
+              {...register("status", { required: "Veuillez sélectionner un statut" })}
             >
               <option value="">-- Sélectionner un statut --</option>
               <option value="1">Actif</option>
               <option value="0">Inactif</option>
             </select>
-            {errors.status && <p className="text-danger">{errors.status.message}</p>}
+            {errors.status && (
+              <div className="invalid-feedback d-block">{errors.status.message}</div>
+            )}
           </div>
 
-          {/* Price */}
+          {/* Prix */}
           <div className="mb-3">
             <label className="form-label">Prix (DT) *</label>
             <input
               {...register("price", {
                 required: "Le prix est requis",
-                min: { value: 0, message: "Le prix doit être positif" },
+                valueAsNumber: true,
+                min: { value: 1, message: "Le prix doit être supérieur à 0" },
+                max: { value: 9999999, message: "Le prix semble incorrect" },
               })}
               type="number"
               step="0.01"
               className={`form-control ${errors.price ? "is-invalid" : ""}`}
               placeholder="Prix en dinars"
             />
-            {errors.price && <p className="text-danger">{errors.price.message}</p>}
+            {errors.price && (
+              <div className="invalid-feedback d-block">{errors.price.message}</div>
+            )}
           </div>
 
           {/* Localisation */}
@@ -319,24 +398,94 @@ const Create = ({ placeholder }) => {
               {...register("localisation", {
                 required: "L'adresse est requise",
                 minLength: { value: 5, message: "L'adresse doit contenir au moins 5 caractères" },
+                maxLength: { value: 200, message: "L'adresse ne peut pas dépasser 200 caractères" },
               })}
               type="text"
               className={`form-control ${errors.localisation ? "is-invalid" : ""}`}
               placeholder="Adresse complète"
             />
-            {errors.localisation && <p className="text-danger">{errors.localisation.message}</p>}
+            {errors.localisation && (
+              <div className="invalid-feedback d-block">{errors.localisation.message}</div>
+            )}
           </div>
 
-          {/* ─── Images Upload ─────────────────────────────────────── */}
+          {/* ─── Image principale ─────────────────────────────────────── */}
+          <div className="mb-3">
+            <label className="form-label">Image principale</label>
+            <small className="form-text text-muted d-block mb-2">
+              Image de couverture affichée dans les listings. Optionnelle — formats JPG, PNG, GIF, max 5 MB.
+            </small>
+
+            {mainImagePreview ? (
+              <div>
+                <div style={{ display: "inline-block", position: "relative", marginBottom: "6px" }}>
+                  <img
+                    src={mainImagePreview}
+                    alt="Aperçu image principale"
+                    style={{
+                      width: "200px",
+                      height: "130px",
+                      objectFit: "cover",
+                      borderRadius: "6px",
+                      border: "2px solid #0A3D62",
+                      display: "block",
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={removeMainImage}
+                    title="Supprimer l'image principale"
+                    style={{
+                      position: "absolute",
+                      top: "4px",
+                      right: "4px",
+                      background: "rgba(220,53,69,0.9)",
+                      color: "#fff",
+                      border: "none",
+                      borderRadius: "50%",
+                      width: "24px",
+                      height: "24px",
+                      cursor: "pointer",
+                      fontSize: "14px",
+                      lineHeight: "1",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    ×
+                  </button>
+                </div>
+                <div style={{ fontSize: "11px", color: "#6c757d", marginBottom: "4px" }}>
+                  {mainImageFile?.name}
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline-secondary"
+                  onClick={removeMainImage}
+                >
+                  Changer l'image principale
+                </button>
+              </div>
+            ) : (
+              <input
+                type="file"
+                className="form-control"
+                accept="image/jpeg,image/png,image/jpg,image/gif"
+                onChange={handleMainImage}
+              />
+            )}
+          </div>
+
+          {/* ─── Images galerie ───────────────────────────────────────── */}
           <div className="mb-3">
             <label className="form-label">
-              Images *{" "}
+              Images galerie *{" "}
               <span className={uploadedImages.length < MIN_IMAGES ? "text-danger" : "text-success"}>
                 ({uploadedImages.length}/{MAX_IMAGES} — minimum {MIN_IMAGES} requises)
               </span>
             </label>
 
-            {/* Zone de sélection */}
             {uploadedImages.length < MAX_IMAGES && (
               <div>
                 <input
@@ -348,19 +497,22 @@ const Create = ({ placeholder }) => {
                   disabled={isUploading}
                 />
                 <small className="form-text text-muted">
-                  Formats: JPG, PNG, GIF. Taille max: 5MB par image.
+                  Formats : JPG, PNG, GIF. Taille max : 5 MB par image.
                   {isUploading && <span className="text-info"> Upload en cours...</span>}
                 </small>
               </div>
             )}
 
             {uploadedImages.length >= MAX_IMAGES && (
-              <p className="text-warning mt-1">
-                Nombre maximum d'images atteint ({MAX_IMAGES}).
-              </p>
+              <p className="text-warning mt-1">Nombre maximum d'images atteint ({MAX_IMAGES}).</p>
             )}
 
-            {/* Grille de prévisualisation */}
+            {imagesError && (
+              <div className="text-danger mt-1" style={{ fontSize: "0.875rem" }}>
+                {imagesError}
+              </div>
+            )}
+
             {uploadedImages.length > 0 && (
               <div
                 style={{
@@ -373,7 +525,12 @@ const Create = ({ placeholder }) => {
                 {uploadedImages.map((img, index) => (
                   <div
                     key={img.tempId}
-                    style={{ position: "relative", border: "1px solid #ddd", borderRadius: "6px", overflow: "hidden" }}
+                    style={{
+                      position: "relative",
+                      border: "1px solid #ddd",
+                      borderRadius: "6px",
+                      overflow: "hidden",
+                    }}
                   >
                     <img
                       src={img.previewUrl}
@@ -421,7 +578,6 @@ const Create = ({ placeholder }) => {
               </div>
             )}
           </div>
-          {/* ─────────────────────────────────────────────────────── */}
 
           <div className="d-flex gap-2">
             <button
@@ -431,7 +587,6 @@ const Create = ({ placeholder }) => {
             >
               {isDisabled ? "Création en cours..." : "Créer l'annonce"}
             </button>
-
             <Link to="/admin/listings" className="btn btn-secondary">
               Annuler
             </Link>

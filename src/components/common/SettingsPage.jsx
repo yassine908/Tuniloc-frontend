@@ -1,8 +1,10 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { apiUrl,token } from './http';
-
-import 'bootstrap/dist/css/bootstrap.min.css';
+import { apiUrl, token, fileUrl } from './http';
+import {
+  Settings, User, Shield, Camera, Mail, Lock,
+  Eye, EyeOff, X, Check, AlertCircle, RefreshCw, Save, Info,
+} from 'lucide-react';
 import '../../css/adminInetrface/AdminSettings.css';
 
 const SettingsPage = () => {
@@ -12,42 +14,27 @@ const SettingsPage = () => {
     current_password: '',
     password: '',
     password_confirmation: '',
-    avatar: null
+    avatar: null,
   });
-
   const [avatarPreview, setAvatarPreview] = useState(null);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
   const [activeTab, setActiveTab] = useState('profile');
+  const [showPass, setShowPass] = useState({ current: false, new: false, confirm: false });
 
-  // Récupérer les données de l'utilisateur au chargement
-  useEffect(() => {
-    fetchUserData();
-  }, []);
+  useEffect(() => { fetchUserData(); }, []);
 
   const fetchUserData = async () => {
     try {
-      
-      const response = await axios.get(apiUrl+'/user', {
-        headers: { 
-          'Authorization': `Bearer ${token()}`,
-          'Accept': 'application/json'
-        }
+      const response = await axios.get(apiUrl + 'user', {
+        headers: { Authorization: `Bearer ${token()}`, Accept: 'application/json' },
       });
-      
       const userData = response.data.data || response.data;
-      
-      setFormData({
-        ...formData,
-        name: userData.name || '',
-        email: userData.email || ''
-      });
-
+      setFormData(prev => ({ ...prev, name: userData.name || '', email: userData.email || '' }));
       if (userData.avatar) {
-        setAvatarPreview(`http://localhost:8000/storage/${userData.avatar}`);
+        setAvatarPreview(`${fileUrl}storage/${userData.avatar}`);
       }
     } catch (error) {
-      console.error('Erreur lors de la récupération des données:', error);
       if (error.response?.status === 401) {
         setMessage({ type: 'danger', text: 'Session expirée. Veuillez vous reconnecter.' });
       }
@@ -56,186 +43,170 @@ const SettingsPage = () => {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value });
+    setFormData(prev => ({ ...prev, [name]: value }));
   };
 
   const handleAvatarChange = (e) => {
     const file = e.target.files[0];
-    if (file) {
-      setFormData({ ...formData, avatar: file });
-      
-      // Créer un aperçu
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setAvatarPreview(reader.result);
-      };
-      reader.readAsDataURL(file);
-    }
+    if (!file) return;
+    setFormData(prev => ({ ...prev, avatar: file }));
+    const reader = new FileReader();
+    reader.onloadend = () => setAvatarPreview(reader.result);
+    reader.readAsDataURL(file);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (formData.password && formData.password !== formData.password_confirmation) {
+      setMessage({ type: 'danger', text: 'Les mots de passe ne correspondent pas.' });
+      return;
+    }
+    if (formData.password && formData.password.length < 6) {
+      setMessage({ type: 'danger', text: 'Le mot de passe doit contenir au moins 6 caractères.' });
+      return;
+    }
     setLoading(true);
     setMessage({ type: '', text: '' });
-
-    // Validation
-    if (formData.password && formData.password !== formData.password_confirmation) {
-      setMessage({ type: 'danger', text: 'Les mots de passe ne correspondent pas' });
-      setLoading(false);
-      return;
-    }
-
-    if (formData.password && formData.password.length < 6) {
-      setMessage({ type: 'danger', text: 'Le mot de passe doit contenir au moins 6 caractères' });
-      setLoading(false);
-      return;
-    }
-
     try {
-      
-      const formDataToSend = new FormData();
-      
-      formDataToSend.append('name', formData.name);
-      formDataToSend.append('email', formData.email);
-      
-      if (formData.current_password) {
-        formDataToSend.append('current_password', formData.current_password);
-      }
-      
+      const fd = new FormData();
+      fd.append('name', formData.name);
+      fd.append('email', formData.email);
+      if (formData.current_password) fd.append('current_password', formData.current_password);
       if (formData.password) {
-        formDataToSend.append('password', formData.password);
-        formDataToSend.append('password_confirmation', formData.password_confirmation);
+        fd.append('password', formData.password);
+        fd.append('password_confirmation', formData.password_confirmation);
       }
-      
-      if (formData.avatar) {
-        formDataToSend.append('avatar', formData.avatar);
-      }
+      if (formData.avatar) fd.append('avatar', formData.avatar);
 
-      const response = await axios.post(
-        apiUrl+'admin/update-profile',
-        formDataToSend,
-        {
-          headers: {
-            'Authorization': `Bearer ${token()}`,
-            'Accept': 'application/json',
-            'Content-Type': 'multipart/form-data'
-          }
-        }
-      );
-
-      setMessage({ type: 'success', text: response.data.message });
-      
-      // Réinitialiser les champs de mot de passe
-      setFormData({
-        ...formData,
-        current_password: '',
-        password: '',
-        password_confirmation: ''
+      const response = await axios.post(apiUrl + 'admin/update-profile', fd, {
+        headers: {
+          Authorization: `Bearer ${token()}`,
+          Accept: 'application/json',
+          'Content-Type': 'multipart/form-data',
+        },
       });
-
-      // Rafraîchir les données
+      setMessage({ type: 'success', text: response.data.message });
+      setFormData(prev => ({ ...prev, current_password: '', password: '', password_confirmation: '' }));
       fetchUserData();
     } catch (error) {
-      console.error('Erreur complète:', error.response || error);
-      
-      if (error.response?.status === 401) {
-        setMessage({ type: 'danger', text: 'Session expirée. Veuillez vous reconnecter.' });
-      } else {
-        const errorMsg = error.response?.data?.message || 
-                        error.response?.data?.errors?.email?.[0] ||
-                        'Erreur lors de la mise à jour du profil';
-        setMessage({ type: 'danger', text: errorMsg });
-      }
+      const errorMsg =
+        error.response?.data?.message ||
+        error.response?.data?.errors?.email?.[0] ||
+        'Erreur lors de la mise à jour.';
+      setMessage({ type: 'danger', text: errorMsg });
     } finally {
       setLoading(false);
     }
   };
 
+  const PasswordInput = ({ id, name, value, placeholder, show, onToggle }) => (
+    <div className="st-pass-wrap">
+      <input
+        type={show ? 'text' : 'password'}
+        className="st-input"
+        id={id}
+        name={name}
+        value={value}
+        onChange={handleInputChange}
+        placeholder={placeholder}
+      />
+      <button type="button" className="st-pass-toggle" onClick={onToggle}>
+        {show ? <EyeOff size={15} /> : <Eye size={15} />}
+      </button>
+    </div>
+  );
+
   return (
-    <div className="admin-settings-container">
-      <div className="settings-header">
-        <h2><i className="bi bi-gear-fill me-2"></i>Paramètres du Compte</h2>
-        <p className="text-muted">Gérez vos informations personnelles et vos préférences</p>
+    <div className="st-page">
+
+      {/* â”€â”€ Header â”€â”€ */}
+      <div className="st-header">
+        <div className="st-header-left">
+          <div className="st-icon-box"><Settings size={22} /></div>
+          <div>
+            <h2 className="st-title">Paramètres du compte</h2>
+            <p className="st-sub">Gérez vos informations personnelles et votre sécurité </p>
+          </div>
+        </div>
+        <button className="st-btn st-btn-ghost" type="button" onClick={fetchUserData}>
+          <RefreshCw size={14} /> Actualiser
+        </button>
       </div>
 
+      {/* â”€â”€ Alert â”€â”€ */}
       {message.text && (
-        <div className={`alert alert-${message.type} alert-dismissible fade show`} role="alert">
-          <i className={`bi bi-${message.type === 'success' ? 'check-circle' : 'exclamation-triangle'} me-2`}></i>
-          {message.text}
-          <button type="button" className="btn-close" onClick={() => setMessage({ type: '', text: '' })}></button>
+        <div className={`st-alert st-alert-${message.type}`}>
+          {message.type === 'success' ? <Check size={16} /> : <AlertCircle size={16} />}
+          <span>{message.text}</span>
+          <button className="st-alert-close" type="button" onClick={() => setMessage({ type: '', text: '' })}>
+            <X size={14} />
+          </button>
         </div>
       )}
 
-      <div className="settings-tabs">
-        <ul className="nav nav-pills mb-4">
-          <li className="nav-item">
-            <button 
-              className={`nav-link ${activeTab === 'profile' ? 'active' : ''}`}
-              onClick={() => setActiveTab('profile')}
-            >
-              <i className="bi bi-person me-2"></i>Profil
-            </button>
-          </li>
-          <li className="nav-item">
-            <button 
-              className={`nav-link ${activeTab === 'security' ? 'active' : ''}`}
-              onClick={() => setActiveTab('security')}
-            >
-              <i className="bi bi-shield-lock me-2"></i>Sécurité
-            </button>
-          </li>
-        </ul>
+      {/* â”€â”€ Tabs â”€â”€ */}
+      <div className="st-tabs">
+        <button
+          className={`st-tab ${activeTab === 'profile' ? 'active' : ''}`}
+          type="button"
+          onClick={() => setActiveTab('profile')}
+        >
+          <User size={15} /> Profil
+        </button>
+        <button
+          className={`st-tab ${activeTab === 'security' ? 'active' : ''}`}
+          type="button"
+          onClick={() => setActiveTab('security')}
+        >
+          <Shield size={15} /> Sécurité
+        </button>
       </div>
 
-      <form onSubmit={handleSubmit} className="settings-form">
-        <div className="row">
-          {/* Colonne Avatar */}
-          <div className="col-lg-4">
-            <div className="card avatar-card">
-              <div className="card-body text-center">
-                <div className="avatar-upload-wrapper">
-                  <div className="avatar-preview">
-                    {avatarPreview ? (
-                      <img src={avatarPreview} alt="Avatar" className="avatar-img" />
-                    ) : (
-                      <div className="avatar-placeholder">
-                        <i className="bi bi-person-circle"></i>
-                      </div>
-                    )}
-                  </div>
-                  <label htmlFor="avatar-upload" className="btn btn-primary btn-upload mt-3">
-                    <i className="bi bi-camera me-2"></i>Changer l'avatar
-                  </label>
-                  <input
-                    type="file"
-                    id="avatar-upload"
-                    accept="image/*"
-                    onChange={handleAvatarChange}
-                    style={{ display: 'none' }}
-                  />
-                  <small className="text-muted d-block mt-2">
-                    JPG, PNG ou GIF (Max. 2MB)
-                  </small>
-                </div>
+      {/* â”€â”€ Form â”€â”€ */}
+      <form onSubmit={handleSubmit}>
+        <div className="st-grid">
+
+          {/* Avatar column */}
+          <div className="st-avatar-card">
+            <label htmlFor="avatar-upload" className="st-avatar-ring">
+              {avatarPreview
+                ? <img src={avatarPreview} alt="Avatar" />
+                : <div className="st-avatar-placeholder"><User size={46} /></div>
+              }
+              <div className="st-avatar-overlay">
+                <Camera size={20} />
+                <span>Modifier</span>
               </div>
-            </div>
+            </label>
+            <input
+              type="file"
+              id="avatar-upload"
+              accept="image/*"
+              onChange={handleAvatarChange}
+              style={{ display: 'none' }}
+            />
+            <p className="st-avatar-name">{formData.name || 'Votre nom'}</p>
+            <p className="st-avatar-email">{formData.email || 'votre@email.com'}</p>
+            <p className="st-avatar-hint">JPG, PNG ou GIF Â· Max 2 Mo</p>
           </div>
 
-          {/* Colonne Formulaire */}
-          <div className="col-lg-8">
+          {/* Form column */}
+          <div className="st-form-card">
+
             {activeTab === 'profile' && (
-              <div className="card">
-                <div className="card-header">
-                  <h5 className="mb-0"><i className="bi bi-info-circle me-2"></i>Informations Personnelles</h5>
+              <>
+                <div className="st-form-card-header">
+                  <div className="st-icon-box" style={{ width: 36, height: 36, borderRadius: 9, flexShrink: 0 }}>
+                    <User size={16} />
+                  </div>
+                  <h3>Informations personnelles</h3>
                 </div>
-                <div className="card-body">
-                  <div className="mb-4">
-                    <label htmlFor="name" className="form-label">
-                      <i className="bi bi-person me-2"></i>Nom Complet
-                    </label>
+                <div className="st-form-card-body">
+                  <div className="st-field">
+                    <label htmlFor="name"><User size={13} /> Nom complet</label>
                     <input
                       type="text"
-                      className="form-control form-control-lg"
+                      className="st-input"
                       id="name"
                       name="name"
                       value={formData.name}
@@ -244,113 +215,94 @@ const SettingsPage = () => {
                       placeholder="Entrez votre nom"
                     />
                   </div>
-
-                  <div className="mb-4">
-                    <label htmlFor="email" className="form-label">
-                      <i className="bi bi-envelope me-2"></i>Adresse Email
-                    </label>
+                  <div className="st-field">
+                    <label htmlFor="email"><Mail size={13} /> Adresse e-mail</label>
                     <input
                       type="email"
-                      className="form-control form-control-lg"
+                      className="st-input"
                       id="email"
                       name="email"
                       value={formData.email}
                       onChange={handleInputChange}
                       required
-                      placeholder="votre.email@exemple.com"
+                      placeholder="votre@email.com"
                     />
                   </div>
                 </div>
-              </div>
+              </>
             )}
 
             {activeTab === 'security' && (
-              <div className="card">
-                <div className="card-header">
-                  <h5 className="mb-0"><i className="bi bi-key me-2"></i>Modifier le Mot de Passe</h5>
-                </div>
-                <div className="card-body">
-                  <div className="alert alert-info">
-                    <i className="bi bi-info-circle me-2"></i>
-                    Laissez ces champs vides si vous ne souhaitez pas changer votre mot de passe
+              <>
+                <div className="st-form-card-header">
+                  <div className="st-icon-box" style={{ width: 36, height: 36, borderRadius: 9, flexShrink: 0 }}>
+                    <Shield size={16} />
                   </div>
-
-                  <div className="mb-4">
-                    <label htmlFor="current_password" className="form-label">
-                      <i className="bi bi-lock me-2"></i>Mot de Passe Actuel
-                    </label>
-                    <input
-                      type="password"
-                      className="form-control form-control-lg"
+                  <h3>Modifier le mot de passe</h3>
+                </div>
+                <div className="st-form-card-body">
+                  <div className="st-info-box">
+                    <Info size={15} style={{ flexShrink: 0, marginTop: 1 }} />
+                    Laissez ces champs vides si vous ne souhaitez pas modifier votre mot de passe.
+                  </div>
+                  <div className="st-field">
+                    <label htmlFor="current_password"><Lock size={13} /> Mot de passe actuel</label>
+                    <PasswordInput
                       id="current_password"
                       name="current_password"
                       value={formData.current_password}
-                      onChange={handleInputChange}
-                      placeholder="••••••••"
+                      placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                      show={showPass.current}
+                      onToggle={() => setShowPass(p => ({ ...p, current: !p.current }))}
                     />
                   </div>
-
-                  <div className="mb-4">
-                    <label htmlFor="password" className="form-label">
-                      <i className="bi bi-shield-lock me-2"></i>Nouveau Mot de Passe
-                    </label>
-                    <input
-                      type="password"
-                      className="form-control form-control-lg"
-                      id="password"
-                      name="password"
-                      value={formData.password}
-                      onChange={handleInputChange}
-                      placeholder="••••••••"
-                    />
-                    <small className="text-muted">Minimum 6 caractères</small>
-                  </div>
-
-                  <div className="mb-4">
-                    <label htmlFor="password_confirmation" className="form-label">
-                      <i className="bi bi-check-circle me-2"></i>Confirmer le Nouveau Mot de Passe
-                    </label>
-                    <input
-                      type="password"
-                      className="form-control form-control-lg"
-                      id="password_confirmation"
-                      name="password_confirmation"
-                      value={formData.password_confirmation}
-                      onChange={handleInputChange}
-                      placeholder="••••••••"
-                    />
+                  <div className="st-row-2">
+                    <div className="st-field">
+                      <label htmlFor="password"><Lock size={13} /> Nouveau mot de passe</label>
+                      <PasswordInput
+                        id="password"
+                        name="password"
+                        value={formData.password}
+                        placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                        show={showPass.new}
+                        onToggle={() => setShowPass(p => ({ ...p, new: !p.new }))}
+                      />
+                      <p className="st-input-hint">Minimum 6 caractÃ¨res</p>
+                    </div>
+                    <div className="st-field">
+                      <label htmlFor="password_confirmation"><Check size={13} /> Confirmer le mot de passe</label>
+                      <PasswordInput
+                        id="password_confirmation"
+                        name="password_confirmation"
+                        value={formData.password_confirmation}
+                        placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                        show={showPass.confirm}
+                        onToggle={() => setShowPass(p => ({ ...p, confirm: !p.confirm }))}
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
+              </>
             )}
 
-            <div className="d-flex justify-content-end gap-3 mt-4">
-              <button 
-                type="button" 
-                className="btn btn-outline-secondary btn-lg"
+            <div className="st-form-footer">
+              <button
+                type="button"
+                className="st-btn st-btn-ghost"
                 onClick={fetchUserData}
                 disabled={loading}
               >
-                <i className="bi bi-arrow-counterclockwise me-2"></i>Annuler
+                <X size={14} /> Annuler
               </button>
-              <button 
-                type="submit" 
-                className="btn btn-primary btn-lg"
-                disabled={loading}
-              >
-                {loading ? (
-                  <>
-                    <span className="spinner-border spinner-border-sm me-2" role="status"></span>
-                    Enregistrement...
-                  </>
-                ) : (
-                  <>
-                    <i className="bi bi-save me-2"></i>Enregistrer les Modifications
-                  </>
-                )}
+              <button type="submit" className="st-btn st-btn-primary" disabled={loading}>
+                {loading
+                  ? <><div className="st-spinner" /> Enregistrement...</>
+                  : <><Save size={14} /> Enregistrer</>
+                }
               </button>
             </div>
           </div>
+
         </div>
       </form>
     </div>

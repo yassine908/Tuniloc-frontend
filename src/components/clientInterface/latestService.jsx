@@ -80,49 +80,64 @@ const LatestServices = () => {
           {!loading && services.length > 0 &&
             services.map((service, index) => {
               const badge    = BADGES[index] || BADGES[0];
-              const imgSrc   = `${fileUrl}uploads/services/small/${service.image}`;
+              const imgSrc   = service.images?.[0]?.name
+                ? `${fileUrl}uploads/services/small/${service.images[0].name}`
+                : null;
               const fallback = "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=600&q=80";
               const desc     =
                 service.short_description && service.short_description !== "NULL"
                   ? service.short_description
                   : service.content || "Belle propriété disponible à la location.";
+              const isReserved   = service.status === 'reserved';
+              const availableFrom = service.end_date || service.reserved_until || null;
 
               return (
                 <div className="col-lg-4 col-md-6" key={service.id || index}>
                   <div className="property-card">
 
-                    {/* Image */}
+                    {/* Zone image */}
                     <div className="property-image">
                       <img
-                        src={imgSrc}
+                        src={imgSrc || fallback}
                         alt={service.title || "Property"}
                         onError={(e) => { e.target.src = fallback; }}
                       />
-                      <span className={badge.cls}>{badge.text}</span>
+                      {service.type && (
+                        <span className="property-type-badge">{service.type}</span>
+                      )}
+                      <span className={`property-avail-badge${isReserved ? ' property-avail-badge--reserved' : ''}`}>
+                        {isReserved ? '🔒 Réservé' : '✓ Disponible'}
+                      </span>
                     </div>
 
-                    {/* Contenu */}
+                    {/* Corps */}
                     <div className="property-content">
-                      <div className="property-header">
-                        <h3 className="property-title">{service.title}</h3>
-                        <span className="property-price">
-                          {parseFloat(service.price || 0).toFixed(0)} DT
-                          <span>/mois</span>
-                        </span>
-                      </div>
+                      <h3 className="property-title">{service.title}</h3>
                       <p className="property-location">
-                        📍 {service.localisation || service.location || "Tunisie"}
+                        <i className="bi bi-geo-alt-fill"></i> {service.localisation || service.location || "Tunisie"}
                       </p>
-                    </div>
-
-                    {/* Overlay au survol */}
-                    <div className="property-overlay">
-                      <p className="overlay-description">
-                        {desc.length > 120 ? desc.slice(0, 120) + "…" : desc}
-                      </p>
-                      <Link to={`/homes`} className="btn-reserve">
-                        Reserve Now
-                      </Link>
+                      {desc && (
+                        <p className="property-desc">
+                          {desc.length > 90 ? desc.slice(0, 90) + "…" : desc}
+                        </p>
+                      )}
+                      {isReserved && (
+                        <div className="property-reserved-notice">
+                          🗓 Disponible{availableFrom ? ` dès ${new Date(availableFrom).toLocaleDateString('fr-TN')}` : ' prochainement'}
+                        </div>
+                      )}
+                      {/* Footer : prix + bouton */}
+                      <div className="property-footer">
+                        <div className="property-price-block">
+                          <span className="property-price-amount">
+                            {parseFloat(service.price || 0).toFixed(0)} DT
+                          </span>
+                          <span className="property-price-unit">/mois</span>
+                        </div>
+                        <Link to="/homes" className="btn-reserve">
+                          Voir <i className="bi bi-arrow-right"></i>
+                        </Link>
+                      </div>
                     </div>
 
                   </div>

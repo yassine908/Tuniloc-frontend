@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Calendar, DollarSign, Home, User, Mail, Phone, Search, Filter, TrendingUp } from 'lucide-react';
+import { fileUrl } from '../common/http';
 
 const PartnerReservations = () => {
   const [reservations, setReservations] = useState([]);
@@ -194,9 +195,9 @@ const PartnerReservations = () => {
               {/* Service Image & Info */}
               <div style={styles.cardLeft}>
                 <div style={styles.imageContainer}>
-                  {reservation.service?.image ? (
+                  {reservation.service?.images?.[0]?.name ? (
                     <img
-                      src={`http://127.0.0.1:8000/uploads/services/small/${reservation.service.image}`}
+                      src={`${fileUrl}uploads/services/small/${reservation.service.images[0].name}`}
                       alt={reservation.service?.title}
                       style={styles.serviceImage}
                     />

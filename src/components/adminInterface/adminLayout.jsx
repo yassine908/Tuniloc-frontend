@@ -110,7 +110,7 @@ const styles = {
     display: 'flex',
     flexDirection: 'column',
     minHeight: '100vh',
-    backgroundColor: '#f5f7fa',
+    backgroundColor: '#f1f5f9',
   },
   mainContainer: {
     display: 'flex',
@@ -151,7 +151,7 @@ const styles = {
   content: {
     flex: 1,
     padding: '24px',
-    backgroundColor: '#f9fafb',
+    backgroundColor: '#f1f5f9',
     minHeight: 'calc(100vh - 80px)',
   },
   toggleButton: {
@@ -161,14 +161,14 @@ const styles = {
     gap: '8px',
     padding: '12px 20px',
     marginBottom: '20px',
-    backgroundColor: '#66afea',
+    backgroundColor: '#2563eb',
     color: 'white',
     border: 'none',
     borderRadius: '8px',
     cursor: 'pointer',
     fontSize: '15px',
     fontWeight: '600',
-    boxShadow: '0 2px 8px rgba(102, 126, 234, 0.3)',
+    boxShadow: '0 2px 8px rgba(37, 99, 235, 0.3)',
     transition: 'all 0.2s',
   },
 };

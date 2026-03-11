@@ -1,1034 +1,648 @@
-import React, { useState, useEffect } from 'react';
-import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import { Home, Calendar, TrendingUp, Users, MapPin, DollarSign, Eye, ChevronDown, Filter, Download, Facebook, Sparkles, AlertCircle, UserCheck, Handshake, Clock, CheckCircle, XCircle, MessageSquare } from 'lucide-react';
-import { apiUrl, token } from '../common/http';
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  BarChart, Bar, LineChart, Line, AreaChart, Area, PieChart, Pie, Cell,
+  XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
+} from 'recharts';
+import {
+  Home, Calendar, TrendingUp, Users, DollarSign, AlertCircle, UserCheck,
+  Handshake, Clock, CheckCircle, XCircle, MessageSquare, RefreshCw,
+  ArrowUpRight, ArrowDownRight, Eye, MapPin, Building2, Mail,
+} from 'lucide-react';
+import { apiUrl, token, fileUrl } from '../common/http';
+import { useNavigate } from 'react-router-dom';
+import { color } from 'three/src/nodes/TSL.js';
 
-function AdminDashboard() {
+// ─── Color Palette ───
+const C = {
+  blue:    '#3b82f6',
+  blueDk:  '#1d4ed8',
+  blueLt:  '#eff6ff',
+  green:   '#10b981',
+  greenLt: '#f0fdf4',
+  amber:   '#f59e0b',
+  amberLt: '#fffbeb',
+  red:     '#ef4444',
+  redLt:   '#fef2f2',
+  purple:  '#8b5cf6',
+  purpleLt:'#faf5ff',
+  cyan:    '#06b6d4',
+  cyanLt:  '#ecfeff',
+  slate50: '#f8fafc',
+  slate100:'#f1f5f9',
+  slate200:'#e2e8f0',
+  slate400:'#94a3b8',
+  slate500:'#64748b',
+  slate600:'#475569',
+  slate700:'#334155',
+  slate800:'#1e293b',
+  slate900:'#0f172a',
+  white:   '#ffffff',
+};
+
+// ─── Helper: safely normalise any API value to an array ───
+const toArr = (val) => (Array.isArray(val) ? val : []);
+
+// ─── Helper: group items by month from created_at ───
+function groupByMonth(items, dateKey = 'created_at') {
+  const months = {};
+  const labels = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'];
+  items.forEach(item => {
+    const d = new Date(item[dateKey]);
+    if (isNaN(d)) return;
+    const key = `${d.getFullYear()}-${String(d.getMonth()).padStart(2, '0')}`;
+    if (!months[key]) months[key] = { key, year: d.getFullYear(), monthIdx: d.getMonth(), label: labels[d.getMonth()], count: 0, revenue: 0 };
+    months[key].count += 1;
+    months[key].revenue += parseFloat(item.price || item.f_price || 0);
+  });
+  return Object.values(months).sort((a, b) => a.key.localeCompare(b.key)).slice(-12);
+}
+
+// ─── Helper: build heatmap data (day-of-week × hour) ───
+function buildHeatmap(items, dateKey = 'created_at') {
+  const grid = Array.from({ length: 7 }, () => Array(24).fill(0));
+  items.forEach(item => {
+    const d = new Date(item[dateKey]);
+    if (isNaN(d)) return;
+    grid[d.getDay()][d.getHours()] += 1;
+  });
+  return grid;
+}
+
+// ─── Custom Tooltip for charts ───
+const ChartTooltip = ({ active, payload, label, suffix = '' }) => {
+  if (!active || !payload?.length) return null;
+  return (
+    <div style={{ background: C.white, border: `1px solid ${C.slate200}`, borderRadius: 10, padding: '10px 14px', boxShadow: '0 4px 16px rgba(0,0,0,0.08)' }}>
+      <p style={{ margin: 0, fontWeight: 600, color: C.slate700, fontSize: 13 }}>{label}</p>
+      {payload.map((p, i) => (
+        <p key={i} style={{ margin: '4px 0 0', color: p.color, fontSize: 13, fontWeight: 500 }}>
+          {p.name}: {typeof p.value === 'number' ? p.value.toLocaleString('fr-TN') : p.value}{suffix}
+        </p>
+      ))}
+    </div>
+  );
+};
+
+// ═══════════════════════════════════════════════
+// ─── MAIN DASHBOARD ───
+// ═══════════════════════════════════════════════
+
+export default function AdminDashboard() {
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [selectedPeriod, setSelectedPeriod] = useState('all');
-  const [selectedStatus, setSelectedStatus] = useState('all');
-  
-  // États pour les données
+
   const [properties, setProperties] = useState([]);
   const [clients, setClients] = useState([]);
   const [partners, setPartners] = useState([]);
   const [partnerRequests, setPartnerRequests] = useState([]);
   const [contactMessages, setContactMessages] = useState([]);
-  
-  const [statistics, setStatistics] = useState({
-    totalProperties: 0,
-    availableProperties: 0,
-    reservedProperties: 0,
-    occupancyRate: 0,
-    totalRevenue: 0,
-    totalClients: 0,
-    activeClients: 0,
-    newClients: 0,
-    totalPartners: 0,
-    activePartners: 0,
-    pendingRequests: 0,
-    approvedRequests: 0,
-    rejectedRequests: 0,
-    totalMessages: 0,
-    unreadMessages: 0,
-  });
-  
-  const [monthlyData, setMonthlyData] = useState([]);
-  const [userGrowthData, setUserGrowthData] = useState([]);
+  const [reservations, setReservations] = useState([]);
 
-  // Récupérer toutes les données
-  useEffect(() => {
-    fetchDashboardData();
-  }, []);
+  // ─── Fetch all ───
+  useEffect(() => { fetchAll(); }, []);
 
-  const fetchDashboardData = async () => {
+  const fetchAll = async () => {
     try {
       setLoading(true);
       setError(null);
-
-      const headers = {
-        'Authorization': `Bearer ${token()}`,
-        'Content-Type': 'application/json',
-      };
-
-      // 📊 API CALL: Récupérer les services (logements)
-      const servicesResponse = await fetch(`${apiUrl}services`, { headers });
-      
-      // 👥 API CALL: Récupérer les clients
-      const clientsResponse = await fetch(`${apiUrl}getClients`, { headers });
-      
-      // 🤝 API CALL: Récupérer les partenaires
-      const partnersResponse = await fetch(`${apiUrl}getPartners`, { headers });
-      
-      // 📝 API CALL: Récupérer les demandes de partenariat
-      const requestsResponse = await fetch(`${apiUrl}admin/partner-requests`, { headers });
-      
-      // 💬 API CALL: Récupérer les messages de contact
-      const messagesResponse = await fetch(`${apiUrl}admin/contact-messages`, { headers });
-
-      // Traiter les réponses
-      if (servicesResponse.ok) {
-        const servicesData = await servicesResponse.json();
-        setProperties(servicesData.data || servicesData);
-      }
-
-      if (clientsResponse.ok) {
-        const clientsData = await clientsResponse.json();
-        setClients(clientsData.data || clientsData);
-      }
-
-      if (partnersResponse.ok) {
-        const partnersData = await partnersResponse.json();
-        setPartners(partnersData.data || partnersData);
-      }
-
-      if (requestsResponse.ok) {
-        const requestsData = await requestsResponse.json();
-        setPartnerRequests(requestsData.data || requestsData);
-      }
-
-      if (messagesResponse.ok) {
-        const messagesData = await messagesResponse.json();
-        setContactMessages(messagesData.data || messagesData);
-      }
-
-      // Calculer les statistiques
-      calculateAllStatistics();
-
+      const h = { Authorization: `Bearer ${token()}`, 'Content-Type': 'application/json' };
+      const [sRes, cRes, pRes, rRes, mRes, resRes] = await Promise.all([
+        fetch(`${apiUrl}services`, { headers: h }),
+        fetch(`${apiUrl}getClients`, { headers: h }),
+        fetch(`${apiUrl}getPartners`, { headers: h }),
+        fetch(`${apiUrl}admin/partner-requests`, { headers: h }),
+        fetch(`${apiUrl}admin/contact-messages`, { headers: h }),
+        fetch(`${apiUrl}admin/reservations`, { headers: h }),
+      ]);
+      if (sRes.ok) { const d = await sRes.json(); setProperties(toArr(d.data ?? d)); }
+      if (cRes.ok) { const d = await cRes.json(); setClients(toArr(d.data ?? d)); }
+      if (pRes.ok) { const d = await pRes.json(); setPartners(toArr(d.data ?? d)); }
+      if (rRes.ok) { const d = await rRes.json(); setPartnerRequests(toArr(d.data ?? d)); }
+      if (mRes.ok) { const d = await mRes.json(); setContactMessages(toArr(d.data ?? d)); }
+      if (resRes.ok) { const d = await resRes.json(); setReservations(toArr(d.data ?? d)); }
     } catch (err) {
-      console.error('Erreur:', err);
       setError(err.message);
     } finally {
       setLoading(false);
     }
   };
 
-  const calculateAllStatistics = () => {
-    // Statistiques des logements
+  // ─── Derived stats ───
+  const stats = useMemo(() => {
+    const now = new Date();
+    const sevenDays = new Date(now - 7 * 864e5);
     const total = properties.length;
     const available = properties.filter(s => s.status === 'available' || !s.status).length;
     const reserved = total - available;
-    const occupancy = total > 0 ? ((reserved / total) * 100).toFixed(1) : 0;
-    const revenue = properties.reduce((sum, service) => sum + (parseFloat(service.price) || 0), 0);
-
-    // Statistiques des clients
+    const revenue = properties.reduce((s, p) => s + (parseFloat(p.price) || 0), 0);
     const totalClients = clients.length;
-    const sevenDaysAgo = new Date();
-    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-    const newClients = clients.filter(c => new Date(c.created_at) >= sevenDaysAgo).length;
-    const activeClients = clients.filter(c => c.status === 'active' || !c.status).length;
-
-    // Statistiques des partenaires
+    const newClients = clients.filter(c => new Date(c.created_at) >= sevenDays).length;
     const totalPartners = partners.length;
-    const activePartners = partners.filter(p => p.status === 'active' || !p.status).length;
-
-    // Statistiques des demandes de partenariat
-    const pendingRequests = partnerRequests.filter(r => r.status === 'pending').length;
-    const approvedRequests = partnerRequests.filter(r => r.status === 'approved').length;
-    const rejectedRequests = partnerRequests.filter(r => r.status === 'rejected').length;
-
-    // Statistiques des messages
-    const totalMessages = contactMessages.length;
-   
-
-    setStatistics({
-      totalProperties: total,
-      availableProperties: available,
-      reservedProperties: reserved,
-      occupancyRate: occupancy,
-      totalRevenue: revenue,
-      totalClients,
-      activeClients,
-      newClients,
-      totalPartners,
-      activePartners,
-      pendingRequests,
-      approvedRequests,
-      rejectedRequests,
-      totalMessages,
-      
-    });
-
-    // Générer des données mensuelles
-    setMonthlyData([
-      { month: 'Juin', reservations: Math.floor(total * 0.4), revenue: revenue * 0.22, clients: Math.floor(totalClients * 0.2) },
-      { month: 'Juillet', reservations: Math.floor(total * 0.6), revenue: revenue * 0.28, clients: Math.floor(totalClients * 0.25) },
-      { month: 'Août', reservations: Math.floor(total * 0.75), revenue: revenue * 0.32, clients: Math.floor(totalClients * 0.3) },
-      { month: 'Septembre', reservations: Math.floor(total * 0.5), revenue: revenue * 0.18, clients: Math.floor(totalClients * 0.25) },
-    ]);
-
-    // Données de croissance des utilisateurs
-    setUserGrowthData([
-      { month: 'Jan', clients: Math.floor(totalClients * 0.4), partners: Math.floor(totalPartners * 0.3) },
-      { month: 'Fév', clients: Math.floor(totalClients * 0.5), partners: Math.floor(totalPartners * 0.4) },
-      { month: 'Mar', clients: Math.floor(totalClients * 0.65), partners: Math.floor(totalPartners * 0.55) },
-      { month: 'Avr', clients: Math.floor(totalClients * 0.75), partners: Math.floor(totalPartners * 0.7) },
-      { month: 'Mai', clients: Math.floor(totalClients * 0.85), partners: Math.floor(totalPartners * 0.85) },
-      { month: 'Juin', clients: totalClients, partners: totalPartners },
-    ]);
-  };
-
-  // Recalculer quand les données changent
-  useEffect(() => {
-    if (properties.length > 0 || clients.length > 0 || partners.length > 0) {
-      calculateAllStatistics();
-    }
+    const newPartners = partners.filter(p => new Date(p.created_at) >= sevenDays).length;
+    const pending = partnerRequests.filter(r => r.status === 'pending').length;
+    const approved = partnerRequests.filter(r => r.status === 'approved').length;
+    const rejected = partnerRequests.filter(r => r.status === 'rejected').length;
+    const unread = contactMessages.filter(m => m.status === 'new' || !m.status).length;
+    return { total, available, reserved, revenue, totalClients, newClients, totalPartners, newPartners, pending, approved, rejected, totalMessages: contactMessages.length, unread };
   }, [properties, clients, partners, partnerRequests, contactMessages]);
 
-  // Données pour les graphiques
-  const getPropertyTypeData = () => {
-    if (!properties.length) return [];
-    
-    const types = properties.reduce((acc, prop) => {
-      const type = prop.type || 'Autre';
-      acc[type] = (acc[type] || 0) + 1;
-      return acc;
-    }, {});
+  // ─── Chart data ───
+  const reservationsByMonth = useMemo(() => groupByMonth(reservations), [reservations]);
+  const revenueByMonth = useMemo(() => groupByMonth(properties), [properties]);
 
-    const colors = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444'];
-    return Object.entries(types).map(([name, value], index) => ({
-      name,
-      value,
-      color: colors[index % colors.length]
-    }));
-  };
+  const growthData = useMemo(() => {
+    const cMap = groupByMonth(clients);
+    const pMap = groupByMonth(partners);
+    const allLabels = [...new Set([...cMap.map(m => m.key), ...pMap.map(m => m.key)])].sort();
+    let cAcc = 0, pAcc = 0;
+    return allLabels.map(key => {
+      const cm = cMap.find(m => m.key === key);
+      const pm = pMap.find(m => m.key === key);
+      cAcc += cm?.count || 0;
+      pAcc += pm?.count || 0;
+      return { label: cm?.label || pm?.label || key, clients: cAcc, partners: pAcc };
+    });
+  }, [clients, partners]);
 
-  const getLocationData = () => {
-    if (!properties.length) return [];
-    
-    const locations = properties.reduce((acc, prop) => {
-      const location = prop.location || 'Non spécifié';
-      acc[location] = (acc[location] || 0) + 1;
-      return acc;
-    }, {});
+  const typeData = useMemo(() => {
+    const map = {};
+    properties.forEach(p => { const t = p.type || 'Autre'; map[t] = (map[t] || 0) + 1; });
+    const colors = [C.blue, C.green, C.amber, C.purple, C.cyan, C.red];
+    return Object.entries(map).map(([name, value], i) => ({ name, value, color: colors[i % colors.length] }));
+  }, [properties]);
 
-    return Object.entries(locations)
-      .map(([location, count]) => ({ location, count }))
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 5);
-  };
+  const requestPieData = useMemo(() => [
+    { name: 'En attente', value: stats.pending, color: C.amber },
+    { name: 'Approuvées', value: stats.approved, color: C.green },
+    { name: 'Refusées', value: stats.rejected, color: C.red },
+  ].filter(d => d.value > 0), [stats]);
 
-  // Données pour les demandes de partenariat
-  const partnerRequestsData = [
-    { name: 'En attente', value: statistics.pendingRequests, color: '#f59e0b' },
-    { name: 'Approuvées', value: statistics.approvedRequests, color: '#10b981' },
-    { name: 'Refusées', value: statistics.rejectedRequests, color: '#ef4444' },
-  ].filter(item => item.value > 0);
+  const heatmapGrid = useMemo(() => {
+    const all = [
+      ...properties.map(p => ({ created_at: p.created_at })),
+      ...clients.map(c => ({ created_at: c.created_at })),
+      ...partners.map(p => ({ created_at: p.created_at })),
+      ...contactMessages.map(m => ({ created_at: m.created_at })),
+    ];
+    return buildHeatmap(all);
+  }, [properties, clients, partners, contactMessages]);
 
-  // Filtrage des propriétés
-  const filteredProperties = properties.filter(property => {
-    if (selectedStatus !== 'all') {
-      const status = property.status || 'available';
-      if (status !== selectedStatus) return false;
-    }
-    return true;
-  }).slice(0, 5); // Afficher seulement les 5 premiers
-
+  // ─── Loading ───
   if (loading) {
     return (
-      <div style={styles.loadingContainer}>
-        <div style={styles.spinner}></div>
-        <p style={styles.loadingText}>Chargement du dashboard...</p>
+      <div style={S.loadingWrap}>
+        <div style={S.spinner} />
+        <p style={{ color: C.slate500, fontSize: 15 }}>Chargement du dashboard...</p>
       </div>
     );
   }
 
+  // ─── Error ───
   if (error) {
     return (
-      <div style={styles.errorContainer}>
-        <AlertCircle size={48} color="#ef4444" />
-        <h2 style={styles.errorTitle}>Erreur de chargement</h2>
-        <p style={styles.errorText}>{error}</p>
-        <button onClick={fetchDashboardData} style={styles.btnPrimary}>
-          Réessayer
-        </button>
+      <div style={S.loadingWrap}>
+        <AlertCircle size={48} color={C.red} />
+        <h2 style={{ color: C.slate800, margin: '12px 0 4px' }}>Erreur de chargement</h2>
+        <p style={{ color: C.slate500 }}>{error}</p>
+        <button onClick={fetchAll} style={S.btnPrimary}>Réessayer</button>
       </div>
     );
   }
 
-  const propertyTypeData = getPropertyTypeData();
-  const locationData = getLocationData();
-
   return (
-    <div style={styles.container}>
+    <div style={S.page}>
       <style>{`
-        @keyframes spin {
-          0% { transform: rotate(0deg); }
-          100% { transform: rotate(360deg); }
+        @keyframes spin { 0%{transform:rotate(0deg)} 100%{transform:rotate(360deg)} }
+        @keyframes fadeInUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+        .dash-card { animation: fadeInUp .4s ease-out both; }
+        .dash-card:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.08) !important; }
+        .kpi-card:hover .kpi-icon { transform: scale(1.1); }
+        .mini-tbl tr:hover { background: ${C.slate50} !important; }
+        @media (max-width: 1024px) {
+          .charts-grid-2 { grid-template-columns: 1fr !important; }
+          .kpi-grid { grid-template-columns: repeat(2, 1fr) !important; }
+          .tables-grid { grid-template-columns: 1fr !important; }
+        }
+        @media (max-width: 640px) {
+          .kpi-grid { grid-template-columns: 1fr !important; }
+          .alert-row { flex-direction: column !important; }
         }
       `}</style>
 
-      {/* Header */}
-      <div style={styles.header}>
+      {/* ═══ WELCOME BANNER ═══ */}
+      <div style={S.banner} className="dash-card">
         <div>
-          <h1 style={styles.title}>Dashboard Tuniloc</h1>
-          <p style={styles.subtitle}>Vue d'ensemble de votre plateforme</p>
+          <h1 style={S.bannerTitle}>Dashboard TuniLoc</h1>
+          <p style={S.bannerSub}>Vue d'ensemble — {new Date().toLocaleDateString('fr-TN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
         </div>
-        <div style={styles.headerActions}>
-          <button style={styles.btnSecondary} onClick={fetchDashboardData}>
-            <Download size={18} />
-            Actualiser
-          </button>
-          <button style={styles.btnPrimary}>
-            <Calendar size={18} />
-            Voir Calendrier
-          </button>
-        </div>
+        <button onClick={fetchAll} style={S.btnRefresh} title="Actualiser">
+          <RefreshCw size={18} /> Actualiser
+        </button>
       </div>
 
-      {/* Section: Statistiques Principales */}
-      <div style={styles.sectionTitle}>
-        <Home size={20} />
-        <h2 style={styles.sectionTitleText}>Logements & Réservations</h2>
-      </div>
-      <div style={styles.statsGrid}>
-        <StatCard
-          icon={<Home size={24} />}
-          title="Total Logements"
-          value={statistics.totalProperties}
-          trend={`${statistics.totalProperties} biens`}
-          color="#3b82f6"
-          bgColor="#eff6ff"
-        />
-        <StatCard
-          icon={<Calendar size={24} />}
-          title="Disponibles"
-          value={statistics.availableProperties}
-          trend={`${statistics.availableProperties} biens libres`}
-          color="#10b981"
-          bgColor="#f0fdf4"
-        />
-        <StatCard
-          icon={<TrendingUp size={24} />}
-          title="Réservés"
-          value={statistics.reservedProperties}
-          trend={`${statistics.occupancyRate}% taux d'occupation`}
-          color="#f59e0b"
-          bgColor="#fffbeb"
-        />
-        <StatCard
-          icon={<DollarSign size={24} />}
-          title="Revenus Potentiels"
-          value={`${Math.round(statistics.totalRevenue).toLocaleString()} TND`}
-          trend="Valeur totale"
-          color="#8b5cf6"
-          bgColor="#faf5ff"
-        />
+      {/* ═══ KPI ROW ═══ */}
+      <div style={S.kpiGrid} className="kpi-grid">
+        <KpiCard icon={<Building2 size={22}/>} label="Logements" value={stats.total} sub={`${stats.available} disponibles · ${stats.reserved} réservés`} color={C.blue} bg={C.blueLt} delay={0} />
+        <KpiCard icon={<Users size={22}/>} label="Clients" value={stats.totalClients} sub={`+${stats.newClients} cette semaine`} color={C.green} bg={C.greenLt} trend={stats.newClients} delay={1} />
+        <KpiCard icon={<Handshake size={22}/>} label="Partenaires" value={stats.totalPartners} sub={`+${stats.newPartners} cette semaine`} color={C.purple} bg={C.purpleLt} trend={stats.newPartners} delay={2} />
+        <KpiCard icon={<DollarSign size={22}/>} label="Revenus" value={`${Math.round(stats.revenue).toLocaleString('fr-TN')} TND`} sub="Valeur totale portefeuille" color={C.amber} bg={C.amberLt} delay={3} />
       </div>
 
-      {/* Section: Utilisateurs */}
-      <div style={styles.sectionTitle}>
-        <Users size={20} />
-        <h2 style={styles.sectionTitleText}>Clients & Partenaires</h2>
-      </div>
-      <div style={styles.statsGrid}>
-        <StatCard
-          icon={<Users size={24} />}
-          title="Total Clients"
-          value={statistics.totalClients}
-          trend={`${statistics.newClients} nouveaux (7 jours)`}
-          color="#3b82f6"
-          bgColor="#eff6ff"
-        />
-        <StatCard
-          icon={<UserCheck size={24} />}
-          title="Clients Actifs"
-          value={statistics.activeClients}
-          trend={`${((statistics.activeClients/statistics.totalClients)*100 || 0).toFixed(0)}% du total`}
-          color="#10b981"
-          bgColor="#f0fdf4"
-        />
-        <StatCard
-          icon={<Handshake size={24} />}
-          title="Total Partenaires"
-          value={statistics.totalPartners}
-          color="#8b5cf6"
-          bgColor="#faf5ff"
-        />
-        <StatCard
-          icon={<MessageSquare size={24} />}
-          title="Messages Contact"
-          value={statistics.totalMessages}
-          trend={`${statistics.unreadMessages} non lus`}
-          color="#f59e0b"
-          bgColor="#fffbeb"
-        />
+      {/* ═══ QUICK ALERTS ═══ */}
+      <div style={S.alertRow} className="alert-row">
+        <AlertBadge icon={<Clock size={16}/>} text={`${stats.pending} demandes en attente`} color={C.amber} bg={C.amberLt} onClick={() => navigate('/admin/partners-requests')} />
+        <AlertBadge icon={<Mail size={16}/>} text={`${stats.unread} messages non lus`} color={C.blue} bg={C.blueLt} onClick={() => navigate('/admin/contact')} />
+        <AlertBadge icon={<UserCheck size={16}/>} text={`${stats.newClients} nouveaux clients (7j)`} color={C.green} bg={C.greenLt} onClick={() => navigate('/admin/clients')} />
+        <AlertBadge icon={<TrendingUp size={16}/>} text={`${stats.total > 0 ? ((stats.reserved / stats.total) * 100).toFixed(0) : 0}% taux d'occupation`} color={C.purple} bg={C.purpleLt} />
       </div>
 
-      {/* Section: Demandes de Partenariat */}
-      <div style={styles.sectionTitle}>
-        <Clock size={20} />
-        <h2 style={styles.sectionTitleText}>Demandes de Partenariat</h2>
-      </div>
-      <div style={styles.statsGrid}>
-        <StatCard
-          icon={<Clock size={24} />}
-          title="En Attente"
-          value={statistics.pendingRequests}
-          trend="À traiter"
-          color="#f59e0b"
-          bgColor="#fffbeb"
-        />
-        <StatCard
-          icon={<CheckCircle size={24} />}
-          title="Approuvées"
-          value={statistics.approvedRequests}
-          trend="Validées"
-          color="#10b981"
-          bgColor="#f0fdf4"
-        />
-        <StatCard
-          icon={<XCircle size={24} />}
-          title="Refusées"
-          value={statistics.rejectedRequests}
-          trend="Rejetées"
-          color="#ef4444"
-          bgColor="#fef2f2"
-        />
-        <StatCard
-          icon={<TrendingUp size={24} />}
-          title="Taux d'Approbation"
-          value={`${((statistics.approvedRequests/(statistics.approvedRequests+statistics.rejectedRequests))*100 || 0).toFixed(0)}%`}
-          trend="Moyenne"
-          color="#3b82f6"
-          bgColor="#eff6ff"
-        />
-      </div>
-
-      {/* Graphiques */}
-      {monthlyData.length > 0 && (
-        <div style={styles.chartsGrid}>
-          {/* Réservations par mois */}
-          <div style={styles.chartCard}>
-            <div style={styles.chartHeader}>
-              <h3 style={styles.chartTitle}>Réservations Mensuelles</h3>
-              <select style={styles.select}>
-                <option>2024</option>
-              </select>
-            </div>
-            <ResponsiveContainer width="100%" height={250}>
-              <BarChart data={monthlyData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                <XAxis dataKey="month" stroke="#6b7280" />
-                <YAxis stroke="#6b7280" />
-                <Tooltip contentStyle={{ backgroundColor: '#fff', border: '1px solid #e5e7eb', borderRadius: '8px' }} />
-                <Bar dataKey="reservations" fill="#3b82f6" radius={[8, 8, 0, 0]} />
+      {/* ═══ CHARTS ROW 1: Bar + Line ═══ */}
+      <div style={S.chartsGrid2} className="charts-grid-2">
+        <ChartCard title="Réservations par mois" delay={0}>
+          {reservationsByMonth.length > 0 ? (
+            <ResponsiveContainer width="100%" height={260}>
+              <BarChart data={reservationsByMonth} barCategoryGap="25%">
+                <CartesianGrid strokeDasharray="3 3" stroke={C.slate200} />
+                <XAxis dataKey="label" stroke={C.slate400} fontSize={12} />
+                <YAxis stroke={C.slate400} fontSize={12} allowDecimals={false} />
+                <Tooltip content={<ChartTooltip />} />
+                <Bar dataKey="count" name="Réservations" fill={C.blue} radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
-          </div>
+          ) : <EmptyChart />}
+        </ChartCard>
 
-          {/* Revenus mensuels */}
-          <div style={styles.chartCard}>
-            <div style={styles.chartHeader}>
-              <h3 style={styles.chartTitle}>Revenus Mensuels (TND)</h3>
-            </div>
-            <ResponsiveContainer width="100%" height={250}>
-              <LineChart data={monthlyData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                <XAxis dataKey="month" stroke="#6b7280" />
-                <YAxis stroke="#6b7280" />
-                <Tooltip contentStyle={{ backgroundColor: '#fff', border: '1px solid #e5e7eb', borderRadius: '8px' }} />
-                <Line type="monotone" dataKey="revenue" stroke="#10b981" strokeWidth={3} dot={{ fill: '#10b981', r: 6 }} />
+        <ChartCard title="Revenus mensuels (TND)" delay={1}>
+          {revenueByMonth.length > 0 ? (
+            <ResponsiveContainer width="100%" height={260}>
+              <LineChart data={revenueByMonth}>
+                <CartesianGrid strokeDasharray="3 3" stroke={C.slate200} />
+                <XAxis dataKey="label" stroke={C.slate400} fontSize={12} />
+                <YAxis stroke={C.slate400} fontSize={12} />
+                <Tooltip content={<ChartTooltip suffix=" TND" />} />
+                <Line type="monotone" dataKey="revenue" name="Revenus" stroke={C.green} strokeWidth={3} dot={{ fill: C.green, r: 5 }} activeDot={{ r: 7 }} />
               </LineChart>
             </ResponsiveContainer>
-          </div>
-
-          {/* Croissance des utilisateurs */}
-          {userGrowthData.length > 0 && (
-            <div style={styles.chartCard}>
-              <h3 style={styles.chartTitle}>Croissance Clients/Partenaires</h3>
-              <ResponsiveContainer width="100%" height={250}>
-                <LineChart data={userGrowthData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                  <XAxis dataKey="month" stroke="#6b7280" />
-                  <YAxis stroke="#6b7280" />
-                  <Tooltip contentStyle={{ backgroundColor: '#fff', border: '1px solid #e5e7eb', borderRadius: '8px' }} />
-                  <Legend />
-                  <Line type="monotone" dataKey="clients" stroke="#3b82f6" strokeWidth={2} name="Clients" />
-                  <Line type="monotone" dataKey="partners" stroke="#8b5cf6" strokeWidth={2} name="Partenaires" />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          )}
-
-          {/* Statut des demandes (Pie) */}
-          {partnerRequestsData.length > 0 && (
-            <div style={styles.chartCard}>
-              <h3 style={styles.chartTitle}>Statut Demandes Partenariat</h3>
-              <ResponsiveContainer width="100%" height={250}>
-                <PieChart>
-                  <Pie
-                    data={partnerRequestsData}
-                    cx="50%"
-                    cy="50%"
-                    outerRadius={80}
-                    dataKey="value"
-                    label
-                  >
-                    {partnerRequestsData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                  <Legend />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Publications IA */}
-      <div style={styles.aiSection}>
-        <div style={styles.aiHeader}>
-          <div style={styles.aiTitleGroup}>
-            <Sparkles size={24} color="#8b5cf6" />
-            <h3 style={styles.aiTitle}>Publications IA pour Facebook</h3>
-          </div>
-          <button style={styles.btnAi}>
-            <Facebook size={18} />
-            Générer Publication
-          </button>
-        </div>
-        <div style={styles.aiGrid}>
-          <AIPostCard
-            property="Promotion Été 2024"
-            text="🌊 Découvrez nos {statistics.totalProperties} propriétés exceptionnelles ! {statistics.availableProperties} disponibles dès maintenant. Réservez votre location de rêve en Tunisie ! 🏖️"
-            engagement={`Portée estimée: ${statistics.totalClients * 15} personnes`}
-          />
-          <AIPostCard
-            property="Nouveaux Partenaires"
-            text="🤝 {statistics.totalPartners} partenaires de confiance nous font confiance ! Rejoignez notre réseau et développez votre activité de location. 📈"
-            engagement={`Engagement estimé: ${Math.floor(statistics.totalPartners * 8)} interactions`}
-          />
-          <AIPostCard
-            property="Témoignages Clients"
-            text="⭐ Plus de {statistics.totalClients} clients satisfaits ! Consultez leurs avis et trouvez la location parfaite pour vos vacances. 🌴"
-            engagement={`Partages estimés: ${Math.floor(statistics.totalClients * 0.15)}`}
-          />
-        </div>
+          ) : <EmptyChart />}
+        </ChartCard>
       </div>
 
-      {/* Aperçu Logements Récents */}
-      {filteredProperties.length > 0 && (
-        <div style={styles.tableCard}>
-          <div style={styles.tableHeader}>
-            <h3 style={styles.tableTitle}>Logements Récents</h3>
-            <button style={styles.btnFilter} onClick={() => window.location.href = '/admin/listings'}>
-              Voir tout ({properties.length})
-            </button>
-          </div>
-          <div style={styles.tableWrapper}>
-            <table style={styles.table}>
-              <thead>
-                <tr>
-                  <th style={styles.th}>Logement</th>
-                  <th style={styles.th}>Type</th>
-                  <th style={styles.th}>Localisation</th>
-                  <th style={styles.th}>Prix/Mois</th>
-                  <th style={styles.th}>Statut</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredProperties.map((property) => (
-                  <tr key={property.id} style={styles.tr}>
-                    <td style={styles.td}>
-                      <div style={styles.propertyCell}>
-                        {property.image && (
-                          <img 
-                            src={property.image.includes('http') ? property.image : `http://127.0.0.1:8000/storage/${property.image}`}
-                            alt={property.title} 
-                            style={styles.propertyImage}
-                            onError={(e) => e.target.src = 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=300'}
-                          />
-                        )}
-                        <div>
-                          <div style={styles.propertyTitle}>{property.title || 'Sans titre'}</div>
-                          <div style={styles.propertyRooms}>{property.category || 'Catégorie'}</div>
-                        </div>
-                      </div>
-                    </td>
-                    <td style={styles.td}>{property.type || 'N/A'}</td>
-                    <td style={styles.td}>
-                      <div style={styles.locationCell}>
-                        <MapPin size={14} color="#6b7280" />
-                        {property.location || 'Non spécifié'}
-                      </div>
-                    </td>
-                    <td style={styles.td}>
-                      <strong>{parseFloat(property.price || 0).toLocaleString()} TND</strong>
-                    </td>
-                    <td style={styles.td}>
-                      <span style={{
-                        ...styles.badge,
-                        ...(property.status === 'reserved' ? styles.badgeOrange : styles.badgeGreen)
-                      }}>
-                        {property.status === 'reserved' ? 'Réservé' : 'Disponible'}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
+      {/* ═══ CHARTS ROW 2: Area + Donut ═══ */}
+      <div style={S.chartsGrid2} className="charts-grid-2">
+        <ChartCard title="Croissance Clients / Partenaires" delay={2}>
+          {growthData.length > 0 ? (
+            <ResponsiveContainer width="100%" height={260}>
+              <AreaChart data={growthData}>
+                <defs>
+                  <linearGradient id="gClients" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor={C.blue} stopOpacity={0.15} />
+                    <stop offset="95%" stopColor={C.blue} stopOpacity={0} />
+                  </linearGradient>
+                  <linearGradient id="gPartners" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor={C.purple} stopOpacity={0.15} />
+                    <stop offset="95%" stopColor={C.purple} stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke={C.slate200} />
+                <XAxis dataKey="label" stroke={C.slate400} fontSize={12} />
+                <YAxis stroke={C.slate400} fontSize={12} allowDecimals={false} />
+                <Tooltip content={<ChartTooltip />} />
+                <Legend />
+                <Area type="monotone" dataKey="clients" name="Clients" stroke={C.blue} fillOpacity={1} fill="url(#gClients)" strokeWidth={2} />
+                <Area type="monotone" dataKey="partners" name="Partenaires" stroke={C.purple} fillOpacity={1} fill="url(#gPartners)" strokeWidth={2} />
+              </AreaChart>
+            </ResponsiveContainer>
+          ) : <EmptyChart />}
+        </ChartCard>
+
+        <ChartCard title="Types de logements" delay={3}>
+          {typeData.length > 0 ? (
+            <ResponsiveContainer width="100%" height={260}>
+              <PieChart>
+                <Pie data={typeData} cx="50%" cy="50%" innerRadius={55} outerRadius={90} paddingAngle={4} dataKey="value" label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}>
+                  {typeData.map((entry, i) => <Cell key={i} fill={entry.color} />)}
+                </Pie>
+                <Tooltip />
+                <Legend />
+              </PieChart>
+            </ResponsiveContainer>
+          ) : <EmptyChart />}
+        </ChartCard>
+      </div>
+
+      {/* ═══ CHARTS ROW 3: Pie + Heatmap ═══ */}
+      <div style={S.chartsGrid2} className="charts-grid-2">
+        <ChartCard title="Demandes de partenariat" delay={4}>
+          {requestPieData.length > 0 ? (
+            <ResponsiveContainer width="100%" height={260}>
+              <PieChart>
+                <Pie data={requestPieData} cx="50%" cy="50%" outerRadius={90} dataKey="value" label>
+                  {requestPieData.map((entry, i) => <Cell key={i} fill={entry.color} />)}
+                </Pie>
+                <Tooltip />
+                <Legend />
+              </PieChart>
+            </ResponsiveContainer>
+          ) : <EmptyChart />}
+        </ChartCard>
+
+        <ChartCard title="Activité par jour / heure" delay={5}>
+          <HeatmapChart grid={heatmapGrid} />
+        </ChartCard>
+      </div>
+
+      {/* ═══ MINI TABLES ═══ */}
+      <div style={S.tablesGrid} className="tables-grid">
+        <MiniTable
+          title="Clients récents"
+          icon={<Users size={18} color={C.blue} />}
+          color={C.blue}
+          headers={['Nom', 'Email', 'Inscrit']}
+          rows={clients.slice(-5).reverse().map(c => [
+            c.name || c.first_name || '—',
+            c.email || '—',
+            new Date(c.created_at).toLocaleDateString('fr-TN'),
+          ])}
+          onViewAll={() => navigate('/admin/clients')}
+          total={stats.totalClients}
+        />
+        <MiniTable
+          title="Partenaires récents"
+          icon={<Handshake size={18} color={C.purple} />}
+          color={C.purple}
+          headers={['Nom', 'Email', 'Inscrit']}
+          rows={partners.slice(-5).reverse().map(p => [
+            p.name || p.first_name || '—',
+            p.email || '—',
+            new Date(p.created_at).toLocaleDateString('fr-TN'),
+          ])}
+          onViewAll={() => navigate('/admin/partners')}
+          total={stats.totalPartners}
+        />
+        <MiniTable
+          title="Réservations récentes"
+          icon={<Calendar size={18} color={C.green} />}
+          color={C.green}
+          headers={['Logement', 'Client', 'Début', 'Fin']}
+          rows={reservations.slice(-5).reverse().map(r => {
+            const svc = properties.find(p => p.id === (r.service_id ?? r.service?.id));
+            const fmt = (d) => d ? new Date(d).toLocaleDateString('fr-TN', { day: '2-digit', month: '2-digit', year: '2-digit' }) : '—';
+            return [
+              svc?.title || r.service?.title || `#${r.service_id ?? '?'}`,
+              r.nom || r.user?.name || r.client?.name || '—',
+              fmt(r.start_date),
+              fmt(r.end_date),
+            ];
+          })}
+          onViewAll={() => navigate('/admin/listings')}
+          total={reservations.length}
+        />
+      </div>
     </div>
   );
 }
 
-// Composant Carte Statistique
-const StatCard = ({ icon, title, value, trend, color, bgColor }) => (
-  <div style={{ ...styles.statCard, borderLeft: `4px solid ${color}` }}>
-    <div style={{ ...styles.statIcon, backgroundColor: bgColor, color }}>
-      {icon}
-    </div>
-    <div style={styles.statContent}>
-      <p style={styles.statTitle}>{title}</p>
-      <h2 style={styles.statValue}>{value}</h2>
-      <p style={styles.statTrend}>{trend}</p>
-    </div>
-  </div>
-);
+// ═══════════════════════════════════════════════
+// ─── SUB-COMPONENTS ───
+// ═══════════════════════════════════════════════
 
-// Composant Carte Publication IA
-const AIPostCard = ({ property, text, engagement }) => (
-  <div style={styles.aiCard}>
-    <div style={styles.aiCardHeader}>
-      <Facebook size={20} color="#1877f2" />
-      <span style={styles.aiCardTitle}>{property}</span>
-    </div>
-    <p style={styles.aiCardText}>{text}</p>
-    <div style={styles.aiCardFooter}>
-      <span style={styles.aiEngagement}>{engagement}</span>
-      <div style={styles.aiActions}>
-        <button style={styles.btnSmall}>Éditer</button>
-        <button style={{...styles.btnSmall, ...styles.btnSmallPrimary}}>Publier</button>
+function KpiCard({ icon, label, value, sub, color, bg, trend, delay = 0 }) {
+  return (
+    <div className="dash-card kpi-card" style={{ ...S.kpiCard, animationDelay: `${delay * 0.08}s` }}>
+      <div className="kpi-icon" style={{ ...S.kpiIcon, backgroundColor: bg, color, transition: 'transform .2s' }}>{icon}</div>
+      <div style={{ flex: 1 }}>
+        <p style={S.kpiLabel}>{label}</p>
+        <h2 style={S.kpiValue}>{value}</h2>
+        <p style={S.kpiSub}>
+          {trend > 0 && <ArrowUpRight size={14} color={C.green} style={{ marginRight: 2 }} />}
+          {sub}
+        </p>
       </div>
     </div>
-  </div>
-);
+  );
+}
 
-const styles = {
-  container: {
-    padding: '24px',
-    backgroundColor: '#f9fafb',
-    minHeight: '100vh',
+function AlertBadge({ icon, text, color, bg, onClick }) {
+  return (
+    <button onClick={onClick} style={{ ...S.alertBadge, backgroundColor: bg, color, border: `1px solid ${color}22`, cursor: onClick ? 'pointer' : 'default' }}>
+      {icon}
+      <span style={{ fontSize: 13, fontWeight: 600 }}>{text}</span>
+    </button>
+  );
+}
+
+function ChartCard({ title, children, delay = 0 }) {
+  return (
+    <div className="dash-card" style={{ ...S.chartCard, animationDelay: `${delay * 0.08}s` }}>
+      <h3 style={S.chartTitle}>{title}</h3>
+      {children}
+    </div>
+  );
+}
+
+function EmptyChart() {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 200, color: C.slate400, fontSize: 14 }}>
+      Pas de données disponibles
+    </div>
+  );
+}
+
+function HeatmapChart({ grid }) {
+  const days = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+  const max = Math.max(1, ...grid.flat());
+
+  return (
+    <div style={{ overflowX: 'auto' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '40px repeat(24, 1fr)', gap: 2, minWidth: 500 }}>
+        {/* hour headers */}
+        <div />
+        {Array.from({ length: 24 }, (_, h) => (
+          <div key={h} style={{ fontSize: 10, color: C.slate400, textAlign: 'center' }}>{h}h</div>
+        ))}
+        {/* rows */}
+        {grid.map((row, d) => (
+          <React.Fragment key={d}>
+            <div style={{ fontSize: 11, color: C.slate500, display: 'flex', alignItems: 'center', fontWeight: 600 }}>{days[d]}</div>
+            {row.map((val, h) => {
+              const intensity = val / max;
+              return (
+                <div
+                  key={h}
+                  title={`${days[d]} ${h}h: ${val} activités`}
+                  style={{
+                    height: 20,
+                    borderRadius: 3,
+                    backgroundColor: intensity === 0 ? C.slate100 : `rgba(59, 130, 246, ${0.15 + intensity * 0.85})`,
+                    transition: 'background .2s',
+                    cursor: 'default',
+                  }}
+                />
+              );
+            })}
+          </React.Fragment>
+        ))}
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6, marginTop: 8 }}>
+        <span style={{ fontSize: 11, color: C.slate400 }}>Moins</span>
+        {[0, 0.25, 0.5, 0.75, 1].map((v, i) => (
+          <div key={i} style={{ width: 14, height: 14, borderRadius: 3, backgroundColor: v === 0 ? C.slate100 : `rgba(59, 130, 246, ${0.15 + v * 0.85})` }} />
+        ))}
+        <span style={{ fontSize: 11, color: C.slate400 }}>Plus</span>
+      </div>
+    </div>
+  );
+}
+
+function MiniTable({ title, icon, color, headers, rows, onViewAll, total }) {
+  return (
+    <div className="dash-card" style={S.miniTableCard}>
+      <div style={S.miniTableHeader}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          {icon}
+          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: C.slate800 }}>{title}</h3>
+        </div>
+        <button onClick={onViewAll} style={{ ...S.linkBtn, color }}>
+          Voir tout ({total}) →
+        </button>
+      </div>
+      <table className="mini-tbl" style={S.tbl}>
+        <thead>
+          <tr>
+            {headers.map((h, i) => <th key={i} style={S.tblTh}>{h}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.length === 0 ? (
+            <tr><td colSpan={headers.length} style={{ ...S.tblTd, textAlign: 'center', color: C.slate400 }}>Aucune donnée</td></tr>
+          ) : rows.map((row, ri) => (
+            <tr key={ri}>
+              {row.map((cell, ci) => <td key={ci} style={S.tblTd}>{cell}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════
+// ─── STYLES ───
+// ═══════════════════════════════════════════════
+
+const S = {
+  page: {
+    padding: 24,
     fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+    maxWidth: 1440,
+    margin: '0 auto',
   },
-  loadingContainer: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: '60vh',
-    gap: '16px',
+  loadingWrap: {
+    display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', gap: 16,
   },
   spinner: {
-    width: '48px',
-    height: '48px',
-    border: '4px solid #e5e7eb',
-    borderTop: '4px solid #3b82f6',
-    borderRadius: '50%',
-    animation: 'spin 1s linear infinite',
+    width: 44, height: 44, border: `4px solid ${C.slate200}`, borderTop: `4px solid ${C.blue}`, borderRadius: '50%', animation: 'spin 1s linear infinite',
   },
-  loadingText: {
-    fontSize: '16px',
-    color: '#6b7280',
-  },
-  errorContainer: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: '60vh',
-    gap: '16px',
-  },
-  errorTitle: {
-    fontSize: '24px',
-    fontWeight: '600',
-    color: '#111827',
-  },
-  errorText: {
-    fontSize: '16px',
-    color: '#6b7280',
-  },
-  header: {
+
+  // ─── Banner ───
+  banner: {
+    background: color.white,
+    borderRadius: 16,
+    border: `2px solid ${C.blue}`,
+    padding: '28px 32px',
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: '32px',
     flexWrap: 'wrap',
-    gap: '16px',
+    gap: 16,
+    marginBottom: 24,
   },
-  title: {
-    fontSize: '32px',
-    fontWeight: '700',
-    color: '#111827',
-    margin: 0,
+  bannerTitle: {
+    margin: 0, fontSize: 26, fontWeight: 800, color: C.blue, letterSpacing: '-0.5px',
   },
-  subtitle: {
-    fontSize: '16px',
-    color: '#6b7280',
-    margin: '4px 0 0 0',
+  bannerSub: {
+    margin: '6px 0 0', fontSize: 14, color: 'rgba(16, 16, 34, 0.8)', fontWeight: 500,
   },
-  sectionTitle: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '12px',
-    marginBottom: '16px',
-    marginTop: '32px',
-  },
-  sectionTitleText: {
-    fontSize: '20px',
-    fontWeight: '600',
-    color: '#111827',
-    margin: 0,
-  },
-  headerActions: {
-    display: 'flex',
-    gap: '12px',
+  btnRefresh: {
+    display: 'flex', alignItems: 'center', gap: 8, padding: '10px 20px',
+    background: 'rgba(255,255,255,0.15)', border: '1px solid rgba(255,255,255,0.25)',
+    borderRadius: 10, color: C.white, fontSize: 14, fontWeight: 600, cursor: 'pointer',
+    transition: 'all .2s', backdropFilter: 'blur(6px)',
   },
   btnPrimary: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-    padding: '12px 24px',
-    backgroundColor: '#3b82f6',
-    color: 'white',
-    border: 'none',
-    borderRadius: '8px',
-    fontSize: '14px',
-    fontWeight: '600',
-    cursor: 'pointer',
-    transition: 'all 0.2s',
+    display: 'flex', alignItems: 'center', gap: 8, padding: '12px 24px',
+    backgroundColor: C.blue, color: C.white, border: 'none', borderRadius: 10,
+    fontSize: 14, fontWeight: 600, cursor: 'pointer',
   },
-  btnSecondary: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-    padding: '12px 24px',
-    backgroundColor: 'white',
-    color: '#374151',
-    border: '1px solid #e5e7eb',
-    borderRadius: '8px',
-    fontSize: '14px',
-    fontWeight: '600',
-    cursor: 'pointer',
-    transition: 'all 0.2s',
+
+  // ─── KPI ───
+  kpiGrid: {
+    display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 20, marginBottom: 20,
   },
-  statsGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
-    gap: '20px',
-    marginBottom: '32px',
+  kpiCard: {
+    backgroundColor: C.white, padding: '22px 24px', borderRadius: 14,
+    boxShadow: '0 1px 4px rgba(0,0,0,0.06)', display: 'flex', alignItems: 'center', gap: 16,
+    transition: 'transform .2s, box-shadow .2s', cursor: 'default',
   },
-  statCard: {
-    backgroundColor: 'white',
-    padding: '24px',
-    borderRadius: '12px',
-    boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-    display: 'flex',
-    gap: '16px',
-    transition: 'transform 0.2s, box-shadow 0.2s',
-    cursor: 'pointer',
+  kpiIcon: {
+    width: 52, height: 52, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  statIcon: {
-    width: '56px',
-    height: '56px',
-    borderRadius: '12px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
+  kpiLabel: {
+    margin: 0, fontSize: 13, color: C.slate500, fontWeight: 500,
   },
-  statContent: {
-    flex: 1,
+  kpiValue: {
+    margin: '4px 0 2px', fontSize: 26, fontWeight: 800, color: C.slate800, letterSpacing: '-0.5px',
   },
-  statTitle: {
-    fontSize: '14px',
-    color: '#6b7280',
-    margin: '0 0 8px 0',
-    fontWeight: '500',
+  kpiSub: {
+    margin: 0, fontSize: 12, color: C.slate400, fontWeight: 500, display: 'flex', alignItems: 'center',
   },
-  statValue: {
-    fontSize: '28px',
-    fontWeight: '700',
-    color: '#111827',
-    margin: '0 0 4px 0',
+
+  // ─── Alerts ───
+  alertRow: {
+    display: 'flex', gap: 12, marginBottom: 24, flexWrap: 'wrap',
   },
-  statTrend: {
-    fontSize: '13px',
-    color: '#10b981',
-    margin: 0,
-    fontWeight: '500',
+  alertBadge: {
+    display: 'flex', alignItems: 'center', gap: 8, padding: '8px 16px',
+    borderRadius: 10, fontWeight: 600, border: 'none', transition: 'all .2s',
   },
-  chartsGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))',
-    gap: '20px',
-    marginBottom: '32px',
+
+  // ─── Charts ───
+  chartsGrid2: {
+    display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 20, marginBottom: 20,
   },
   chartCard: {
-    backgroundColor: 'white',
-    padding: '24px',
-    borderRadius: '12px',
-    boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-  },
-  chartHeader: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: '20px',
+    backgroundColor: C.white, padding: 24, borderRadius: 14,
+    boxShadow: '0 1px 4px rgba(0,0,0,0.06)', transition: 'transform .2s, box-shadow .2s',
   },
   chartTitle: {
-    fontSize: '18px',
-    fontWeight: '600',
-    color: '#111827',
-    margin: 0,
+    margin: '0 0 18px', fontSize: 16, fontWeight: 700, color: C.slate700,
   },
-  select: {
-    padding: '8px 12px',
-    border: '1px solid #e5e7eb',
-    borderRadius: '6px',
-    fontSize: '14px',
-    color: '#374151',
-    backgroundColor: 'white',
-    cursor: 'pointer',
+
+  // ─── Mini Tables ───
+  tablesGrid: {
+    display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20, marginTop: 4,
   },
-  aiSection: {
-    backgroundColor: 'white',
-    padding: '24px',
-    borderRadius: '12px',
-    boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-    marginBottom: '32px',
+  miniTableCard: {
+    backgroundColor: C.white, borderRadius: 14, boxShadow: '0 1px 4px rgba(0,0,0,0.06)',
+    overflow: 'hidden', transition: 'transform .2s, box-shadow .2s',
   },
-  aiHeader: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: '24px',
-    flexWrap: 'wrap',
-    gap: '16px',
+  miniTableHeader: {
+    display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+    padding: '18px 20px 14px', borderBottom: `1px solid ${C.slate200}`,
   },
-  aiTitleGroup: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '12px',
+  linkBtn: {
+    background: 'none', border: 'none', fontSize: 13, fontWeight: 600, cursor: 'pointer', padding: 0,
   },
-  aiTitle: {
-    fontSize: '20px',
-    fontWeight: '600',
-    color: '#111827',
-    margin: 0,
+  tbl: {
+    width: '100%', borderCollapse: 'collapse',
   },
-  btnAi: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-    padding: '10px 20px',
-    backgroundColor: '#8b5cf6',
-    color: 'white',
-    border: 'none',
-    borderRadius: '8px',
-    fontSize: '14px',
-    fontWeight: '600',
-    cursor: 'pointer',
-    transition: 'all 0.2s',
+  tblTh: {
+    textAlign: 'left', padding: '10px 16px', fontSize: 12, fontWeight: 600,
+    color: C.slate500, borderBottom: `1px solid ${C.slate200}`, backgroundColor: C.slate50,
   },
-  aiGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-    gap: '16px',
-  },
-  aiCard: {
-    border: '1px solid #e5e7eb',
-    borderRadius: '8px',
-    padding: '16px',
-    backgroundColor: '#fafafa',
-  },
-  aiCardHeader: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-    marginBottom: '12px',
-  },
-  aiCardTitle: {
-    fontSize: '14px',
-    fontWeight: '600',
-    color: '#111827',
-  },
-  aiCardText: {
-    fontSize: '14px',
-    color: '#374151',
-    lineHeight: '1.6',
-    margin: '0 0 12px 0',
-  },
-  aiCardFooter: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingTop: '12px',
-    borderTop: '1px solid #e5e7eb',
-  },
-  aiEngagement: {
-    fontSize: '12px',
-    color: '#6b7280',
-  },
-  aiActions: {
-    display: 'flex',
-    gap: '8px',
-  },
-  btnSmall: {
-    padding: '6px 12px',
-    backgroundColor: 'white',
-    color: '#374151',
-    border: '1px solid #e5e7eb',
-    borderRadius: '6px',
-    fontSize: '13px',
-    fontWeight: '500',
-    cursor: 'pointer',
-    transition: 'all 0.2s',
-  },
-  btnSmallPrimary: {
-    backgroundColor: '#3b82f6',
-    color: 'white',
-    border: 'none',
-  },
-  tableCard: {
-    backgroundColor: 'white',
-    padding: '24px',
-    borderRadius: '12px',
-    boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-    marginBottom: '32px',
-  },
-  tableHeader: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: '20px',
-    flexWrap: 'wrap',
-    gap: '16px',
-  },
-  tableTitle: {
-    fontSize: '20px',
-    fontWeight: '600',
-    color: '#111827',
-    margin: 0,
-  },
-  filters: {
-    display: 'flex',
-    gap: '12px',
-    flexWrap: 'wrap',
-  },
-  btnFilter: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-    padding: '8px 16px',
-    backgroundColor: 'white',
-    color: '#374151',
-    border: '1px solid #e5e7eb',
-    borderRadius: '6px',
-    fontSize: '14px',
-    fontWeight: '500',
-    cursor: 'pointer',
-    transition: 'all 0.2s',
-  },
-  tableWrapper: {
-    overflowX: 'auto',
-  },
-  emptyState: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: '48px',
-    gap: '16px',
-  },
-  emptyText: {
-    fontSize: '16px',
-    color: '#6b7280',
-  },
-  table: {
-    width: '100%',
-    borderCollapse: 'collapse',
-  },
-  th: {
-    textAlign: 'left',
-    padding: '12px',
-    fontSize: '13px',
-    fontWeight: '600',
-    color: '#6b7280',
-    borderBottom: '2px solid #e5e7eb',
-    backgroundColor: '#f9fafb',
-  },
-  tr: {
-    borderBottom: '1px solid #f3f4f6',
-    transition: 'background-color 0.2s',
-  },
-  td: {
-    padding: '16px 12px',
-    fontSize: '14px',
-    color: '#374151',
-  },
-  propertyCell: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '12px',
-  },
-  propertyImage: {
-    width: '60px',
-    height: '60px',
-    borderRadius: '8px',
-    objectFit: 'cover',
-  },
-  propertyTitle: {
-    fontWeight: '600',
-    color: '#111827',
-    marginBottom: '4px',
-  },
-  propertyRooms: {
-    fontSize: '12px',
-    color: '#6b7280',
-  },
-  locationCell: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '6px',
-  },
-  badge: {
-    padding: '4px 12px',
-    borderRadius: '12px',
-    fontSize: '12px',
-    fontWeight: '600',
-    display: 'inline-block',
-  },
-  badgeGreen: {
-    backgroundColor: '#d1fae5',
-    color: '#065f46',
-  },
-  badgeOrange: {
-    backgroundColor: '#fed7aa',
-    color: '#92400e',
-  },
-  actions: {
-    display: 'flex',
-    gap: '8px',
-  },
-  btnIcon: {
-    padding: '8px',
-    backgroundColor: 'transparent',
-    border: '1px solid #e5e7eb',
-    borderRadius: '6px',
-    cursor: 'pointer',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    color: '#6b7280',
-    transition: 'all 0.2s',
+  tblTd: {
+    padding: '10px 16px', fontSize: 13, color: C.slate600, borderBottom: `1px solid ${C.slate100}`,
+    whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 160,
   },
 };
-
-export default AdminDashboard;

@@ -1,0 +1,88 @@
+/* ================================================================
+   PartnerNavbar.css — Styles spécifiques à la navbar partenaire
+   Importé en plus de ClientNavbar.css pour les éléments propres
+   au contexte partenaire (stats bar, badge).
+================================================================ */
+@import './variables.css';
+
+/* ── Badge "Partenaire" ────────────────────────────────────────── */
+.tl-partner-badge {
+  font-size: .63rem;
+  font-weight: 800;
+  color: var(--c-primary);
+  background: rgba(255,255,255,.92);
+  padding: .22rem .62rem;
+  border-radius: 99px;
+  letter-spacing: .3px;
+  flex-shrink: 0;
+  box-shadow: 0 1px 6px rgba(0,0,0,.1);
+  white-space: nowrap;
+  line-height: 1;
+}
+
+/* ── Barre de statistiques partenaire ─────────────────────────── */
+.tl-stats-bar {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  background: rgba(255,255,255,.13);
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: var(--r-lg);
+  padding: .55rem 1.1rem;
+  backdrop-filter: blur(12px);
+  flex-shrink: 0;
+  transition: var(--ease);
+}
+.tl-stats-bar:hover {
+  background: rgba(255,255,255,.2);
+  border-color: rgba(255,255,255,.34);
+}
+
+.tl-stats-bar__item {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+
+.tl-stats-bar__icon {
+  color: rgba(255,255,255,.78);
+  flex-shrink: 0;
+}
+
+.tl-stats-bar__content {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.tl-stats-bar__label {
+  font-size: .62rem;
+  color: rgba(255,255,255,.72);
+  font-weight: 600;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.tl-stats-bar__value {
+  font-size: .88rem;
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: -.2px;
+  line-height: 1.25;
+}
+
+.tl-stats-bar__div {
+  width: 1px;
+  height: 1.6rem;
+  background: rgba(255,255,255,.2);
+  flex-shrink: 0;
+}
+
+/* ── Responsive ────────────────────────────────────────────────── */
+@media (max-width: 1200px) {
+  .tl-stats-bar__label { display: none; }
+  .tl-stats-bar { gap: .55rem; padding: .5rem .875rem; }
+}
+@media (max-width: 920px) {
+  .tl-stats-bar { display: none; }
+}

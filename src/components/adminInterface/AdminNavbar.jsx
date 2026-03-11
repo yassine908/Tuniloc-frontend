@@ -210,8 +210,8 @@ const AdminNavbar = ({ onSearchChange, searchQuery = "" }) => {
 
 const styles = {
   navbar: {
-    background: "linear-gradient(135deg, #66a4ea 0%, #4b5fa2 100%)",
-    boxShadow: "0 8px 32px rgba(102, 126, 234, 0.2)",
+    background: "linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%)",
+    boxShadow: "0 8px 32px rgba(29, 78, 216, 0.25)",
     position: "sticky",
     top: 0,
     zIndex: 1000,
@@ -226,7 +226,7 @@ const styles = {
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
-    height: "72px",
+    height: "80px",
     gap: "2rem",
   },
   logo: {
@@ -245,7 +245,7 @@ const styles = {
     justifyContent: "center",
     fontWeight: "800",
     fontSize: "1rem",
-    color: "#6694ea",
+    color: "#1d4ed8",
     boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
   },
   logoText: {
@@ -336,7 +336,7 @@ const styles = {
     fontWeight: "700",
     padding: "0.125rem 0.375rem",
     borderRadius: "10px",
-    border: "2px solid #66a4ea",
+    border: "2px solid #1d4ed8",
   },
   profileDropdown: {
     position: "relative",
@@ -362,7 +362,7 @@ const styles = {
     justifyContent: "center",
     fontWeight: "700",
     fontSize: "0.875rem",
-    color: "#66a4ea",
+    color: "#1d4ed8",
     boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
   },
   profileInfo: {
@@ -414,7 +414,7 @@ const styles = {
     width: "48px",
     height: "48px",
     borderRadius: "12px",
-    background: "linear-gradient(135deg, #66a4ea 0%, #4b5fa2 100%)",
+    background: "linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%)",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
@@ -515,7 +515,7 @@ const styles = {
     width: "48px",
     height: "48px",
     borderRadius: "12px",
-    background: "linear-gradient(135deg, #66a4ea 0%, #4b5fa2 100%)",
+    background: "linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%)",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",

@@ -2,26 +2,26 @@ import React from "react";
 import { Outlet } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import "../../css/ClientInterface/Clientlayout.css";
 import PartnerNavbar from "./PartnerNavbar";
 import PartnerSidebar from "./PartnerSidebar";
 
 function PartnerLayout() {
   return (
-    <div style={{ flex: 1 }}>
-        <PartnerNavbar />
-    <div style={{ display: "flex" }}>
-      <PartnerSidebar />
-      
-        <div style={{ padding: "2rem" }}>
+    <div className="tl-root">
+      <PartnerNavbar />
+      <div className="tl-body">
+        <PartnerSidebar />
+        <main className="tl-main">
           <Outlet />
-        <ToastContainer
-        position="top-right"
-        autoClose={2500}
-        hideProgressBar={false}
-        pauseOnHover
-        theme="colored"
-      /> {/* Les pages enfants s'affichent ici */}
-        </div>
+          <ToastContainer
+            position="top-right"
+            autoClose={2500}
+            hideProgressBar={false}
+            pauseOnHover
+            theme="colored"
+          />
+        </main>
       </div>
     </div>
   );

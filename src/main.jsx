@@ -23,6 +23,7 @@ import PartnerRequestFlow from "./components/clientInterface/PartnerRequestFlow"
 
 
 import 'bootstrap/dist/css/bootstrap.min.css';
+import 'bootstrap-icons/font/bootstrap-icons.css';
 import './assets/style.scss';
 
 import RequireAuth from './components/common/RequireAuth.jsx';
@@ -45,6 +46,7 @@ import SettingsPage from './components/common/SettingsPage.jsx';
 
 import ListePartnerRequest from './components/adminInterface/ListPartnerRequest.jsx';
 import AdminContactMessages from './components/adminInterface/ContactTable.jsx';
+import AdminSchedule from './components/adminInterface/AdminSchedule.jsx';
 
 
 
@@ -190,6 +192,10 @@ const router = createBrowserRouter([
       {
         path: 'adminhomepage',
         element: <AdminDashboard /> // ⚠️ Dashboard s'affiche dans <Outlet />
+      },
+      {
+        path: 'schedules',
+        element: <AdminSchedule />
       },
       {
         path: 'listings',

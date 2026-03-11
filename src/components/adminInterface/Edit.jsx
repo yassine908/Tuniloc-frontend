@@ -1,4 +1,4 @@
-import React, { useState, useRef, useMemo, useEffect } from "react";
+﻿import React, { useState, useRef, useMemo, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { apiUrl, token, fileUrl } from "../common/http";
 import { useNavigate, Link, useParams } from "react-router-dom";
@@ -9,13 +9,21 @@ import "../../css/adminInetrface/create.css";
 const Edit = ({ placeholder }) => {
   const editor = useRef(null);
   const [content, setContent] = useState("");
+  const [contentError, setContentError] = useState("");
   const [service, setService] = useState(null);
   const [isDisabled, setIsDisable] = useState(false);
-  // existing images from the API: [{id, name}]
+
+  // Image principale existante : {id, name} | null
+  const [mainImage, setMainImage] = useState(null);
+  // Nouveau fichier image principale sélectionné localement
+  const [mainImageFile, setMainImageFile] = useState(null);
+  const [mainImagePreview, setMainImagePreview] = useState(null);
+
+  // Galerie : images existantes [{id, name}] + nouvelles [{tempId, previewUrl, name}]
   const [existingImages, setExistingImages] = useState([]);
-  // newly uploaded temp images: [{tempId, previewUrl, name}]
   const [uploadedImages, setUploadedImages] = useState([]);
   const [isUploading, setIsUploading] = useState(false);
+
   const MAX_IMAGES = 10;
   const [isLoading, setIsLoading] = useState(true);
   const params = useParams();
@@ -24,7 +32,7 @@ const Edit = ({ placeholder }) => {
   const config = useMemo(
     () => ({
       readonly: false,
-      placeholder: placeholder || "Description complète",
+      placeholder: placeholder || "Description complète du service...",
     }),
     [placeholder]
   );
@@ -48,26 +56,24 @@ const Edit = ({ placeholder }) => {
           },
         });
 
-        if (!res.ok) {
-          throw new Error("Service non trouvé");
-        }
+        if (!res.ok) throw new Error("Service non trouvé");
 
         const result = await res.json();
 
         if (result.status === true) {
           setService(result.data);
-          setContent(result.data.full_description || result.data.content || "");
+          setContent(result.data.full_description || "");
           setExistingImages(result.data.images ?? []);
+          setMainImage(result.data.main_image ?? null);
 
           reset({
             title: result.data.title,
-            slug: result.data.slug,
-            short_description: result.data.short_description || "",  
+            short_description: result.data.short_description || "",
             type: result.data.type,
             status: result.data.status?.toString() || "1",
             price: result.data.price,
             localisation: result.data.localisation,
-            availability: result.data.availability || "available", 
+            availability: result.data.availability || "available",
           });
         } else {
           toast.error("Service non trouvé");
@@ -85,7 +91,32 @@ const Edit = ({ placeholder }) => {
     fetchService();
   }, [params.id, reset, navigate]);
 
-  // ── Upload de nouvelles images (multi) ──────────────────────────────────
+  // ─── Image principale ─────────────────────────────────────────────────────
+  const handleMainImage = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error(`"${file.name}" n'est pas une image valide`);
+      e.target.value = "";
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error(`"${file.name}" dépasse la taille maximale de 5 MB`);
+      e.target.value = "";
+      return;
+    }
+    if (mainImagePreview) URL.revokeObjectURL(mainImagePreview);
+    setMainImageFile(file);
+    setMainImagePreview(URL.createObjectURL(file));
+  };
+
+  const removeNewMainImage = () => {
+    if (mainImagePreview) URL.revokeObjectURL(mainImagePreview);
+    setMainImageFile(null);
+    setMainImagePreview(null);
+  };
+
+  // ─── Upload galerie ───────────────────────────────────────────────────────
   const handleFiles = async (e) => {
     const files = Array.from(e.target.files || []);
     if (!files.length) return;
@@ -110,7 +141,7 @@ const Edit = ({ placeholder }) => {
         return;
       }
       if (file.size > 5 * 1024 * 1024) {
-        toast.error(`"${file.name}" dépasse la taille maximale de 5MB`);
+        toast.error(`"${file.name}" dépasse la taille maximale de 5 MB`);
         e.target.value = "";
         return;
       }
@@ -138,7 +169,8 @@ const Edit = ({ placeholder }) => {
       } else {
         const result = await res.json();
         if (result.status === false) {
-          const firstErr = Object.values(result.errors || {})?.[0]?.[0] || "Erreur lors de l'upload";
+          const firstErr =
+            Object.values(result.errors || {})?.[0]?.[0] || "Erreur lors de l'upload";
           toast.error(firstErr);
         } else {
           const savedList = Array.isArray(result.data) ? result.data : [result.data];
@@ -163,12 +195,10 @@ const Edit = ({ placeholder }) => {
     e.target.value = "";
   };
 
-  // ── Supprimer une image existante (locale uniquement) ────────────────────
   const removeExistingImage = (id) => {
     setExistingImages((prev) => prev.filter((img) => img.id !== id));
   };
 
-  // ── Supprimer une nouvelle image uploadée ────────────────────────────────
   const removeUploadedImage = (index) => {
     setUploadedImages((prev) => {
       const updated = [...prev];
@@ -178,15 +208,20 @@ const Edit = ({ placeholder }) => {
     });
   };
 
+  // ─── Soumission ───────────────────────────────────────────────────────────
   const onSubmit = async (data) => {
-    if (!content || content.trim() === "" || content === "<p><br></p>") {
+    const contentInvalid = !content || content.trim() === "" || content === "<p><br></p>";
+    if (contentInvalid) {
+      setContentError("La description complète est requise");
       toast.error("La description complète est requise");
       return;
     }
+    setContentError("");
 
     setIsDisable(true);
 
     try {
+      // Étape 1 — Modifier le service
       const payload = {
         ...data,
         existing_image_ids: existingImages.map((img) => img.id),
@@ -205,18 +240,53 @@ const Edit = ({ placeholder }) => {
       });
 
       if (!res.ok) {
-        throw new Error(`HTTP error! status: ${res.status}`);
+        const errBody = await res.json().catch(() => ({}));
+        const msg = errBody?.message || `Erreur serveur (${res.status})`;
+        toast.error(msg);
+        setIsDisable(false);
+        return;
       }
 
       const result = await res.json();
 
-      if (result.status === true) {
-        toast.success("Annonce modifiée avec succès !");
-        navigate("/admin/listings");
-      } else {
+      if (result.status !== true) {
         const errorMsg = result.message || result.errors || "Erreur lors de la modification";
         toast.error(typeof errorMsg === "string" ? errorMsg : "Erreur lors de la modification");
+        setIsDisable(false);
+        return;
       }
+
+      // Étape 2 — Uploader la nouvelle image principale si fournie
+      if (mainImageFile) {
+        try {
+          const fd = new FormData();
+          fd.append("image", mainImageFile);
+          const mainRes = await fetch(apiUrl + `services/${params.id}/main-image`, {
+            method: "POST",
+            headers: {
+              accept: "application/json",
+              Authorization: "Bearer " + token(),
+            },
+            body: fd,
+          });
+          if (!mainRes.ok) {
+            const errBody = await mainRes.json().catch(() => ({}));
+            toast.warning(
+              `Annonce modifiée, mais l'image principale n'a pas pu être mise à jour : ${errBody?.message || mainRes.status}`
+            );
+          } else {
+            const mainResult = await mainRes.json();
+            if (mainResult.status === false) {
+              toast.warning("Annonce modifiée, mais l'image principale n'a pas pu être enregistrée");
+            }
+          }
+        } catch {
+          toast.warning("Annonce modifiée, mais erreur lors de l'upload de l'image principale");
+        }
+      }
+
+      toast.success("Annonce modifiée avec succès !");
+      navigate("/admin/listings");
     } catch (error) {
       console.error("Submit error:", error);
       toast.error("Erreur de connexion au serveur");
@@ -245,6 +315,7 @@ const Edit = ({ placeholder }) => {
         <h1>Modifier l'annonce</h1>
 
         <form onSubmit={handleSubmit(onSubmit)} className="create-form">
+
           {/* Titre */}
           <div className="mb-3">
             <label className="form-label">Titre *</label>
@@ -252,70 +323,72 @@ const Edit = ({ placeholder }) => {
               {...register("title", {
                 required: "Le titre est requis",
                 minLength: { value: 3, message: "Le titre doit contenir au moins 3 caractères" },
+                maxLength: { value: 100, message: "Le titre ne peut pas dépasser 100 caractères" },
               })}
               type="text"
               className={`form-control ${errors.title ? "is-invalid" : ""}`}
               placeholder="Titre de l'annonce"
             />
-            {errors.title && <p className="text-danger">{errors.title.message}</p>}
+            {errors.title && (
+              <div className="invalid-feedback d-block">{errors.title.message}</div>
+            )}
           </div>
 
-          {/* Availability */}
+          {/* Disponibilité */}
           <div className="mb-3">
             <label className="form-label">Disponibilité *</label>
             <select
               className={`form-control ${errors.availability ? "is-invalid" : ""}`}
-              {...register("availability", { required: "La disponibilité est requise" })}
+              {...register("availability", { required: "Veuillez sélectionner la disponibilité" })}
             >
+              <option value="">-- Sélectionner --</option>
               <option value="available">Disponible</option>
               <option value="reserved">Réservé</option>
             </select>
-            {errors.availability && <p className="text-danger">{errors.availability.message}</p>}
+            {errors.availability && (
+              <div className="invalid-feedback d-block">{errors.availability.message}</div>
+            )}
           </div>
 
-          {/* Slug */}
-          <div className="mb-3">
-            <label className="form-label">Slug *</label>
-            <input
-              {...register("slug", {
-                required: "Le slug est requis",
-                pattern: {
-                  value: /^[a-z0-9-]+$/,
-                  message: "Le slug ne peut contenir que des lettres minuscules, chiffres et tirets",
-                },
-              })}
-              type="text"
-              className={`form-control ${errors.slug ? "is-invalid" : ""}`}
-              placeholder="exemple-de-slug"
-            />
-            {errors.slug && <p className="text-danger">{errors.slug.message}</p>}
-          </div>
-
-          {/* Short Description */}
+          {/* Description courte */}
           <div className="mb-3">
             <label className="form-label">Description courte *</label>
             <textarea
               {...register("short_description", {
                 required: "La description courte est requise",
                 minLength: { value: 10, message: "La description doit contenir au moins 10 caractères" },
+                maxLength: { value: 500, message: "La description courte ne peut pas dépasser 500 caractères" },
               })}
               className={`form-control ${errors.short_description ? "is-invalid" : ""}`}
-              placeholder="Description courte de l'annonce"
+              placeholder="Description courte de l'annonce (10–500 caractères)"
               rows="3"
             />
-            {errors.short_description && <p className="text-danger">{errors.short_description.message}</p>}
+            {errors.short_description && (
+              <div className="invalid-feedback d-block">{errors.short_description.message}</div>
+            )}
           </div>
 
-          {/* Description longue */}
+          {/* Description complète */}
           <div className="mb-3">
             <label className="form-label">Description complète *</label>
             <JoditEditor
               ref={editor}
               value={content}
               config={config}
-              onBlur={(newContent) => setContent(newContent)}
+              onBlur={(newContent) => {
+                setContent(newContent);
+                if (newContent && newContent.trim() !== "" && newContent !== "<p><br></p>") {
+                  setContentError("");
+                }
+              }}
             />
-            <small className="form-text text-muted">Cette description complète est obligatoire</small>
+            {contentError ? (
+              <div className="text-danger mt-1" style={{ fontSize: "0.875rem" }}>
+                {contentError}
+              </div>
+            ) : (
+              <small className="form-text text-muted">Contenu riche obligatoire</small>
+            )}
           </div>
 
           {/* Type */}
@@ -323,65 +396,181 @@ const Edit = ({ placeholder }) => {
             <label className="form-label">Type *</label>
             <select
               className={`form-control ${errors.type ? "is-invalid" : ""}`}
-              {...register("type", { required: "Le type est requis" })}
+              {...register("type", { required: "Veuillez sélectionner un type" })}
             >
               <option value="">-- Sélectionner un type --</option>
               <option value="apartment">Appartement</option>
               <option value="house">Maison</option>
               <option value="villa">Villa</option>
             </select>
-            {errors.type && <p className="text-danger">{errors.type.message}</p>}
+            {errors.type && (
+              <div className="invalid-feedback d-block">{errors.type.message}</div>
+            )}
           </div>
 
-          {/* Status */}
+          {/* Statut */}
           <div className="mb-3">
             <label className="form-label">Statut *</label>
             <select
               className={`form-control ${errors.status ? "is-invalid" : ""}`}
-              {...register("status", { required: "Le statut est requis" })}
+              {...register("status", { required: "Veuillez sélectionner un statut" })}
             >
               <option value="">-- Sélectionner un statut --</option>
               <option value="1">Actif</option>
               <option value="0">Inactif</option>
             </select>
-            {errors.status && <p className="text-danger">{errors.status.message}</p>}
+            {errors.status && (
+              <div className="invalid-feedback d-block">{errors.status.message}</div>
+            )}
           </div>
 
-          {/* Price */}
+          {/* Prix */}
           <div className="mb-3">
             <label className="form-label">Prix (DT) *</label>
             <input
               {...register("price", {
                 required: "Le prix est requis",
-                min: { value: 0, message: "Le prix doit être positif" },
+                valueAsNumber: true,
+                min: { value: 1, message: "Le prix doit être supérieur à 0" },
+                max: { value: 9999999, message: "Le prix semble incorrect" },
               })}
               type="number"
               step="0.01"
               className={`form-control ${errors.price ? "is-invalid" : ""}`}
               placeholder="Prix en dinars"
             />
-            {errors.price && <p className="text-danger">{errors.price.message}</p>}
+            {errors.price && (
+              <div className="invalid-feedback d-block">{errors.price.message}</div>
+            )}
           </div>
 
-          {/* Adresse */}
+          {/* Localisation */}
           <div className="mb-3">
             <label className="form-label">Localisation *</label>
             <input
               {...register("localisation", {
                 required: "L'adresse est requise",
                 minLength: { value: 5, message: "L'adresse doit contenir au moins 5 caractères" },
+                maxLength: { value: 200, message: "L'adresse ne peut pas dépasser 200 caractères" },
               })}
               type="text"
               className={`form-control ${errors.localisation ? "is-invalid" : ""}`}
               placeholder="Adresse complète"
             />
-            {errors.localisation && <p className="text-danger">{errors.localisation.message}</p>}
+            {errors.localisation && (
+              <div className="invalid-feedback d-block">{errors.localisation.message}</div>
+            )}
           </div>
 
-          {/* ── Images ──────────────────────────────────────────── */}
+          {/* ─── Image principale ──────────────────────────────────── */}
+          <div className="mb-3">
+            <label className="form-label">Image principale</label>
+            <small className="form-text text-muted d-block mb-2">
+              Image de couverture affichée dans les listings. Optionnelle — formats JPG, PNG, GIF, max 5 MB.
+            </small>
+
+            {/* Image existante (affiché seulement si pas de nouvelle sélection) */}
+            {mainImage && !mainImagePreview && (
+              <div style={{ marginBottom: "8px" }}>
+                <div style={{ display: "inline-block", position: "relative" }}>
+                  <img
+                    src={fileUrl + "uploads/services/small/" + mainImage.name}
+                    alt="Image principale actuelle"
+                    style={{
+                      width: "200px",
+                      height: "130px",
+                      objectFit: "cover",
+                      borderRadius: "6px",
+                      border: "2px solid #0A3D62",
+                      display: "block",
+                    }}
+                  />
+                </div>
+                <div style={{ fontSize: "11px", marginTop: "3px", color: "#6c757d" }}>
+                  Image actuelle
+                </div>
+              </div>
+            )}
+
+            {/* Aperçu du nouveau fichier sélectionné */}
+            {mainImagePreview && (
+              <div style={{ marginBottom: "8px" }}>
+                <div style={{ display: "inline-block", position: "relative" }}>
+                  <img
+                    src={mainImagePreview}
+                    alt="Aperçu nouvelle image principale"
+                    style={{
+                      width: "200px",
+                      height: "130px",
+                      objectFit: "cover",
+                      borderRadius: "6px",
+                      border: "2px solid #28a745",
+                      display: "block",
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={removeNewMainImage}
+                    title="Annuler le changement"
+                    style={{
+                      position: "absolute",
+                      top: "4px",
+                      right: "4px",
+                      background: "rgba(220,53,69,0.9)",
+                      color: "#fff",
+                      border: "none",
+                      borderRadius: "50%",
+                      width: "24px",
+                      height: "24px",
+                      cursor: "pointer",
+                      fontSize: "14px",
+                      lineHeight: "1",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    ×
+                  </button>
+                </div>
+                <div style={{ fontSize: "11px", marginTop: "3px", color: "#28a745" }}>
+                  Nouvelle : {mainImageFile?.name}
+                </div>
+              </div>
+            )}
+
+            {/* Input fichier (caché quand un nouveau fichier est déjà sélectionné) */}
+            {!mainImagePreview && (
+              <div>
+                <input
+                  type="file"
+                  className="form-control"
+                  accept="image/jpeg,image/png,image/jpg,image/gif"
+                  onChange={handleMainImage}
+                />
+                {mainImage && (
+                  <small className="form-text text-muted">
+                    Sélectionner un fichier pour remplacer l'image actuelle
+                  </small>
+                )}
+              </div>
+            )}
+
+            {mainImagePreview && (
+              <button
+                type="button"
+                className="btn btn-sm btn-outline-secondary mt-1"
+                onClick={removeNewMainImage}
+              >
+                Annuler le changement
+              </button>
+            )}
+          </div>
+
+          {/* ─── Images galerie ────────────────────────────────────── */}
           <div className="mb-3">
             <label className="form-label">
-              Images ({existingImages.length + uploadedImages.length}/{MAX_IMAGES})
+              Images galerie ({existingImages.length + uploadedImages.length}/{MAX_IMAGES})
             </label>
 
             {/* Images existantes */}
@@ -398,7 +587,12 @@ const Edit = ({ placeholder }) => {
                   {existingImages.map((img) => (
                     <div
                       key={img.id}
-                      style={{ position: "relative", border: "1px solid #ddd", borderRadius: "6px", overflow: "hidden" }}
+                      style={{
+                        position: "relative",
+                        border: "1px solid #ddd",
+                        borderRadius: "6px",
+                        overflow: "hidden",
+                      }}
                     >
                       <img
                         src={fileUrl + "uploads/services/small/" + img.name}
@@ -410,12 +604,21 @@ const Edit = ({ placeholder }) => {
                         onClick={() => removeExistingImage(img.id)}
                         title="Supprimer"
                         style={{
-                          position: "absolute", top: "4px", right: "4px",
-                          background: "rgba(220,53,69,0.85)", color: "#fff",
-                          border: "none", borderRadius: "50%",
-                          width: "22px", height: "22px", cursor: "pointer",
-                          fontSize: "13px", lineHeight: "1",
-                          display: "flex", alignItems: "center", justifyContent: "center",
+                          position: "absolute",
+                          top: "4px",
+                          right: "4px",
+                          background: "rgba(220,53,69,0.85)",
+                          color: "#fff",
+                          border: "none",
+                          borderRadius: "50%",
+                          width: "22px",
+                          height: "22px",
+                          cursor: "pointer",
+                          fontSize: "13px",
+                          lineHeight: "1",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
                         }}
                       >
                         ×
@@ -440,7 +643,12 @@ const Edit = ({ placeholder }) => {
                   {uploadedImages.map((img, index) => (
                     <div
                       key={img.tempId}
-                      style={{ position: "relative", border: "1px solid #ddd", borderRadius: "6px", overflow: "hidden" }}
+                      style={{
+                        position: "relative",
+                        border: "1px solid #ddd",
+                        borderRadius: "6px",
+                        overflow: "hidden",
+                      }}
                     >
                       <img
                         src={img.previewUrl}
@@ -452,17 +660,35 @@ const Edit = ({ placeholder }) => {
                         onClick={() => removeUploadedImage(index)}
                         title="Supprimer"
                         style={{
-                          position: "absolute", top: "4px", right: "4px",
-                          background: "rgba(220,53,69,0.85)", color: "#fff",
-                          border: "none", borderRadius: "50%",
-                          width: "22px", height: "22px", cursor: "pointer",
-                          fontSize: "13px", lineHeight: "1",
-                          display: "flex", alignItems: "center", justifyContent: "center",
+                          position: "absolute",
+                          top: "4px",
+                          right: "4px",
+                          background: "rgba(220,53,69,0.85)",
+                          color: "#fff",
+                          border: "none",
+                          borderRadius: "50%",
+                          width: "22px",
+                          height: "22px",
+                          cursor: "pointer",
+                          fontSize: "13px",
+                          lineHeight: "1",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
                         }}
                       >
                         ×
                       </button>
-                      <div style={{ fontSize: "11px", padding: "2px 4px", backgroundColor: "#f8f9fa", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                      <div
+                        style={{
+                          fontSize: "11px",
+                          padding: "2px 4px",
+                          backgroundColor: "#f8f9fa",
+                          whiteSpace: "nowrap",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                        }}
+                      >
                         {img.name}
                       </div>
                     </div>
@@ -483,7 +709,7 @@ const Edit = ({ placeholder }) => {
                   disabled={isUploading}
                 />
                 <small className="form-text text-muted">
-                  Formats: JPG, PNG, GIF. Taille max: 5MB par image.
+                  Formats : JPG, PNG, GIF. Taille max : 5 MB par image.
                   {isUploading && <span className="text-info"> Upload en cours...</span>}
                 </small>
               </div>
@@ -496,7 +722,6 @@ const Edit = ({ placeholder }) => {
             <button disabled={isDisabled || isUploading} type="submit" className="btn btn-primary">
               {isDisabled ? "Modification en cours..." : "Modifier l'annonce"}
             </button>
-
             <Link to="/admin/listings" className="btn btn-secondary">
               Annuler
             </Link>

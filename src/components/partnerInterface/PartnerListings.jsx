@@ -98,7 +98,6 @@ const PartnerListings = () => {
               <th>ID</th>
               <th>Propriété</th>
               <th>Availabilty</th>
-              <th>Slug</th>
               <th>Price/month</th>
               <th>Type</th>
               <th>Status</th>
@@ -112,7 +111,6 @@ const PartnerListings = () => {
                 <td>{service.id}</td>
                 <td>{service.title}</td>
                 <td>{service.availability}</td>
-                <td>{service.slug}</td>
                 <td>{service.price} DT</td>
                 <td>{service.type}</td>
                 <td>{service.status === 1 ? "Actif" : "Inactif"}</td>

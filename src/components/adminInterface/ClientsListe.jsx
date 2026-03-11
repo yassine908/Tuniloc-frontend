@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import '../../css/adminInetrface/Clientlist.css';
 import { apiUrl, token } from '../common/http';
 import { toast } from 'react-toastify';
+import { Users, Search, RefreshCw, Eye, Trash2, UserCheck, UserPlus } from 'lucide-react';
 
 const ClientList = () => {
   const [clients, setClients] = useState([]);
@@ -83,58 +84,65 @@ const ClientList = () => {
 
   return (
     <div className="client-list-container">
-      {/* Header */}
+      {/* ── Header ── */}
       <div className="client-header">
         <div className="header-left">
-          <h2>
-            <i className="bi bi-people"></i>
-            Liste des Clients
-          </h2>
+          <div className="header-icon"><Users size={22} /></div>
+          <div className="header-title-group">
+            <h2>Liste des Clients</h2>
+            <p className="header-sub">Gestion et suivi des comptes clients</p>
+          </div>
           <span className="client-count">
             {filteredClients.length} {filteredClients.length > 1 ? 'clients' : 'client'}
           </span>
         </div>
-
         <div className="header-right">
           <div className="search-box">
-            <i className="bi bi-search"></i>
             <input
               type="text"
               placeholder="Rechercher par nom ou email..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
+            <Search size={16} className="search-icon" />
           </div>
+          <button className="btn-refresh" onClick={fetchClients}>
+            <RefreshCw size={15} />
+            Actualiser
+          </button>
         </div>
       </div>
 
-      {/* Stats Cards */}
+      {/* ── Stats ── */}
       <div className="stats-cards">
-        <div className="stat-card">
-          
+        <div className="stat-card" style={{ '--stat-accent': 'linear-gradient(90deg,#1d4ed8,#3b82f6)' }}>
+          <div className="stat-icon-box" style={{ background: 'rgba(37,99,235,.1)', color: '#2563eb' }}>
+            <Users size={24} />
+          </div>
           <div className="stat-content">
             <h3>{clients.length}</h3>
             <p>Total Clients</p>
           </div>
         </div>
 
-        <div className="stat-card">
-         
+        <div className="stat-card" style={{ '--stat-accent': 'linear-gradient(90deg,#059669,#10b981)' }}>
+          <div className="stat-icon-box" style={{ background: 'rgba(16,185,129,.1)', color: '#10b981' }}>
+            <UserCheck size={24} />
+          </div>
           <div className="stat-content">
             <h3>{clients.length}</h3>
             <p>Clients Actifs</p>
           </div>
         </div>
 
-        <div className="stat-card">
-         
+        <div className="stat-card" style={{ '--stat-accent': 'linear-gradient(90deg,#d97706,#f59e0b)' }}>
+          <div className="stat-icon-box" style={{ background: 'rgba(245,158,11,.1)', color: '#f59e0b' }}>
+            <UserPlus size={24} />
+          </div>
           <div className="stat-content">
             <h3>
               {clients.filter(c => {
-                const createdDate = new Date(c.created_at);
-                const now = new Date();
-                const diffTime = Math.abs(now - createdDate);
-                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                const diffDays = Math.ceil(Math.abs(new Date() - new Date(c.created_at)) / (1000 * 60 * 60 * 24));
                 return diffDays <= 7;
               }).length}
             </h3>
@@ -143,41 +151,31 @@ const ClientList = () => {
         </div>
       </div>
 
-      {/* Tableau */}
+      {/* ── Tableau ── */}
       {filteredClients.length > 0 ? (
         <div className="table-wrapper">
+          <div className="table-wrapper-header">
+            <div>
+              <p className="table-wrapper-title">Registre des clients</p>
+              <p className="table-wrapper-sub">
+                {filteredClients.length} enregistrement{filteredClients.length > 1 ? 's' : ''} trouvé{filteredClients.length > 1 ? 's' : ''}
+              </p>
+            </div>
+          </div>
           <table className="client-table">
             <thead>
               <tr>
-                <th>
-                  <i className="bi bi-hash"></i>
-                  ID
-                </th>
-                <th>
-                  <i className="bi bi-person"></i>
-                  Nom
-                </th>
-                <th>
-                  <i className="bi bi-envelope"></i>
-                  Email
-                </th>
-                <th>
-                  <i className="bi bi-calendar"></i>
-                  Date d'inscription
-                </th>
-                <th>
-                  <i className="bi bi-gear"></i>
-                  Actions
-                </th>
+                <th>ID</th>
+                <th>Nom</th>
+                <th>Email</th>
+                <th>Date d'inscription</th>
+                <th>Actions</th>
               </tr>
             </thead>
-
             <tbody>
               {filteredClients.map((client, index) => (
-                <tr key={client.id} style={{ animationDelay: `${index * 0.05}s` }}>
-                  <td>
-                    <span className="client-id">#{client.id}</span>
-                  </td>
+                <tr key={client.id} style={{ animationDelay: `${index * 0.04}s` }}>
+                  <td><span className="client-id">#{client.id}</span></td>
                   <td>
                     <div className="client-info">
                       <div className="client-avatar">
@@ -187,18 +185,12 @@ const ClientList = () => {
                     </div>
                   </td>
                   <td>
-                    <a href={`mailto:${client.email}`} className="client-email">
-                      {client.email}
-                    </a>
+                    <a href={`mailto:${client.email}`} className="client-email">{client.email}</a>
                   </td>
                   <td>
                     <span className="client-date">
-                      {client.created_at 
-                        ? new Date(client.created_at).toLocaleDateString('fr-FR', {
-                            year: 'numeric',
-                            month: 'long',
-                            day: 'numeric'
-                          })
+                      {client.created_at
+                        ? new Date(client.created_at).toLocaleDateString('fr-FR', { year: 'numeric', month: 'short', day: 'numeric' })
                         : 'N/A'}
                     </span>
                   </td>
@@ -206,19 +198,17 @@ const ClientList = () => {
                     <div className="action-buttons">
                       <button
                         className="btn-action btn-view"
-                        title="Voir les détails"
-                        onClick={() => toast.info(`Voir les détails de ${client.name}`)}
+                        title="Voir"
+                        onClick={() => toast.info(`Client : ${client.name} · ${client.email}`)}
                       >
-                        <i className="bi bi-eye"></i>
-                        Voir
+                        <Eye size={13} /> Voir
                       </button>
                       <button
                         className="btn-action btn-delete"
                         title="Supprimer"
                         onClick={() => deleteClient(client.id)}
                       >
-                        <i className="bi bi-trash"></i>
-                        Supprimer
+                        <Trash2 size={13} /> Supprimer
                       </button>
                     </div>
                   </td>
@@ -229,12 +219,12 @@ const ClientList = () => {
         </div>
       ) : (
         <div className="empty-state">
-          <i className="bi bi-people"></i>
+          <div className="empty-icon-box"><Users size={32} /></div>
           <h3>Aucun client trouvé</h3>
           <p>
-            {searchTerm 
+            {searchTerm
               ? `Aucun résultat pour "${searchTerm}"`
-              : "Aucun client enregistré pour le moment"}
+              : 'Aucun client enregistré pour le moment'}
           </p>
         </div>
       )}

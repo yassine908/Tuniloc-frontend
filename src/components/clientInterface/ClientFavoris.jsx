@@ -114,11 +114,11 @@ const ClientFavoritesPage = () => {
                 style={{ animationDelay: `${i * 60}ms` }}
               >
                 {/* Image */}
-                <div className="tl-property-card__img-wrap">
-                  {s.image ? (
+                <div className="tl-property-card__img-wrap" onClick={() => navigate(`/client/service/${s.id}`)}>
+                  {s.images?.[0]?.name ? (
                     <img
                       className="tl-property-card__img"
-                      src={`${fileUrl}uploads/services/small/${s.image}`}
+                      src={`${fileUrl}uploads/services/small/${s.images[0].name}`}
                       alt={s.title}
                       onError={(e) => { e.target.style.display = "none"; }}
                     />
@@ -128,15 +128,6 @@ const ClientFavoritesPage = () => {
                       <span>Aucune photo</span>
                     </div>
                   )}
-
-                  {/* Overlay */}
-                  <div className="tl-property-card__overlay"
-                    onClick={() => navigate(`/client/service/${s.id}`)}>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="24" height="24">
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" />
-                    </svg>
-                    <span>Voir les détails</span>
-                  </div>
 
                   {/* Badges */}
                   {s.type && <span className="tl-property-card__type-badge">{s.type}</span>}

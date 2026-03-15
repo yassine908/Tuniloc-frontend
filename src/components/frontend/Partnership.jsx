@@ -477,7 +477,7 @@ function Partnership() {
             <div className="cta-inner">
               <h2 className="cta-title">Ready to List Your Property?</h2>
               <p className="cta-description">
-                Join over 500 partners already earning on TuniLoc. It is free, fast and smart.
+                Join over 500 partners already earning on TuniLoc. It&apos;s free, fast and smart.
               </p>
               <div className="cta-buttons">
                 <a href="/register" className="btn-hero-primary">

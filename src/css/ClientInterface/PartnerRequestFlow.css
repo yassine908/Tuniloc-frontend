@@ -1,7 +1,7 @@
 /* ================================================================
    PartnerRequestFlow.css  —  Formulaire Demande de Partenariat
 ================================================================ */
-@import './variables.css';
+@import './Variables.css';
 
 /* ── Barre d'étapes ────────────────────────────────────────────── */
 .tl-steps-bar {

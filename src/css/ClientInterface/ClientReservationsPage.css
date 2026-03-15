@@ -1,7 +1,7 @@
 /* ================================================================
    ClientReservationsPage.css  —  Page Mes Réservations
 ================================================================ */
-@import './variables.css';
+@import './Variables.css';
 
 /* ── Grille statistiques ───────────────────────────────────────── */
 .tl-stats-row {

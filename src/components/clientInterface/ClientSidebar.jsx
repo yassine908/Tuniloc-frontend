@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useContext } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Authcontext } from "../authentication/Auth";
-import "../../css/ClientInterface/ClientSidebar.css";
+import "../../css/ClientInterface/Clientsidebar.css";
 
 const ClientSidebar = ({ darkMode }) => {
   const navigate = useNavigate();

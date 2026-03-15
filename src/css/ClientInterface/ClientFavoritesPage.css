@@ -1,7 +1,7 @@
 /* ================================================================
    ClientFavoritesPage.css  —  Page Mes Favoris
 ================================================================ */
-@import './variables.css';
+@import './Variables.css';
 
 /* ── En-tête avec cœur animé ───────────────────────────────────── */
 .tl-favorites-header-icon {

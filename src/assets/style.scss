@@ -1153,344 +1153,600 @@ footer {
 
 // Partnership Page Styles
 
-// Hero Section
+.partnership-page {
+    background: linear-gradient(180deg, #f8fbff 0%, #ffffff 40%, #f8fbff 100%);
+
+    .section-title {
+        font-size: 2.6rem;
+        font-weight: 800;
+        color: $prim_color;
+        margin-bottom: 12px;
+    }
+
+    .section-subtitle {
+        color: $font_secondary_color;
+        font-size: 1.05rem;
+    }
+}
+
 .partnership-hero {
-    background: linear-gradient(135deg, $prim_color 0%, darken($prim_color, 10%) 100%);
-    padding: 100px 0;
+    background: linear-gradient(145deg, $prim_color 0%, darken($prim_color, 7%) 45%, #0f5a7e 100%);
+    padding: 110px 0 90px;
     position: relative;
     overflow: hidden;
-    min-height: 650px;
-    display: flex;
-    align-items: center;
 
-    &::before {
+    &::before,
+    &::after {
         content: '';
         position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: url('https://images.unsplash.com/photo-1556761175-b413da4baf72?w=1920') center/cover;
-        opacity: 0.1;
-        z-index: 0;
+        border-radius: 50%;
+        filter: blur(0.5px);
+        opacity: 0.4;
     }
 
-    .hero-overlay {
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(135deg, rgba($prim_color, 0.95), rgba($accent_color, 0.85));
-        z-index: 1;
+    &::before {
+        width: 420px;
+        height: 420px;
+        top: -180px;
+        right: -80px;
+        background: radial-gradient(circle, rgba($second_color, 0.55), transparent 70%);
     }
 
-    .container {
+    &::after {
+        width: 340px;
+        height: 340px;
+        left: -130px;
+        bottom: -160px;
+        background: radial-gradient(circle, rgba($accent_color, 0.45), transparent 72%);
+    }
+
+    .partnership-hero-grid {
         position: relative;
-        z-index: 2;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 40px;
+        align-items: center;
     }
 
     .hero-content {
-        .hero-title {
-            font-size: 3.5rem;
-            font-weight: 800;
-            color: white;
-            line-height: 1.2;
-            margin-bottom: 25px;
+        .hero-tag {
+            display: inline-flex;
+            padding: 8px 16px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            color: rgba(255, 255, 255, 0.95);
+            letter-spacing: 0.3px;
+            font-size: 0.85rem;
+            margin-bottom: 18px;
+        }
 
-            @media (max-width: 768px) {
-                font-size: 2.5rem;
-            }
+        .hero-title {
+            font-size: 3rem;
+            line-height: 1.18;
+            color: white;
+            margin-bottom: 20px;
         }
 
         .hero-description {
-            font-size: 1.15rem;
             color: rgba(white, 0.9);
-            line-height: 1.8;
-            margin-bottom: 35px;
+            line-height: 1.75;
+            max-width: 580px;
+            margin-bottom: 30px;
         }
 
-        .btn-hero-cta {
-            background: $second_color;
-            color: $prim_color;
-            padding: 16px 40px;
-            border: none;
-            border-radius: 50px;
-            font-size: 1.1rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.4s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            box-shadow: 0 8px 25px rgba(250, 212, 192, 0.4);
+        .hero-actions {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+    }
+
+    .btn-hero-cta,
+    .btn-hero-ghost {
+        border-radius: 999px;
+        border: none;
+        padding: 13px 28px;
+        font-weight: 700;
+        transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+    }
+
+    .btn-hero-cta {
+        background: $second_color;
+        color: $prim_color;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 10px 30px rgba(250, 212, 192, 0.38);
+
+        .arrow {
+            transition: transform 0.25s ease;
+        }
+
+        &:hover {
+            transform: translateY(-3px);
 
             .arrow {
-                transition: transform 0.3s ease;
+                transform: translateX(4px);
             }
+        }
+    }
 
-            &:hover {
-                background: white;
-                transform: translateY(-3px);
-                box-shadow: 0 12px 35px rgba(255, 255, 255, 0.3);
+    .btn-hero-ghost {
+        background: rgba(255, 255, 255, 0.12);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.2);
 
-                .arrow {
-                    transform: translateX(5px);
-                }
-            }
+        &:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(7, 30, 47, 0.28);
+        }
+    }
+
+    .hero-highlights {
+        margin-top: 30px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .hero-highlight-item {
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 14px;
+        padding: 14px;
+
+        strong {
+            color: white;
+            font-size: 1.25rem;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        span {
+            color: rgba(white, 0.88);
+            font-size: 0.84rem;
         }
     }
 
     .hero-image {
+        position: relative;
+
         img {
             width: 100%;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            transition: transform 0.4s ease;
-
-            &:hover {
-                transform: scale(1.02);
-            }
-        }
-    }
-}
-
-// Benefits Section
-.benefits-section {
-    background: #F8F9FA;
-    padding: 80px 0;
-
-    .section-title {
-        font-size: 2.8rem;
-        font-weight: 800;
-        color: $prim_color;
-        margin-bottom: 15px;
-
-        @media (max-width: 768px) {
-            font-size: 2.2rem;
+            border-radius: 22px;
+            min-height: 420px;
+            object-fit: cover;
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
         }
     }
 
-    .section-subtitle {
-        font-size: 1.1rem;
-        color: $font_secondary_color;
-    }
+    .hero-floating-card {
+        position: absolute;
+        left: 24px;
+        bottom: 24px;
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        padding: 14px 18px;
+        box-shadow: 0 15px 35px rgba(15, 60, 91, 0.26);
+        animation: partnerFloat 3.2s ease-in-out infinite;
 
-    .benefit-card {
-        background: white;
-        padding: 40px 30px;
-        border-radius: 20px;
-        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
-        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        height: 100%;
-        text-align: center;
-        position: relative;
-        overflow: hidden;
-
-        &::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 4px;
-            background: linear-gradient(90deg, $accent_color, $second_color);
-            transform: scaleX(0);
-            transition: transform 0.4s ease;
-        }
-
-        &:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 15px 45px rgba(10, 61, 98, 0.15);
-
-            &::before {
-                transform: scaleX(1);
-            }
-
-            .benefit-icon {
-                transform: scale(1.2) rotate(10deg);
-            }
-        }
-
-        .benefit-icon {
-            font-size: 4rem;
-            margin-bottom: 20px;
-            transition: transform 0.4s ease;
-        }
-
-        .benefit-title {
-            font-size: 1.4rem;
-            font-weight: 700;
-            color: $prim_color;
-            margin-bottom: 15px;
-        }
-
-        .benefit-description {
-            font-size: 0.95rem;
+        p {
+            margin: 0;
+            font-size: 0.8rem;
             color: $font_secondary_color;
-            line-height: 1.7;
+        }
+
+        strong {
+            display: block;
+            font-size: 1.2rem;
+            color: $prim_color;
+            margin: 3px 0;
+        }
+
+        span {
+            color: #17a673;
+            font-size: 0.82rem;
+            font-weight: 600;
         }
     }
 }
 
-// How It Works Section
 .how-it-works-section {
-    background: white;
-    padding: 80px 0;
-    position: relative;
-
-    .section-title {
-        font-size: 2.8rem;
-        font-weight: 800;
-        color: $prim_color;
-        margin-bottom: 15px;
+    .workflow-container {
+        background: white;
+        border-radius: 24px;
+        padding: 30px;
+        border: 1px solid rgba(10, 61, 98, 0.09);
+        box-shadow: 0 16px 34px rgba(15, 52, 82, 0.09);
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 24px;
+        align-items: stretch;
     }
 
-    .section-subtitle {
-        font-size: 1.1rem;
-        color: $font_secondary_color;
+    .workflow-schema {
+        display: grid;
+        gap: 14px;
     }
 
-    .step-card {
-        background: #F8F9FA;
-        padding: 35px 25px;
-        border-radius: 20px;
-        transition: all 0.4s ease;
-        height: 100%;
-        text-align: center;
-        position: relative;
+    .workflow-step {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 14px;
+        padding: 14px;
+        border-radius: 14px;
+        background: #f4f8fc;
+        border: 1px solid transparent;
+        transition: all 0.35s ease;
+    }
 
-        &:hover {
-            background: white;
-            box-shadow: 0 10px 35px rgba(10, 61, 98, 0.12);
-            transform: translateY(-5px);
+    .workflow-step-badge {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        background: linear-gradient(135deg, $accent_color, $prim_color);
+    }
 
-            .step-number {
-                background: linear-gradient(135deg, $prim_color, $accent_color);
-                transform: scale(1.1);
-            }
+    .workflow-step-content {
+        p {
+            margin: 0;
+            font-size: 1.2rem;
         }
 
-        .step-number {
-            width: 80px;
-            height: 80px;
-            background: linear-gradient(135deg, $accent_color, $second_color);
-            color: white;
-            font-size: 2rem;
-            font-weight: 800;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 25px;
-            transition: all 0.4s ease;
-            box-shadow: 0 8px 20px rgba(130, 204, 221, 0.3);
-        }
-
-        .step-title {
-            font-size: 1.3rem;
-            font-weight: 700;
+        h3 {
+            margin: 2px 0 4px;
+            font-size: 1.15rem;
             color: $prim_color;
-            margin-bottom: 15px;
         }
 
-        .step-description {
-            font-size: 0.95rem;
+        span {
             color: $font_secondary_color;
-            line-height: 1.7;
+            line-height: 1.55;
+            font-size: 0.92rem;
+        }
+    }
+
+    .workflow-step.active {
+        border-color: rgba($accent_color, 0.45);
+        box-shadow: 0 10px 24px rgba(130, 204, 221, 0.24);
+        transform: translateX(6px);
+    }
+
+    .workflow-preview {
+        border-radius: 18px;
+        background: linear-gradient(145deg, rgba($prim_color, 0.93), rgba($accent_color, 0.92));
+        color: white;
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 8px;
+
+        p {
+            margin: 0;
+            font-size: 0.9rem;
+            color: rgba(white, 0.85);
         }
 
-        .step-arrow {
-            position: absolute;
-            top: 50%;
-            right: -30px;
-            transform: translateY(-50%);
-            font-size: 2rem;
-            color: $accent_color;
-            font-weight: 700;
+        h3 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
 
-            @media (max-width: 991px) {
-                display: none;
-            }
+        span {
+            color: rgba(white, 0.9);
+            line-height: 1.65;
         }
     }
 }
 
-// CTA Section
+.dashboard-showcase-section {
+    .dashboard-showcase-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        align-items: center;
+    }
+
+    .dashboard-showcase-copy ul {
+        list-style: none;
+        padding: 0;
+        margin: 20px 0 0;
+        display: grid;
+        gap: 10px;
+
+        li {
+            background: #f5f8fc;
+            border-radius: 12px;
+            padding: 11px 14px;
+            color: #30526b;
+        }
+    }
+
+    .dashboard-swap-wrapper {
+        position: relative;
+        min-height: 340px;
+        border-radius: 20px;
+        background: linear-gradient(145deg, #e9f4fb, #dff2fb);
+        border: 1px solid rgba(130, 204, 221, 0.4);
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        perspective: 900px;
+    }
+
+    .dashboard-swap-shadow {
+        position: absolute;
+        width: 180px;
+        height: 35px;
+        border-radius: 50%;
+        background: rgba(18, 54, 79, 0.25);
+        filter: blur(16px);
+        bottom: 26px;
+    }
+}
+
+.partnership-card-swap-container {
+    position: relative;
+    z-index: 1;
+}
+
+.partnership-card {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: #0f3d5f;
+    color: white;
+    transform-style: preserve-3d;
+    will-change: transform;
+    backface-visibility: hidden;
+    padding: 18px;
+}
+
+.dashboard-swap-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 20px 30px rgba(8, 27, 44, 0.2);
+
+    .dashboard-swap-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+
+        p {
+            margin: 0;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        strong {
+            font-size: 1.3rem;
+            color: #8de8ff;
+        }
+    }
+
+    > span {
+        font-size: 0.88rem;
+        color: rgba(255, 255, 255, 0.86);
+    }
+
+    ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 7px;
+        font-size: 0.85rem;
+        color: rgba(255, 255, 255, 0.88);
+
+        li::before {
+            content: '✓';
+            color: #9ce8b5;
+            margin-right: 8px;
+        }
+    }
+}
+
+.earnings-section {
+    .earnings-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .earnings-card {
+        background: white;
+        border: 1px solid rgba(10, 61, 98, 0.11);
+        border-radius: 16px;
+        padding: 24px 20px;
+        box-shadow: 0 12px 24px rgba(17, 49, 75, 0.07);
+
+        strong {
+            display: inline-block;
+            color: #0a8f5c;
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        h3 {
+            font-size: 1.2rem;
+            color: $prim_color;
+            margin-bottom: 8px;
+        }
+
+        p {
+            margin: 0;
+            color: $font_secondary_color;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+    }
+}
+
+.partners-section {
+    .partners-marquee {
+        overflow: hidden;
+        border-radius: 16px;
+        border: 1px solid rgba($accent_color, 0.25);
+        background: linear-gradient(135deg, #eef8ff, #f7fbff);
+        padding: 14px 0;
+    }
+
+    .partners-track {
+        display: flex;
+        width: fit-content;
+        gap: 14px;
+        padding: 0 14px;
+        animation: partnersScroll 30s linear infinite;
+    }
+
+    .partner-pill {
+        min-width: 220px;
+        background: white;
+        border: 1px solid rgba(10, 61, 98, 0.09);
+        border-radius: 14px;
+        padding: 14px;
+        box-shadow: 0 8px 18px rgba(13, 46, 71, 0.08);
+
+        h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: $prim_color;
+        }
+
+        p,
+        span {
+            display: block;
+            margin-top: 6px;
+            color: $font_secondary_color;
+            font-size: 0.86rem;
+        }
+    }
+}
+
 .cta-section {
     background: linear-gradient(135deg, $prim_color, darken($prim_color, 5%));
-    padding: 80px 0;
+    padding: 84px 0;
 
     .cta-box {
         text-align: center;
-        padding: 60px 40px;
+        padding: 54px 38px;
         background: rgba(255, 255, 255, 0.1);
         backdrop-filter: blur(10px);
         border-radius: 25px;
         border: 2px solid rgba(255, 255, 255, 0.2);
 
         .cta-title {
-            font-size: 3rem;
+            font-size: 2.6rem;
             font-weight: 800;
             color: white;
-            margin-bottom: 20px;
-
-            @media (max-width: 768px) {
-                font-size: 2.2rem;
-            }
+            margin-bottom: 14px;
         }
 
         .cta-description {
-            font-size: 1.2rem;
+            font-size: 1.08rem;
             color: rgba(white, 0.9);
-            margin-bottom: 35px;
+            margin-bottom: 28px;
         }
 
         .btn-cta-primary {
             background: $second_color;
             color: $prim_color;
-            padding: 18px 45px;
+            padding: 16px 38px;
             border: none;
             border-radius: 50px;
-            font-size: 1.2rem;
+            font-size: 1.05rem;
             font-weight: 700;
             cursor: pointer;
-            transition: all 0.4s ease;
+            transition: all 0.35s ease;
             display: inline-flex;
             align-items: center;
-            gap: 12px;
-            box-shadow: 0 10px 30px rgba(250, 212, 192, 0.4);
-
-            .btn-icon {
-                font-size: 1.5rem;
-                transition: transform 0.3s ease;
-            }
+            gap: 10px;
+            box-shadow: 0 8px 24px rgba(250, 212, 192, 0.38);
 
             &:hover {
                 background: white;
-                transform: translateY(-5px) scale(1.05);
-                box-shadow: 0 15px 40px rgba(255, 255, 255, 0.4);
-
-                .btn-icon {
-                    transform: scale(1.2);
-                }
+                transform: translateY(-3px);
             }
         }
     }
 }
 
-// Responsive
-@media (max-width: 768px) {
-    .partnership-hero {
-        padding: 60px 0;
-        min-height: auto;
+@keyframes partnerFloat {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-6px);
+    }
+}
 
-        .hero-image {
-            margin-top: 40px;
+@keyframes partnersScroll {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+@media (max-width: 991px) {
+    .partnership-page .section-title {
+        font-size: 2.2rem;
+    }
+
+    .partnership-hero {
+        padding: 90px 0 70px;
+
+        .partnership-hero-grid {
+            grid-template-columns: 1fr;
+            gap: 28px;
+        }
+
+        .hero-title {
+            font-size: 2.45rem;
         }
     }
 
-    .benefits-section,
-    .how-it-works-section,
-    .cta-section {
-        padding: 50px 0;
+    .how-it-works-section .workflow-container,
+    .dashboard-showcase-section .dashboard-showcase-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-showcase-section .dashboard-swap-wrapper {
+        min-height: 300px;
+    }
+
+    .earnings-section .earnings-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 576px) {
+    .partnership-hero {
+        .hero-title {
+            font-size: 2rem;
+        }
+
+        .hero-highlights {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .how-it-works-section .workflow-container {
+        padding: 20px;
     }
 }
 

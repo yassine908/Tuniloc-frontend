@@ -3,7 +3,7 @@
    Importé en plus de ClientNavbar.css pour les éléments propres
    au contexte partenaire (stats bar, badge).
 ================================================================ */
-@import './variables.css';
+@import './Variables.css';
 
 /* ── Badge "Partenaire" ────────────────────────────────────────── */
 .tl-partner-badge {

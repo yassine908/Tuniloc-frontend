@@ -1875,6 +1875,585 @@ footer {
     }
 }
 
+// ── Shared scroll-reveal utility ─────────────────────────────────────
+.reveal-up {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.65s cubic-bezier(0.4, 0, 0.2, 1), transform 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+
+    &.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+// ── Partnership page additions ───────────────────────────────────────
+
+// Hero eyebrow
+.partnership-hero {
+    .hero-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: $accent_color;
+        margin-bottom: 1rem;
+
+        .eyebrow-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: $accent_color;
+            animation: eyebrow-pulse 2s ease-in-out infinite;
+        }
+    }
+
+    .hero-title em {
+        font-style: italic;
+        background: linear-gradient(135deg, $accent_color, $second_color);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .hero-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        margin-top: 10px;
+
+        .hero-trust {
+            display: flex;
+            gap: 16px;
+            font-size: 0.85rem;
+            color: rgba(white, 0.75);
+            font-weight: 500;
+
+            span::before {
+                content: '';
+                display: inline-block;
+                margin-right: 4px;
+            }
+        }
+    }
+}
+
+@keyframes eyebrow-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba($accent_color, 0.5); }
+    50% { box-shadow: 0 0 0 6px rgba($accent_color, 0); }
+}
+
+// Section eyebrow 
+.section-eyebrow {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: $accent_color;
+    margin-bottom: 0.6rem;
+}
+
+// CTA extras
+.cta-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.cta-note {
+    font-size: 0.85rem;
+    color: rgba(white, 0.65);
+    margin: 0;
+}
+
+// ── Dashboard Card Swap ───────────────────────────────────────────────
+.ds-swap-wrapper {
+    position: relative;
+    cursor: pointer;
+    user-select: none;
+    padding: 30px 20px 70px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.ds-swap-deck {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    height: 320px;
+}
+
+.ds-card {
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+    transform:
+        translateY(calc(var(--stack-offset, 0px) * -1))
+        rotate(calc(var(--stack-rotate, 0deg) * -1));
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.4s ease;
+    will-change: transform;
+    cursor: pointer;
+}
+
+.ds-card--front {
+    transform: translateY(0) rotate(0deg);
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.3);
+
+    &.ds-card--exit {
+        animation: ds-card-exit 0.42s cubic-bezier(0.55, 0, 1, 0.45) forwards;
+    }
+}
+
+@keyframes ds-card-exit {
+    0%   { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+    60%  { transform: translateY(-40px) rotate(-12deg) scale(0.95); opacity: 0.7; }
+    100% { transform: translateY(400px) rotate(-20deg) scale(0.88); opacity: 0; }
+}
+
+.ds-card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.ds-card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: 20px;
+}
+
+.ds-card-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba($prim_color, 0.85) 0%, transparent 55%);
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 20px;
+    gap: 6px;
+}
+
+.ds-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    background: rgba(white, 0.18);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(white, 0.25);
+    border-radius: 50px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: white;
+    width: fit-content;
+}
+
+.ds-label {
+    font-size: 1rem;
+    font-weight: 700;
+    color: white;
+    letter-spacing: -0.3px;
+}
+
+.ds-swap-btn {
+    margin-top: 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 24px;
+    background: rgba(white, 0.15);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(white, 0.3);
+    border-radius: 50px;
+    color: white;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+
+    &:hover {
+        background: rgba(white, 0.28);
+        transform: scale(1.04);
+    }
+}
+
+.ds-indicators {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.ds-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(white, 0.35);
+    transition: all 0.3s ease;
+
+    &.ds-dot--active {
+        background: white;
+        width: 22px;
+        border-radius: 3px;
+    }
+}
+
+// ── Contact page improvements ─────────────────────────────────────────
+
+// Eyebrow
+.contact-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: $accent_color;
+    margin-bottom: 1rem;
+
+    .contact-eyebrow-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: $accent_color;
+        animation: eyebrow-pulse 2s ease-in-out infinite;
+    }
+}
+
+.contact-hero-title em {
+    font-style: italic;
+    background: linear-gradient(135deg, $accent_color, $second_color);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+// Particles in hero
+.ch-particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+
+    .ch-particle {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba($accent_color, 0.12);
+        animation: ch-float 8s ease-in-out infinite;
+    }
+    @for $i from 1 through 8 {
+        .ch-particle--#{$i} {
+            width: #{random(40) + 10}px;
+            height: #{random(40) + 10}px;
+            top: #{random(100)}%;
+            left: #{random(100)}%;
+            animation-delay: #{$i * 0.4}s;
+            animation-duration: #{random(6) + 6}s;
+        }
+    }
+}
+
+@keyframes ch-float {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-20px) scale(1.1); }
+}
+
+// Hero stats
+.ch-hero-stats {
+    display: inline-flex;
+    align-items: center;
+    gap: 2rem;
+    background: rgba(white, 0.1);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(white, 0.15);
+    border-radius: 60px;
+    padding: 14px 28px;
+    margin-top: 28px;
+}
+
+.ch-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.ch-stat-n {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: white;
+    line-height: 1;
+}
+
+.ch-stat-l {
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: rgba(white, 0.7);
+}
+
+.ch-stat-divider {
+    width: 1px;
+    height: 30px;
+    background: rgba(white, 0.2);
+}
+
+// Info cards with entrance animation
+.ci-card {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.5s ease, transform 0.5s ease, box-shadow 0.35s ease, border-color 0.3s ease;
+    border: 2px solid transparent;
+
+    &.ci-card--in {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    &:hover {
+        border-color: $accent_color;
+    }
+}
+
+.ci-icon-wrap {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, rgba($accent_color, 0.12), rgba($second_color, 0.12));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    .ci-icon {
+        font-size: 2rem;
+    }
+}
+
+.contact-info-card:hover .ci-icon-wrap {
+    transform: scale(1.15) rotate(8deg);
+}
+
+// Form box
+.cf-form-box {
+    background: linear-gradient(145deg, #fff, #f8f9fc) !important;
+    padding: 48px 44px !important;
+    border-radius: 28px !important;
+    box-shadow: 0 12px 48px rgba(10, 61, 98, 0.1) !important;
+    border: 1px solid rgba(130, 204, 221, 0.2) !important;
+
+    @media (max-width: 768px) {
+        padding: 32px 24px !important;
+    }
+}
+
+.cf-form-header {
+    margin-bottom: 28px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid rgba(130, 204, 221, 0.2);
+
+    .ab-eyebrow {
+        color: $accent_color;
+    }
+}
+
+// Form field
+.cf-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 20px;
+
+    label {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: $prim_color;
+        letter-spacing: 0.3px;
+    }
+
+    .cf-req {
+        color: #e81c1c;
+        margin-left: 2px;
+    }
+
+    input, textarea, select {
+        width: 100%;
+        padding: 13px 16px;
+        border: 1.5px solid rgba(10, 61, 98, 0.12);
+        border-radius: 12px;
+        font-size: 0.93rem;
+        color: $font_primary_color;
+        background: white;
+        transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+        outline: none;
+
+        &:focus {
+            border-color: $accent_color;
+            box-shadow: 0 0 0 4px rgba($accent_color, 0.1);
+            transform: translateY(-1px);
+        }
+
+        &::placeholder {
+            color: #aaa;
+        }
+    }
+
+    textarea {
+        resize: vertical;
+        min-height: 130px;
+    }
+
+    select {
+        cursor: pointer;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%230A3D62' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 15px center;
+        padding-right: 40px;
+    }
+}
+
+// Submit button
+.cf-submit {
+    width: 100%;
+    background: linear-gradient(135deg, $prim_color, darken($prim_color, 6%)) !important;
+    color: white !important;
+    padding: 16px 35px !important;
+    border: none !important;
+    border-radius: 50px !important;
+    font-size: 1.05rem !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 12px;
+    box-shadow: 0 8px 25px rgba(10, 61, 98, 0.28) !important;
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    position: relative;
+    overflow: hidden;
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, $accent_color, darken($accent_color, 8%));
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    span { position: relative; z-index: 1; }
+
+    .cf-btn-arrow {
+        transition: transform 0.25s ease;
+        position: relative;
+        z-index: 1;
+    }
+
+    &:hover:not(:disabled) {
+        transform: translateY(-3px);
+        box-shadow: 0 14px 38px rgba(130, 204, 221, 0.45) !important;
+
+        &::before { opacity: 1; }
+        .cf-btn-arrow { transform: translateX(5px); }
+    }
+
+    &:active:not(:disabled) { transform: translateY(0); }
+    &:disabled { opacity: 0.65; cursor: not-allowed; }
+}
+
+// Col entrance animation
+.cf-col, .cf-img-col {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+
+    &.cf-col--in, &.cf-img-col--in {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.cf-img-col { transition-delay: 0.15s; }
+
+// Floating badge on contact image
+.ci-floating-badge {
+    position: absolute;
+    bottom: 24px;
+    left: 24px;
+    background: white;
+    border-radius: 14px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+    animation: badge-float 4s ease-in-out infinite;
+
+    .ci-badge-icon {
+        font-size: 1.4rem;
+        flex-shrink: 0;
+    }
+
+    .ci-badge-title {
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: $prim_color;
+        margin: 0;
+    }
+
+    .ci-badge-sub {
+        font-size: 0.75rem;
+        color: $font_secondary_color;
+        margin: 0;
+    }
+}
+
+@keyframes badge-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+}
+
+// Map title
+.map-title {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: $prim_color;
+    margin-bottom: 0.5rem;
+}
+
+// Error message
+.error-message {
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+    color: white;
+    padding: 16px 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    animation: slideDown 0.4s ease;
+
+    .error-icon {
+        font-size: 1.2rem;
+        font-weight: bold;
+    }
+}
+
 // Animations pour GoogleCallback
 @keyframes spin {
     from {

@@ -1,5 +1,5 @@
 import React from "react";
-import "../../css/ClientInterface/Variables.css";
+import "../../css/ClientInterface/variables.css";
 
 function PartnerDashboard() {
   return (

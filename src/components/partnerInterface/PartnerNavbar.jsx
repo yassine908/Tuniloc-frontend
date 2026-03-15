@@ -1,6 +1,9 @@
 import React, { useState, useContext, useEffect, useRef } from "react";
-import { Bell, DollarSign, Star, Settings, LogOut, Menu, X, TrendingUp } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import {
+  Bell, DollarSign, Star, Settings, LogOut, Menu, X, TrendingUp,
+  PlusCircle, ChevronDown, LayoutDashboard, Home, Calendar, BarChart3, FileText,
+} from "lucide-react";
+import { useNavigate, useLocation } from "react-router-dom";
 import { Authcontext } from "../authentication/Auth";
 import "../../css/ClientInterface/ClientNavbar.css";
 import "../../css/ClientInterface/PartnerNavbar.css";
@@ -8,6 +11,7 @@ import "../../css/ClientInterface/PartnerNavbar.css";
 
 const PartnerNavbar = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user, logout } = useContext(Authcontext);
   const [notifOpen, setNotifOpen]     = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -18,6 +22,9 @@ const PartnerNavbar = () => {
   const getName    = () => (user?.name || user?.username || "Partenaire").split(" ")[0];
   const getInitials = () => (user?.name || user?.username || "P").slice(0, 2).toUpperCase();
   const getEmail   = () => user?.email || "";
+
+  const isActive = (path) =>
+    location.pathname === path || location.pathname.startsWith(path + "/");
 
   const handleLogout = () => { logout(); navigate("/auth/signin"); };
 
@@ -38,6 +45,14 @@ const PartnerNavbar = () => {
   ];
   const unreadCount = notifications.filter((n) => n.unread).length;
 
+  const mobileNavItems = [
+    { label: "Tableau de bord",  icon: LayoutDashboard, path: "/partner/partnerhomepage" },
+    { label: "Mes Propriétés",   icon: Home,            path: "/partner/properties" },
+    { label: "Réservations",     icon: Calendar,        path: "/partner/reservations" },
+    { label: "Statistiques",     icon: BarChart3,       path: "/partner/analytics" },
+    { label: "Rapports",         icon: FileText,        path: "/partner/reports" },
+  ];
+
   return (
     <>
       <nav className="tl-navbar">
@@ -48,7 +63,7 @@ const PartnerNavbar = () => {
             className="tl-navbar__logo"
             onClick={() => navigate("/partner/partnerhomepage")}
           >
-            <div className="tl-logo-icon">🏠</div>
+            <div className="tl-logo-icon">T</div>
             <span className="tl-logo-text">TuniLoc</span>
             <span className="tl-partner-badge">Partenaire</span>
           </div>
@@ -82,6 +97,15 @@ const PartnerNavbar = () => {
 
           {/* ── Actions droite ── */}
           <div className="tl-navbar__actions">
+
+            {/* Quick action: Ajouter un bien */}
+            <button
+              className="tl-btn-add-property"
+              onClick={() => navigate("/partner/listings/create")}
+            >
+              <PlusCircle size={16} />
+              <span>Ajouter un bien</span>
+            </button>
 
             {/* Notifications */}
             <div className="tl-notif-wrap" ref={notifRef}>
@@ -123,6 +147,14 @@ const PartnerNavbar = () => {
               >
                 <div className="tl-avatar tl-avatar--sm">{getInitials()}</div>
                 <span className="tl-profile-btn__name">{getName()}</span>
+                <ChevronDown
+                  size={14}
+                  style={{
+                    color: "rgba(255,255,255,.85)",
+                    transition: "transform .2s",
+                    transform: profileOpen ? "rotate(180deg)" : "none",
+                  }}
+                />
               </button>
               {profileOpen && (
                 <div className="tl-dropdown tl-profile-dropdown">
@@ -134,13 +166,24 @@ const PartnerNavbar = () => {
                     </div>
                   </div>
                   <div className="tl-dropdown__divider" />
-                  <button
-                    className="tl-dropdown__item"
-                    onClick={() => { navigate("/Partner/settings"); setProfileOpen(false); }}
-                  >
-                    <Settings size={17} />
-                    <span>Paramètres</span>
-                  </button>
+                  {[
+                    { label: "Mes Propriétés", path: "/partner/properties",  icon: Home     },
+                    { label: "Réservations",   path: "/partner/reservations", icon: Calendar },
+                    { label: "Statistiques",   path: "/partner/analytics",   icon: BarChart3 },
+                    { label: "Paramètres",     path: "/partner/settings",    icon: Settings },
+                  ].map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <button
+                        key={item.path}
+                        className="tl-dropdown__item"
+                        onClick={() => { navigate(item.path); setProfileOpen(false); }}
+                      >
+                        <Icon size={17} />
+                        <span>{item.label}</span>
+                      </button>
+                    );
+                  })}
                   <div className="tl-dropdown__divider" />
                   <button
                     className="tl-dropdown__item tl-dropdown__item--danger"
@@ -177,30 +220,37 @@ const PartnerNavbar = () => {
               </div>
             </div>
             <div className="tl-mobile-menu__body">
+              {/* Quick action mobile */}
               <button
-                className="tl-mobile-menu__item"
-                onClick={() => { navigate("/partner/partnerhomepage"); setMobileOpen(false); }}
+                className="tl-mobile-menu__add-btn"
+                onClick={() => { navigate("/partner/listings/create"); setMobileOpen(false); }}
               >
-                <span>🏠</span><span>Tableau de bord</span>
+                <PlusCircle size={18} />
+                <span>Ajouter un bien</span>
               </button>
-              <button
-                className="tl-mobile-menu__item"
-                onClick={() => { navigate("/partner/properties"); setMobileOpen(false); }}
-              >
-                <span>🏢</span><span>Mes Propriétés</span>
-              </button>
-              <button
-                className="tl-mobile-menu__item"
-                onClick={() => { navigate("/partner/reservations"); setMobileOpen(false); }}
-              >
-                <span>📅</span><span>Réservations</span>
-              </button>
+
+              {mobileNavItems.map((item) => {
+                const Icon = item.icon;
+                const active = isActive(item.path);
+                return (
+                  <button
+                    key={item.path}
+                    className={`tl-mobile-menu__item${active ? " tl-mobile-menu__item--active" : ""}`}
+                    onClick={() => { navigate(item.path); setMobileOpen(false); }}
+                  >
+                    <Icon size={18} />
+                    <span>{item.label}</span>
+                    {active && <span className="tl-mobile-menu__active-dot" />}
+                  </button>
+                );
+              })}
               <div className="tl-mobile-menu__divider" />
               <button
-                className="tl-mobile-menu__item"
-                onClick={() => { navigate("/Partner/settings"); setMobileOpen(false); }}
+                className={`tl-mobile-menu__item${isActive("/partner/settings") ? " tl-mobile-menu__item--active" : ""}`}
+                onClick={() => { navigate("/partner/settings"); setMobileOpen(false); }}
               >
-                <span>⚙️</span><span>Paramètres</span>
+                <Settings size={18} />
+                <span>Paramètres</span>
               </button>
               <button className="tl-mobile-menu__logout" onClick={handleLogout}>
                 <LogOut size={18} />

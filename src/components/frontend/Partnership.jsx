@@ -13,6 +13,9 @@ import gsap from 'gsap';
 import Footer from '../common/footer';
 import Header from '../common/Header';
 
+const CARD_DROP_OFFSET = 340;
+const STEP_TRANSITION_DELAY = 2400;
+
 const Card = forwardRef(({ customClass, ...rest }, ref) => (
     <div
         ref={ref}
@@ -101,7 +104,7 @@ const CardSwap = ({
             tlRef.current = tl;
 
             tl.to(elFront, {
-                y: '+=340',
+                y: `+=${CARD_DROP_OFFSET}`,
                 duration: config.durDrop,
                 ease: config.ease
             });
@@ -208,29 +211,32 @@ function Partnership() {
         }
     ];
 
-    const steps = [
-        {
-            id: 1,
-            icon: '📝',
-            number: '01',
-            title: 'Create account',
-            description: 'Open your partner profile and add your rental details in minutes.'
-        },
-        {
-            id: 2,
-            icon: '🛡️',
-            number: '02',
-            title: 'Verify your identity',
-            description: 'Complete verification to boost guest trust and improve conversion.'
-        },
-        {
-            id: 3,
-            icon: '🚀',
-            number: '03',
-            title: 'Start hosting',
-            description: 'Go live and manage bookings, payouts and messaging from one dashboard.'
-        }
-    ];
+    const steps = useMemo(
+        () => [
+            {
+                id: 1,
+                icon: '📝',
+                number: '01',
+                title: 'Create account',
+                description: 'Open your partner profile and add your rental details in minutes.'
+            },
+            {
+                id: 2,
+                icon: '🛡️',
+                number: '02',
+                title: 'Verify your identity',
+                description: 'Complete verification to boost guest trust and improve conversion.'
+            },
+            {
+                id: 3,
+                icon: '🚀',
+                number: '03',
+                title: 'Start hosting',
+                description: 'Go live and manage bookings, payouts and messaging from one dashboard.'
+            }
+        ],
+        []
+    );
 
     const dashboardFeatures = [
         {
@@ -291,10 +297,10 @@ function Partnership() {
     useEffect(() => {
         const stepInterval = window.setInterval(() => {
             setActiveStep((prev) => (prev + 1) % steps.length);
-        }, 2400);
+        }, STEP_TRANSITION_DELAY);
 
         return () => window.clearInterval(stepInterval);
-    }, [steps.length]);
+    }, [steps]);
 
     const partnerLoop = [...partners, ...partners].map((partner, index) => (
         <article
@@ -343,10 +349,10 @@ function Partnership() {
                                 </p>
                                 <div className="hero-actions">
                                     <button className="btn-hero-cta">
-                                        Devenir partenaire
+                                        Become a partner
                                         <span className="arrow">→</span>
                                     </button>
-                                    <button className="btn-hero-ghost">Voir la démo</button>
+                                    <button className="btn-hero-ghost">View demo</button>
                                 </div>
                                 <div className="hero-highlights">
                                     {heroHighlights.map((highlight) => (
@@ -465,7 +471,7 @@ function Partnership() {
                                 Join TuniLoc and activate your first listing today.
                             </p>
                             <button className="btn-cta-primary">
-                                Start now
+                                Get started
                                 <span className="btn-icon">🏠</span>
                             </button>
                         </div>

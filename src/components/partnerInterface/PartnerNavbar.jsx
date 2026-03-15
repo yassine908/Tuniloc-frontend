@@ -170,7 +170,7 @@ const PartnerNavbar = () => {
                     { label: "Mes Propriétés", path: "/partner/properties",  icon: Home     },
                     { label: "Réservations",   path: "/partner/reservations", icon: Calendar },
                     { label: "Statistiques",   path: "/partner/analytics",   icon: BarChart3 },
-                    { label: "Paramètres",     path: "/Partner/settings",    icon: Settings },
+                    { label: "Paramètres",     path: "/partner/settings",    icon: Settings },
                   ].map((item) => {
                     const Icon = item.icon;
                     return (
@@ -246,8 +246,8 @@ const PartnerNavbar = () => {
               })}
               <div className="tl-mobile-menu__divider" />
               <button
-                className={`tl-mobile-menu__item${isActive("/Partner/settings") ? " tl-mobile-menu__item--active" : ""}`}
-                onClick={() => { navigate("/Partner/settings"); setMobileOpen(false); }}
+                className={`tl-mobile-menu__item${isActive("/partner/settings") ? " tl-mobile-menu__item--active" : ""}`}
+                onClick={() => { navigate("/partner/settings"); setMobileOpen(false); }}
               >
                 <Settings size={18} />
                 <span>Paramètres</span>

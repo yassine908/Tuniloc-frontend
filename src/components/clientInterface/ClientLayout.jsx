@@ -4,7 +4,7 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import ClientNavbar from "./ClientNavbar";
 import ClientSidebar from "./ClientSidebar";
-import "../../css/ClientInterface/ClientLayout.css";
+import "../../css/ClientInterface/Clientlayout.css";
 
 const AdminLayout = () => {
   const [darkMode, setDarkMode] = useState(() => {

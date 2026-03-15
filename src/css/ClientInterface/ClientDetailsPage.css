@@ -2,7 +2,7 @@
    ClientDetailsPage.css â€” cdp- prefix
    Premium client detail page with gallery, reviews, reservation modal
 ================================================================ */
-@import './Variables.css';
+@import './variables.css';
 
 /* â”€â”€ Page shell â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .cdp-page {

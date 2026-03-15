@@ -74,9 +74,9 @@ function AboutComponent() {
     ];
 
     const team = [
-        { name: "Yassine Charcheri", role: "Chief Executive Officer", img: im1, bio: "Leading TuniLoc's vision toward a transparent and modern real estate market." },
-        { name: "Yassine Charcheri", role: "Property Manager", img: im2, bio: "Pioneering innovation and technology to set new benchmarks in property management." },
-        { name: "Yassine Charcheri", role: "Development Manager", img: im3, bio: "Driving digital transformation in real estate through strategic solutions." },
+        { id: 1, name: "Yassine Charcheri", role: "Chief Executive Officer", img: im1, bio: "Leading TuniLoc's vision toward a transparent and modern real estate market." },
+        { id: 2, name: "Yassine Charcheri", role: "Property Manager", img: im2, bio: "Pioneering innovation and technology to set new benchmarks in property management." },
+        { id: 3, name: "Yassine Charcheri", role: "Development Manager", img: im3, bio: "Driving digital transformation in real estate through strategic solutions." },
     ];
 
     return (
@@ -202,9 +202,9 @@ function AboutComponent() {
                         <p className="ab-section-sub">Dedicated professionals united by a shared vision of transforming housing in Tunisia.</p>
                     </div>
                     <div className="row g-4 justify-content-center mt-3">
-                        {team.map((m, i) => (
-                            <div key={m.name + i} className="col-lg-4 col-md-6">
-                                <div className="ab-team-card" style={{ animationDelay: `${i * 0.15}s` }}>
+                        {team.map((m) => (
+                            <div key={m.id} className="col-lg-4 col-md-6">
+                                <div className="ab-team-card" style={{ animationDelay: `${(m.id - 1) * 0.15}s` }}>
                                     <img src={m.img} alt={m.name} className="ab-team-card__img" />
                                     <div className="ab-team-card__body">
                                         <p className="ab-team-card__name">{m.name}</p>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Footer from '../common/footer';
 import Header from '../common/Header';
 
@@ -32,7 +32,7 @@ function DashboardCardSwap() {
     const [animating, setAnimating] = useState(false);
     const [exiting, setExiting] = useState(false);
 
-    const handleSwap = () => {
+    const handleSwap = useCallback(() => {
         if (animating) return;
         setAnimating(true);
         setExiting(true);
@@ -44,13 +44,13 @@ function DashboardCardSwap() {
             setExiting(false);
             setAnimating(false);
         }, 420);
-    };
+    }, [animating]);
 
     // auto-rotate
     useEffect(() => {
         const t = setInterval(handleSwap, 3500);
         return () => clearInterval(t);
-    }, [animating]);
+    }, [handleSwap]);
 
     return (
         <div className="ds-swap-wrapper" onClick={handleSwap} title="Click to switch">

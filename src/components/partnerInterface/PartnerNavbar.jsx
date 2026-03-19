@@ -5,6 +5,9 @@ import {
 } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Authcontext } from "../authentication/Auth";
+import LanguageDropdown from "../common/LanguageDropdown";
+import { useTheme } from "../common/ThemeContext";
+import { useLanguage } from "../common/LanguageContext";
 import "../../css/ClientInterface/ClientNavbar.css";
 import "../../css/ClientInterface/PartnerNavbar.css";
 
@@ -13,6 +16,8 @@ const PartnerNavbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout } = useContext(Authcontext);
+  const { darkMode, toggleDarkMode } = useTheme();
+  const { t } = useLanguage();
   const [notifOpen, setNotifOpen]     = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [mobileOpen, setMobileOpen]   = useState(false);
@@ -39,18 +44,18 @@ const PartnerNavbar = () => {
   }, []);
 
   const notifications = [
-    { id: 1, emoji: "📅", msg: "Nouvelle réservation reçue",       time: "Il y a 5 min", unread: true  },
-    { id: 2, emoji: "⭐", msg: "Nouveau commentaire 5 étoiles",     time: "Il y a 2h",    unread: true  },
-    { id: 3, emoji: "💰", msg: "Paiement reçu : 450 DT",            time: "Hier",          unread: false },
+    { id: 1, emoji: "📅", msg: t("Nouvelle réservation reçue", "New booking received", "تم استلام حجز جديد"),       time: t("Il y a 5 min", "5 min ago", "منذ 5 دقائق"), unread: true  },
+    { id: 2, emoji: "⭐", msg: t("Nouveau commentaire 5 étoiles", "New 5-star review", "تقييم جديد 5 نجوم"),     time: t("Il y a 2h", "2h ago", "منذ ساعتين"),    unread: true  },
+    { id: 3, emoji: "💰", msg: t("Paiement reçu : 450 DT", "Payment received: 450 DT", "تم استلام دفعة: 450 دينار"),            time: t("Hier", "Yesterday", "أمس"),          unread: false },
   ];
   const unreadCount = notifications.filter((n) => n.unread).length;
 
   const mobileNavItems = [
-    { label: "Tableau de bord",  icon: LayoutDashboard, path: "/partner/partnerhomepage" },
-    { label: "Mes Propriétés",   icon: Home,            path: "/partner/properties" },
-    { label: "Réservations",     icon: Calendar,        path: "/partner/reservations" },
-    { label: "Statistiques",     icon: BarChart3,       path: "/partner/analytics" },
-    { label: "Rapports",         icon: FileText,        path: "/partner/reports" },
+    { label: t("Tableau de bord", "Dashboard", "لوحة التحكم"),  icon: LayoutDashboard, path: "/partner/partnerhomepage" },
+    { label: t("Mes Propriétés", "My Properties", "عقاراتي"),   icon: Home,            path: "/partner/properties" },
+    { label: t("Réservations", "Bookings", "الحجوزات"),     icon: Calendar,        path: "/partner/reservations" },
+    { label: t("Statistiques", "Analytics", "الإحصائيات"),     icon: BarChart3,       path: "/partner/analytics" },
+    { label: t("Rapports", "Reports", "التقارير"),         icon: FileText,        path: "/partner/reports" },
   ];
 
   return (
@@ -65,7 +70,7 @@ const PartnerNavbar = () => {
           >
             <div className="tl-logo-icon">T</div>
             <span className="tl-logo-text">TuniLoc</span>
-            <span className="tl-partner-badge">Partenaire</span>
+            <span className="tl-partner-badge">{t("Partenaire", "Partner", "شريك")}</span>
           </div>
 
           {/* ── Stats bar (desktop) ── */}
@@ -73,7 +78,7 @@ const PartnerNavbar = () => {
             <div className="tl-stats-bar__item">
               <DollarSign className="tl-stats-bar__icon" size={15} />
               <div className="tl-stats-bar__content">
-                <span className="tl-stats-bar__label">Gains ce mois</span>
+                <span className="tl-stats-bar__label">{t("Gains ce mois", "Earnings this month", "الأرباح هذا الشهر")}</span>
                 <span className="tl-stats-bar__value">—</span>
               </div>
             </div>
@@ -81,7 +86,7 @@ const PartnerNavbar = () => {
             <div className="tl-stats-bar__item">
               <Star className="tl-stats-bar__icon" size={15} />
               <div className="tl-stats-bar__content">
-                <span className="tl-stats-bar__label">Note moyenne</span>
+                <span className="tl-stats-bar__label">{t("Note moyenne", "Average rating", "متوسط التقييم")}</span>
                 <span className="tl-stats-bar__value">—</span>
               </div>
             </div>
@@ -89,7 +94,7 @@ const PartnerNavbar = () => {
             <div className="tl-stats-bar__item">
               <TrendingUp className="tl-stats-bar__icon" size={15} />
               <div className="tl-stats-bar__content">
-                <span className="tl-stats-bar__label">Réservations</span>
+                <span className="tl-stats-bar__label">{t("Réservations", "Bookings", "الحجوزات")}</span>
                 <span className="tl-stats-bar__value">—</span>
               </div>
             </div>
@@ -97,6 +102,23 @@ const PartnerNavbar = () => {
 
           {/* ── Actions droite ── */}
           <div className="tl-navbar__actions">
+            <LanguageDropdown onDark className="dashboard-lang-dropdown" />
+
+            <button className="tl-icon-btn" onClick={toggleDarkMode} title={darkMode ? t("Mode clair", "Light mode", "الوضع الفاتح") : t("Mode sombre", "Dark mode", "الوضع الداكن")}>
+              {darkMode ? (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="17" height="17">
+                  <circle cx="12" cy="12" r="5" />
+                  <line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" />
+                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                  <line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" />
+                  <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="17" height="17">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+              )}
+            </button>
 
             {/* Quick action: Ajouter un bien */}
             <button
@@ -104,7 +126,7 @@ const PartnerNavbar = () => {
               onClick={() => navigate("/partner/listings/create")}
             >
               <PlusCircle size={16} />
-              <span>Ajouter un bien</span>
+              <span>{t("Ajouter un bien", "Add property", "إضافة عقار")}</span>
             </button>
 
             {/* Notifications */}
@@ -119,8 +141,8 @@ const PartnerNavbar = () => {
               {notifOpen && (
                 <div className="tl-dropdown tl-notif-dropdown">
                   <div className="tl-dropdown__header">
-                    <span>Notifications</span>
-                    <span className="tl-dropdown__action">Tout lire</span>
+                    <span>{t("Notifications", "Notifications", "الإشعارات")}</span>
+                    <span className="tl-dropdown__action">{t("Tout lire", "Mark all read", "قراءة الكل")}</span>
                   </div>
                   {notifications.map((n) => (
                     <div
@@ -167,10 +189,10 @@ const PartnerNavbar = () => {
                   </div>
                   <div className="tl-dropdown__divider" />
                   {[
-                    { label: "Mes Propriétés", path: "/partner/properties",  icon: Home     },
-                    { label: "Réservations",   path: "/partner/reservations", icon: Calendar },
-                    { label: "Statistiques",   path: "/partner/analytics",   icon: BarChart3 },
-                    { label: "Paramètres",     path: "/partner/settings",    icon: Settings },
+                    { label: t("Mes Propriétés", "My Properties", "عقاراتي"), path: "/partner/properties",  icon: Home     },
+                    { label: t("Réservations", "Bookings", "الحجوزات"),   path: "/partner/reservations", icon: Calendar },
+                    { label: t("Statistiques", "Analytics", "الإحصائيات"),   path: "/partner/analytics",   icon: BarChart3 },
+                    { label: t("Paramètres", "Settings", "الإعدادات"),     path: "/partner/settings",    icon: Settings },
                   ].map((item) => {
                     const Icon = item.icon;
                     return (
@@ -190,7 +212,7 @@ const PartnerNavbar = () => {
                     onClick={handleLogout}
                   >
                     <LogOut size={17} />
-                    <span>Déconnexion</span>
+                    <span>{t("Déconnexion", "Sign out", "تسجيل الخروج")}</span>
                   </button>
                 </div>
               )}
@@ -226,7 +248,7 @@ const PartnerNavbar = () => {
                 onClick={() => { navigate("/partner/listings/create"); setMobileOpen(false); }}
               >
                 <PlusCircle size={18} />
-                <span>Ajouter un bien</span>
+                <span>{t("Ajouter un bien", "Add property", "إضافة عقار")}</span>
               </button>
 
               {mobileNavItems.map((item) => {
@@ -250,11 +272,32 @@ const PartnerNavbar = () => {
                 onClick={() => { navigate("/partner/settings"); setMobileOpen(false); }}
               >
                 <Settings size={18} />
-                <span>Paramètres</span>
+                <span>{t("Paramètres", "Settings", "الإعدادات")}</span>
               </button>
+              <button className="tl-mobile-menu__item" onClick={toggleDarkMode}>
+                <span>
+                  {darkMode ? (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="17" height="17">
+                      <circle cx="12" cy="12" r="5" />
+                      <line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" />
+                      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                      <line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" />
+                      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="17" height="17">
+                      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                    </svg>
+                  )}
+                </span>
+                <span>{darkMode ? t("Mode clair", "Light mode", "الوضع الفاتح") : t("Mode sombre", "Dark mode", "الوضع الداكن")}</span>
+              </button>
+              <div className="tl-mobile-menu__lang">
+                <LanguageDropdown className="dashboard-lang-dropdown" />
+              </div>
               <button className="tl-mobile-menu__logout" onClick={handleLogout}>
                 <LogOut size={18} />
-                <span>Déconnexion</span>
+                <span>{t("Déconnexion", "Sign out", "تسجيل الخروج")}</span>
               </button>
             </div>
           </div>

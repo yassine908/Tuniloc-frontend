@@ -14,47 +14,49 @@ import {
   Activity,
   Mail,
 } from "lucide-react";
+import { useLanguage } from "../common/LanguageContext";
 
 const AdminSidebar = ({ currentPath }) => {
   const navigate = useNavigate();
   const { logout } = useContext(Authcontext);
+  const { t } = useLanguage();
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [activeLink, setActiveLink] = useState("dashboard");
 
   const menuItems = [
     {
       id: "dashboard",
-      label: "Dashboard",
+      label: t("Tableau de bord", "Dashboard", "لوحة التحكم"),
       icon: LayoutDashboard,
       path: "/admin/adminhomepage",
     },
     {
       id: "schedules",
-      label: "Schedules",
+      label: t("Planning", "Schedules", "الجداول"),
       icon: Activity,
       path: "/admin/schedules",
     },
-    { id: "listings", label: "Listings", icon: Home, path: "/admin/listings" },
+    { id: "listings", label: t("Annonces", "Listings", "الاعلانات"), icon: Home, path: "/admin/listings" },
     {
       id: "testimonials",
-      label: "Testimonials",
+      label: t("Temoignages", "Testimonials", "الشهادات"),
       icon: MessageSquare,
       path: "/admin/testimonials",
     },
-    { id: "clients", label: "Clients", icon: Users, path: "/admin/clients" },
+    { id: "clients", label: t("Clients", "Clients", "العملاء"), icon: Users, path: "/admin/clients" },
     {
       id: "partners",
-      label: "Partners",
+      label: t("Partenaires", "Partners", "الشركاء"),
       icon: Handshake,
       path: "/admin/partners",
     },
     {
       id: "partners-requests",
-      label: "Partners Requests",
+      label: t("Demandes partenaires", "Partner requests", "طلبات الشركاء"),
       icon: Handshake,
       path: "/admin/partners-requests",
     },
-    { id: "contact", label: "Contact", icon: Mail, path: "/admin/contact" },
+    { id: "contact", label: t("Contact", "Contact", "التواصل"), icon: Mail, path: "/admin/contact" },
   ];
 
   useEffect(() => {
@@ -84,7 +86,7 @@ const AdminSidebar = ({ currentPath }) => {
               <Activity size={20} color="#3b82f6" />
             </div>
             <div>
-              <h2 style={styles.logoText}>Admin</h2>
+              <h2 style={styles.logoText}>{t("Admin", "Admin", "المشرف")}</h2>
               <p style={styles.logoSubtext}>TuniLoc</p>
             </div>
           </div>
@@ -169,7 +171,7 @@ const AdminSidebar = ({ currentPath }) => {
       <div style={styles.bottomSection}>
         <button
           style={styles.menuItem}
-          title={isCollapsed ? "Paramètres" : ""}
+          title={isCollapsed ? t("Parametres", "Settings", "الاعدادات") : ""}
           className="menu-item"
           onClick={() => navigate("/admin/settings")}
         >
@@ -183,7 +185,7 @@ const AdminSidebar = ({ currentPath }) => {
           </div>
           {!isCollapsed && (
             <span style={{ ...styles.menuLabel, color: "#94a3b8" }}>
-              Paramètres
+              {t("Parametres", "Settings", "الاعدادات")}
             </span>
           )}
         </button>
@@ -200,7 +202,7 @@ const AdminSidebar = ({ currentPath }) => {
           </div>
           <div style={styles.userDetails}>
             <p style={styles.userName}>Admin User</p>
-            <p style={styles.userRole}>Administrateur</p>
+            <p style={styles.userRole}>{t("Administrateur", "Administrator", "مدير")}</p>
           </div>
         </div>
       )}

@@ -3,8 +3,10 @@ import '../../css/adminInetrface/Clientlist.css';
 import { apiUrl, token } from '../common/http';
 import { toast } from 'react-toastify';
 import { Building2, Search, RefreshCw, Eye, Trash2, CheckCircle2, TrendingUp } from 'lucide-react';
+import { useLanguage } from '../common/LanguageContext';
 
 const PartnerList = () => {
+  const { language, t } = useLanguage();
   const [Partners, setPartners] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -26,18 +28,18 @@ const PartnerList = () => {
       if (result.status === true && result.data) {
         setPartners(result.data);
       } else {
-        toast.error("Erreur lors de la récupération des Partenaires");
+        toast.error(t("Erreur lors de la recuperation des partenaires", "Error while fetching partners", "حدث خطا اثناء جلب الشركاء"));
       }
     } catch (error) {
       console.error("Erreur lors du fetch des Partners:", error);
-      toast.error("Erreur de connexion au serveur");
+      toast.error(t("Erreur de connexion au serveur", "Server connection error", "خطا في الاتصال بالخادم"));
     } finally {
       setLoading(false);
     }
   };
 
   const deletePartner = async (id) => {
-    if (window.confirm("Êtes-vous sûr de vouloir supprimer ce Partenaire ?")) {
+    if (window.confirm(t("Etes-vous sur de vouloir supprimer ce partenaire ?", "Are you sure you want to delete this partner?", "هل انت متاكد من حذف هذا الشريك؟"))) {
       try {
         const res = await fetch(apiUrl + "users/" + id, {
           method: "DELETE",
@@ -53,13 +55,13 @@ const PartnerList = () => {
         if (result.status === true) {
           const updatedPartners = Partners.filter(Partner => Partner.id !== id);
           setPartners(updatedPartners);
-          toast.success("Partenaire supprimé avec succès !");
+          toast.success(t("Partenaire supprime avec succes !", "Partner deleted successfully!", "تم حذف الشريك بنجاح!"));
         } else {
-          toast.error(result.message || "Erreur lors de la suppression");
+          toast.error(result.message || t("Erreur lors de la suppression", "Error while deleting", "حدث خطا اثناء الحذف"));
         }
       } catch (error) {
         console.error("Erreur:", error);
-        toast.error("Erreur lors de la suppression du Partenaire");
+        toast.error(t("Erreur lors de la suppression du partenaire", "Error while deleting partner", "حدث خطا اثناء حذف الشريك"));
       }
     }
   };
@@ -77,7 +79,7 @@ const PartnerList = () => {
     return (
       <div className="loading-container">
         <div className="spinner"></div>
-        <p>Chargement des partenaires...</p>
+        <p>{t('Chargement des partenaires...', 'Loading partners...', 'جار تحميل الشركاء...')}</p>
       </div>
     );
   }
@@ -88,18 +90,18 @@ const PartnerList = () => {
           <div className="header-left">
             <div className="header-icon"><Building2 size={22} /></div>
             <div className="header-title-group">
-              <h2>Liste des Partenaires</h2>
-              <p className="header-sub">Gestion et suivi des comptes partenaires</p>
+              <h2>{t('Liste des Partenaires', 'Partners List', 'قائمة الشركاء')}</h2>
+              <p className="header-sub">{t('Gestion et suivi des comptes partenaires', 'Manage and monitor partner accounts', 'ادارة ومتابعة حسابات الشركاء')}</p>
             </div>
             <span className="client-count">
-              {filteredPartners.length} {filteredPartners.length > 1 ? 'partenaires' : 'partenaire'}
+              {filteredPartners.length} {filteredPartners.length > 1 ? t('partenaires', 'partners', 'شركاء') : t('partenaire', 'partner', 'شريك')}
             </span>
           </div>
           <div className="header-right">
             <div className="search-box">
               <input
                 type="text"
-                placeholder="Rechercher par nom ou email..."
+                placeholder={t('Rechercher par nom ou email...', 'Search by name or email...', 'ابحث بالاسم او البريد...')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -107,7 +109,7 @@ const PartnerList = () => {
             </div>
             <button className="btn-refresh" onClick={fetchPartners}>
               <RefreshCw size={15} />
-              Actualiser
+              {t('Actualiser', 'Refresh', 'تحديث')}
             </button>
           </div>
         </div>
@@ -120,7 +122,7 @@ const PartnerList = () => {
             </div>
             <div className="stat-content">
               <h3>{Partners.length}</h3>
-              <p>Total Partenaires</p>
+              <p>{t('Total Partenaires', 'Total Partners', 'اجمالي الشركاء')}</p>
             </div>
           </div>
 
@@ -130,7 +132,7 @@ const PartnerList = () => {
             </div>
             <div className="stat-content">
               <h3>{Partners.length}</h3>
-              <p>Partenaires Actifs</p>
+              <p>{t('Partenaires Actifs', 'Active Partners', 'الشركاء النشطون')}</p>
             </div>
           </div>
 
@@ -145,7 +147,7 @@ const PartnerList = () => {
                   return diffDays <= 7;
                 }).length}
               </h3>
-              <p>Nouveaux (7 jours)</p>
+              <p>{t('Nouveaux (7 jours)', 'New (7 days)', 'جدد (7 ايام)')}</p>
             </div>
           </div>
         </div>
@@ -155,9 +157,9 @@ const PartnerList = () => {
           <div className="table-wrapper">
             <div className="table-wrapper-header">
               <div>
-                <p className="table-wrapper-title">Registre des partenaires</p>
+                <p className="table-wrapper-title">{t('Registre des partenaires', 'Partner registry', 'سجل الشركاء')}</p>
                 <p className="table-wrapper-sub">
-                  {filteredPartners.length} enregistrement{filteredPartners.length > 1 ? 's' : ''} trouvé{filteredPartners.length > 1 ? 's' : ''}
+                  {filteredPartners.length} {t('enregistrement', 'record', 'سجل')}{filteredPartners.length > 1 ? 's' : ''} {t('trouve', 'found', 'تم العثور عليه')}{filteredPartners.length > 1 ? 's' : ''}
                 </p>
               </div>
             </div>
@@ -165,10 +167,10 @@ const PartnerList = () => {
               <thead>
                 <tr>
                   <th>ID</th>
-                  <th>Nom</th>
+                  <th>{t('Nom', 'Name', 'الاسم')}</th>
                   <th>Email</th>
-                  <th>Date d'inscription</th>
-                  <th>Actions</th>
+                  <th>{t("Date d'inscription", 'Registration date', 'تاريخ التسجيل')}</th>
+                  <th>{t('Actions', 'Actions', 'الاجراءات')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -180,7 +182,7 @@ const PartnerList = () => {
                         <div className="client-avatar partner-avatar">
                           {partner.name ? partner.name.charAt(0).toUpperCase() : 'P'}
                         </div>
-                        <span className="client-name">{partner.name || 'Non défini'}</span>
+                        <span className="client-name">{partner.name || t('Non defini', 'Not set', 'غير محدد')}</span>
                       </div>
                     </td>
                     <td>
@@ -189,7 +191,7 @@ const PartnerList = () => {
                     <td>
                       <span className="client-date">
                         {partner.created_at
-                          ? new Date(partner.created_at).toLocaleDateString('fr-FR', { year: 'numeric', month: 'short', day: 'numeric' })
+                          ? new Date(partner.created_at).toLocaleDateString(language === 'ar' ? 'ar-TN' : language === 'en' ? 'en-US' : 'fr-FR', { year: 'numeric', month: 'short', day: 'numeric' })
                           : 'N/A'}
                       </span>
                     </td>
@@ -197,17 +199,17 @@ const PartnerList = () => {
                       <div className="action-buttons">
                         <button
                           className="btn-action btn-view"
-                          title="Voir"
-                          onClick={() => toast.info(`Partenaire : ${partner.name} · ${partner.email}`)}
+                          title={t('Voir', 'View', 'عرض')}
+                          onClick={() => toast.info(`${t('Partenaire', 'Partner', 'شريك')} : ${partner.name} · ${partner.email}`)}
                         >
-                          <Eye size={13} /> Voir
+                          <Eye size={13} /> {t('Voir', 'View', 'عرض')}
                         </button>
                         <button
                           className="btn-action btn-delete"
-                          title="Supprimer"
+                          title={t('Supprimer', 'Delete', 'حذف')}
                           onClick={() => deletePartner(partner.id)}
                         >
-                          <Trash2 size={13} /> Supprimer
+                          <Trash2 size={13} /> {t('Supprimer', 'Delete', 'حذف')}
                         </button>
                       </div>
                     </td>
@@ -219,11 +221,11 @@ const PartnerList = () => {
         ) : (
           <div className="empty-state">
             <div className="empty-icon-box"><Building2 size={32} /></div>
-            <h3>Aucun partenaire trouvé</h3>
+            <h3>{t('Aucun partenaire trouve', 'No partner found', 'لم يتم العثور على شريك')}</h3>
             <p>
               {searchTerm
-                ? `Aucun résultat pour "${searchTerm}"`
-                : 'Aucun partenaire enregistré pour le moment'}
+                ? `${t('Aucun resultat pour', 'No result for', 'لا نتائج لـ')} "${searchTerm}"`
+                : t('Aucun partenaire enregistre pour le moment', 'No partner registered yet', 'لا يوجد شريك مسجل حاليا')}
             </p>
           </div>
         )}

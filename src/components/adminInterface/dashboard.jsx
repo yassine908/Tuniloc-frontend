@@ -11,6 +11,7 @@ import {
 import { apiUrl, token, fileUrl } from '../common/http';
 import { useNavigate } from 'react-router-dom';
 import { color } from 'three/src/nodes/TSL.js';
+import { useLanguage } from '../common/LanguageContext';
 
 // ─── Color Palette ───
 const C = {
@@ -43,9 +44,9 @@ const C = {
 const toArr = (val) => (Array.isArray(val) ? val : []);
 
 // ─── Helper: group items by month from created_at ───
-function groupByMonth(items, dateKey = 'created_at') {
+function groupByMonth(items, dateKey = 'created_at', monthLabels) {
   const months = {};
-  const labels = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'];
+  const labels = monthLabels || ['Jan', 'Fev', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aou', 'Sep', 'Oct', 'Nov', 'Dec'];
   items.forEach(item => {
     const d = new Date(item[dateKey]);
     if (isNaN(d)) return;
@@ -89,6 +90,13 @@ const ChartTooltip = ({ active, payload, label, suffix = '' }) => {
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
+  const { language, t } = useLanguage();
+  const locale = language === 'ar' ? 'ar-TN' : language === 'en' ? 'en-US' : 'fr-FR';
+  const monthLabels = language === 'ar'
+    ? ['ينا', 'فيف', 'مار', 'أبر', 'ماي', 'جوان', 'جويل', 'اوت', 'سبت', 'اكت', 'نوف', 'ديس']
+    : language === 'en'
+      ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+      : ['Jan', 'Fev', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aou', 'Sep', 'Oct', 'Nov', 'Dec'];
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -148,12 +156,12 @@ export default function AdminDashboard() {
   }, [properties, clients, partners, partnerRequests, contactMessages]);
 
   // ─── Chart data ───
-  const reservationsByMonth = useMemo(() => groupByMonth(reservations), [reservations]);
-  const revenueByMonth = useMemo(() => groupByMonth(properties), [properties]);
+  const reservationsByMonth = useMemo(() => groupByMonth(reservations, 'created_at', monthLabels), [reservations, monthLabels]);
+  const revenueByMonth = useMemo(() => groupByMonth(properties, 'created_at', monthLabels), [properties, monthLabels]);
 
   const growthData = useMemo(() => {
-    const cMap = groupByMonth(clients);
-    const pMap = groupByMonth(partners);
+    const cMap = groupByMonth(clients, 'created_at', monthLabels);
+    const pMap = groupByMonth(partners, 'created_at', monthLabels);
     const allLabels = [...new Set([...cMap.map(m => m.key), ...pMap.map(m => m.key)])].sort();
     let cAcc = 0, pAcc = 0;
     return allLabels.map(key => {
@@ -163,20 +171,20 @@ export default function AdminDashboard() {
       pAcc += pm?.count || 0;
       return { label: cm?.label || pm?.label || key, clients: cAcc, partners: pAcc };
     });
-  }, [clients, partners]);
+  }, [clients, partners, monthLabels]);
 
   const typeData = useMemo(() => {
     const map = {};
-    properties.forEach(p => { const t = p.type || 'Autre'; map[t] = (map[t] || 0) + 1; });
+    properties.forEach(p => { const typeName = p.type || t('Autre', 'Other', 'اخرى'); map[typeName] = (map[typeName] || 0) + 1; });
     const colors = [C.blue, C.green, C.amber, C.purple, C.cyan, C.red];
     return Object.entries(map).map(([name, value], i) => ({ name, value, color: colors[i % colors.length] }));
-  }, [properties]);
+  }, [properties, t]);
 
   const requestPieData = useMemo(() => [
-    { name: 'En attente', value: stats.pending, color: C.amber },
-    { name: 'Approuvées', value: stats.approved, color: C.green },
-    { name: 'Refusées', value: stats.rejected, color: C.red },
-  ].filter(d => d.value > 0), [stats]);
+    { name: t('En attente', 'Pending', 'قيد الانتظار'), value: stats.pending, color: C.amber },
+    { name: t('Approuvees', 'Approved', 'مقبولة'), value: stats.approved, color: C.green },
+    { name: t('Refusees', 'Rejected', 'مرفوضة'), value: stats.rejected, color: C.red },
+  ].filter(d => d.value > 0), [stats, t]);
 
   const heatmapGrid = useMemo(() => {
     const all = [
@@ -193,7 +201,7 @@ export default function AdminDashboard() {
     return (
       <div style={S.loadingWrap}>
         <div style={S.spinner} />
-        <p style={{ color: C.slate500, fontSize: 15 }}>Chargement du dashboard...</p>
+        <p style={{ color: C.slate500, fontSize: 15 }}>{t('Chargement du dashboard...', 'Loading dashboard...', 'جار تحميل لوحة التحكم...')}</p>
       </div>
     );
   }
@@ -203,9 +211,9 @@ export default function AdminDashboard() {
     return (
       <div style={S.loadingWrap}>
         <AlertCircle size={48} color={C.red} />
-        <h2 style={{ color: C.slate800, margin: '12px 0 4px' }}>Erreur de chargement</h2>
+        <h2 style={{ color: C.slate800, margin: '12px 0 4px' }}>{t('Erreur de chargement', 'Loading error', 'خطأ في التحميل')}</h2>
         <p style={{ color: C.slate500 }}>{error}</p>
-        <button onClick={fetchAll} style={S.btnPrimary}>Réessayer</button>
+        <button onClick={fetchAll} style={S.btnPrimary}>{t('Reessayer', 'Try again', 'اعادة المحاولة')}</button>
       </div>
     );
   }
@@ -233,33 +241,33 @@ export default function AdminDashboard() {
       {/* ═══ WELCOME BANNER ═══ */}
       <div style={S.banner} className="dash-card">
         <div>
-          <h1 style={S.bannerTitle}>Dashboard TuniLoc</h1>
-          <p style={S.bannerSub}>Vue d'ensemble — {new Date().toLocaleDateString('fr-TN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+          <h1 style={S.bannerTitle}>{t('Dashboard TuniLoc', 'TuniLoc Dashboard', 'لوحة تونيلوك')}</h1>
+          <p style={S.bannerSub}>{t("Vue d'ensemble", 'Overview', 'نظرة عامة')} — {new Date().toLocaleDateString(locale, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
         </div>
-        <button onClick={fetchAll} style={S.btnRefresh} title="Actualiser">
-          <RefreshCw size={18} /> Actualiser
+        <button onClick={fetchAll} style={S.btnRefresh} title={t('Actualiser', 'Refresh', 'تحديث')}>
+          <RefreshCw size={18} /> {t('Actualiser', 'Refresh', 'تحديث')}
         </button>
       </div>
 
       {/* ═══ KPI ROW ═══ */}
       <div style={S.kpiGrid} className="kpi-grid">
-        <KpiCard icon={<Building2 size={22}/>} label="Logements" value={stats.total} sub={`${stats.available} disponibles · ${stats.reserved} réservés`} color={C.blue} bg={C.blueLt} delay={0} />
-        <KpiCard icon={<Users size={22}/>} label="Clients" value={stats.totalClients} sub={`+${stats.newClients} cette semaine`} color={C.green} bg={C.greenLt} trend={stats.newClients} delay={1} />
-        <KpiCard icon={<Handshake size={22}/>} label="Partenaires" value={stats.totalPartners} sub={`+${stats.newPartners} cette semaine`} color={C.purple} bg={C.purpleLt} trend={stats.newPartners} delay={2} />
-        <KpiCard icon={<DollarSign size={22}/>} label="Revenus" value={`${Math.round(stats.revenue).toLocaleString('fr-TN')} TND`} sub="Valeur totale portefeuille" color={C.amber} bg={C.amberLt} delay={3} />
+        <KpiCard icon={<Building2 size={22}/>} label={t('Logements', 'Listings', 'العقارات')} value={stats.total} sub={`${stats.available} ${t('disponibles', 'available', 'متاحة')} · ${stats.reserved} ${t('reserves', 'reserved', 'محجوزة')}`} color={C.blue} bg={C.blueLt} delay={0} />
+        <KpiCard icon={<Users size={22}/>} label={t('Clients', 'Clients', 'العملاء')} value={stats.totalClients} sub={`+${stats.newClients} ${t('cette semaine', 'this week', 'هذا الاسبوع')}`} color={C.green} bg={C.greenLt} trend={stats.newClients} delay={1} />
+        <KpiCard icon={<Handshake size={22}/>} label={t('Partenaires', 'Partners', 'الشركاء')} value={stats.totalPartners} sub={`+${stats.newPartners} ${t('cette semaine', 'this week', 'هذا الاسبوع')}`} color={C.purple} bg={C.purpleLt} trend={stats.newPartners} delay={2} />
+        <KpiCard icon={<DollarSign size={22}/>} label={t('Revenus', 'Revenue', 'الارباح')} value={`${Math.round(stats.revenue).toLocaleString(locale)} TND`} sub={t('Valeur totale portefeuille', 'Total portfolio value', 'القيمة الاجمالية للمحفظة')} color={C.amber} bg={C.amberLt} delay={3} />
       </div>
 
       {/* ═══ QUICK ALERTS ═══ */}
       <div style={S.alertRow} className="alert-row">
-        <AlertBadge icon={<Clock size={16}/>} text={`${stats.pending} demandes en attente`} color={C.amber} bg={C.amberLt} onClick={() => navigate('/admin/partners-requests')} />
-        <AlertBadge icon={<Mail size={16}/>} text={`${stats.unread} messages non lus`} color={C.blue} bg={C.blueLt} onClick={() => navigate('/admin/contact')} />
-        <AlertBadge icon={<UserCheck size={16}/>} text={`${stats.newClients} nouveaux clients (7j)`} color={C.green} bg={C.greenLt} onClick={() => navigate('/admin/clients')} />
-        <AlertBadge icon={<TrendingUp size={16}/>} text={`${stats.total > 0 ? ((stats.reserved / stats.total) * 100).toFixed(0) : 0}% taux d'occupation`} color={C.purple} bg={C.purpleLt} />
+        <AlertBadge icon={<Clock size={16}/>} text={`${stats.pending} ${t('demandes en attente', 'pending requests', 'طلبات قيد الانتظار')}`} color={C.amber} bg={C.amberLt} onClick={() => navigate('/admin/partners-requests')} />
+        <AlertBadge icon={<Mail size={16}/>} text={`${stats.unread} ${t('messages non lus', 'unread messages', 'رسائل غير مقروءة')}`} color={C.blue} bg={C.blueLt} onClick={() => navigate('/admin/contact')} />
+        <AlertBadge icon={<UserCheck size={16}/>} text={`${stats.newClients} ${t('nouveaux clients (7j)', 'new clients (7d)', 'عملاء جدد (7 ايام)')}`} color={C.green} bg={C.greenLt} onClick={() => navigate('/admin/clients')} />
+        <AlertBadge icon={<TrendingUp size={16}/>} text={`${stats.total > 0 ? ((stats.reserved / stats.total) * 100).toFixed(0) : 0}% ${t("taux d'occupation", 'occupancy rate', 'معدل الاشغال')}`} color={C.purple} bg={C.purpleLt} />
       </div>
 
       {/* ═══ CHARTS ROW 1: Bar + Line ═══ */}
       <div style={S.chartsGrid2} className="charts-grid-2">
-        <ChartCard title="Réservations par mois" delay={0}>
+        <ChartCard title={t('Reservations par mois', 'Bookings by month', 'الحجوزات حسب الشهر')} delay={0}>
           {reservationsByMonth.length > 0 ? (
             <ResponsiveContainer width="100%" height={260}>
               <BarChart data={reservationsByMonth} barCategoryGap="25%">
@@ -267,13 +275,13 @@ export default function AdminDashboard() {
                 <XAxis dataKey="label" stroke={C.slate400} fontSize={12} />
                 <YAxis stroke={C.slate400} fontSize={12} allowDecimals={false} />
                 <Tooltip content={<ChartTooltip />} />
-                <Bar dataKey="count" name="Réservations" fill={C.blue} radius={[6, 6, 0, 0]} />
+                <Bar dataKey="count" name={t('Reservations', 'Bookings', 'الحجوزات')} fill={C.blue} radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           ) : <EmptyChart />}
         </ChartCard>
 
-        <ChartCard title="Revenus mensuels (TND)" delay={1}>
+        <ChartCard title={t('Revenus mensuels (TND)', 'Monthly revenue (TND)', 'الارباح الشهرية (TND)')} delay={1}>
           {revenueByMonth.length > 0 ? (
             <ResponsiveContainer width="100%" height={260}>
               <LineChart data={revenueByMonth}>
@@ -281,7 +289,7 @@ export default function AdminDashboard() {
                 <XAxis dataKey="label" stroke={C.slate400} fontSize={12} />
                 <YAxis stroke={C.slate400} fontSize={12} />
                 <Tooltip content={<ChartTooltip suffix=" TND" />} />
-                <Line type="monotone" dataKey="revenue" name="Revenus" stroke={C.green} strokeWidth={3} dot={{ fill: C.green, r: 5 }} activeDot={{ r: 7 }} />
+                <Line type="monotone" dataKey="revenue" name={t('Revenus', 'Revenue', 'الارباح')} stroke={C.green} strokeWidth={3} dot={{ fill: C.green, r: 5 }} activeDot={{ r: 7 }} />
               </LineChart>
             </ResponsiveContainer>
           ) : <EmptyChart />}
@@ -290,7 +298,7 @@ export default function AdminDashboard() {
 
       {/* ═══ CHARTS ROW 2: Area + Donut ═══ */}
       <div style={S.chartsGrid2} className="charts-grid-2">
-        <ChartCard title="Croissance Clients / Partenaires" delay={2}>
+        <ChartCard title={t('Croissance Clients / Partenaires', 'Clients / Partners growth', 'نمو العملاء / الشركاء')} delay={2}>
           {growthData.length > 0 ? (
             <ResponsiveContainer width="100%" height={260}>
               <AreaChart data={growthData}>
@@ -309,14 +317,14 @@ export default function AdminDashboard() {
                 <YAxis stroke={C.slate400} fontSize={12} allowDecimals={false} />
                 <Tooltip content={<ChartTooltip />} />
                 <Legend />
-                <Area type="monotone" dataKey="clients" name="Clients" stroke={C.blue} fillOpacity={1} fill="url(#gClients)" strokeWidth={2} />
-                <Area type="monotone" dataKey="partners" name="Partenaires" stroke={C.purple} fillOpacity={1} fill="url(#gPartners)" strokeWidth={2} />
+                <Area type="monotone" dataKey="clients" name={t('Clients', 'Clients', 'العملاء')} stroke={C.blue} fillOpacity={1} fill="url(#gClients)" strokeWidth={2} />
+                <Area type="monotone" dataKey="partners" name={t('Partenaires', 'Partners', 'الشركاء')} stroke={C.purple} fillOpacity={1} fill="url(#gPartners)" strokeWidth={2} />
               </AreaChart>
             </ResponsiveContainer>
           ) : <EmptyChart />}
         </ChartCard>
 
-        <ChartCard title="Types de logements" delay={3}>
+        <ChartCard title={t('Types de logements', 'Listing types', 'انواع العقارات')} delay={3}>
           {typeData.length > 0 ? (
             <ResponsiveContainer width="100%" height={260}>
               <PieChart>
@@ -333,7 +341,7 @@ export default function AdminDashboard() {
 
       {/* ═══ CHARTS ROW 3: Pie + Heatmap ═══ */}
       <div style={S.chartsGrid2} className="charts-grid-2">
-        <ChartCard title="Demandes de partenariat" delay={4}>
+        <ChartCard title={t('Demandes de partenariat', 'Partnership requests', 'طلبات الشراكة')} delay={4}>
           {requestPieData.length > 0 ? (
             <ResponsiveContainer width="100%" height={260}>
               <PieChart>
@@ -347,7 +355,7 @@ export default function AdminDashboard() {
           ) : <EmptyChart />}
         </ChartCard>
 
-        <ChartCard title="Activité par jour / heure" delay={5}>
+        <ChartCard title={t('Activite par jour / heure', 'Activity by day / hour', 'النشاط حسب اليوم / الساعة')} delay={5}>
           <HeatmapChart grid={heatmapGrid} />
         </ChartCard>
       </div>
@@ -355,39 +363,39 @@ export default function AdminDashboard() {
       {/* ═══ MINI TABLES ═══ */}
       <div style={S.tablesGrid} className="tables-grid">
         <MiniTable
-          title="Clients récents"
+          title={t('Clients recents', 'Recent clients', 'العملاء الجدد')}
           icon={<Users size={18} color={C.blue} />}
           color={C.blue}
-          headers={['Nom', 'Email', 'Inscrit']}
+          headers={[t('Nom', 'Name', 'الاسم'), 'Email', t('Inscrit', 'Joined', 'تاريخ التسجيل')]}
           rows={clients.slice(-5).reverse().map(c => [
             c.name || c.first_name || '—',
             c.email || '—',
-            new Date(c.created_at).toLocaleDateString('fr-TN'),
+            new Date(c.created_at).toLocaleDateString(locale),
           ])}
           onViewAll={() => navigate('/admin/clients')}
           total={stats.totalClients}
         />
         <MiniTable
-          title="Partenaires récents"
+          title={t('Partenaires recents', 'Recent partners', 'الشركاء الجدد')}
           icon={<Handshake size={18} color={C.purple} />}
           color={C.purple}
-          headers={['Nom', 'Email', 'Inscrit']}
+          headers={[t('Nom', 'Name', 'الاسم'), 'Email', t('Inscrit', 'Joined', 'تاريخ التسجيل')]}
           rows={partners.slice(-5).reverse().map(p => [
             p.name || p.first_name || '—',
             p.email || '—',
-            new Date(p.created_at).toLocaleDateString('fr-TN'),
+            new Date(p.created_at).toLocaleDateString(locale),
           ])}
           onViewAll={() => navigate('/admin/partners')}
           total={stats.totalPartners}
         />
         <MiniTable
-          title="Réservations récentes"
+          title={t('Reservations recentes', 'Recent bookings', 'الحجوزات الاخيرة')}
           icon={<Calendar size={18} color={C.green} />}
           color={C.green}
-          headers={['Logement', 'Client', 'Début', 'Fin']}
+          headers={[t('Logement', 'Listing', 'العقار'), t('Client', 'Client', 'العميل'), t('Debut', 'Start', 'البداية'), t('Fin', 'End', 'النهاية')]}
           rows={reservations.slice(-5).reverse().map(r => {
             const svc = properties.find(p => p.id === (r.service_id ?? r.service?.id));
-            const fmt = (d) => d ? new Date(d).toLocaleDateString('fr-TN', { day: '2-digit', month: '2-digit', year: '2-digit' }) : '—';
+            const fmt = (d) => d ? new Date(d).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: '2-digit' }) : '—';
             return [
               svc?.title || r.service?.title || `#${r.service_id ?? '?'}`,
               r.nom || r.user?.name || r.client?.name || '—',
@@ -442,15 +450,25 @@ function ChartCard({ title, children, delay = 0 }) {
 }
 
 function EmptyChart() {
+  const { t } = useLanguage();
   return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 200, color: C.slate400, fontSize: 14 }}>
-      Pas de données disponibles
+      {t('Pas de donnees disponibles', 'No data available', 'لا توجد بيانات متاحة')}
     </div>
   );
 }
 
 function HeatmapChart({ grid }) {
-  const days = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+  const { t } = useLanguage();
+  const days = [
+    t('Dim', 'Sun', 'الأحد'),
+    t('Lun', 'Mon', 'الاثنين'),
+    t('Mar', 'Tue', 'الثلاثاء'),
+    t('Mer', 'Wed', 'الأربعاء'),
+    t('Jeu', 'Thu', 'الخميس'),
+    t('Ven', 'Fri', 'الجمعة'),
+    t('Sam', 'Sat', 'السبت'),
+  ];
   const max = Math.max(1, ...grid.flat());
 
   return (
@@ -470,7 +488,7 @@ function HeatmapChart({ grid }) {
               return (
                 <div
                   key={h}
-                  title={`${days[d]} ${h}h: ${val} activités`}
+                  title={`${days[d]} ${h}h: ${val} ${t('activites', 'activities', 'نشاط')}`}
                   style={{
                     height: 20,
                     borderRadius: 3,
@@ -485,17 +503,18 @@ function HeatmapChart({ grid }) {
         ))}
       </div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6, marginTop: 8 }}>
-        <span style={{ fontSize: 11, color: C.slate400 }}>Moins</span>
+        <span style={{ fontSize: 11, color: C.slate400 }}>{t('Moins', 'Less', 'اقل')}</span>
         {[0, 0.25, 0.5, 0.75, 1].map((v, i) => (
           <div key={i} style={{ width: 14, height: 14, borderRadius: 3, backgroundColor: v === 0 ? C.slate100 : `rgba(59, 130, 246, ${0.15 + v * 0.85})` }} />
         ))}
-        <span style={{ fontSize: 11, color: C.slate400 }}>Plus</span>
+        <span style={{ fontSize: 11, color: C.slate400 }}>{t('Plus', 'More', 'اكثر')}</span>
       </div>
     </div>
   );
 }
 
 function MiniTable({ title, icon, color, headers, rows, onViewAll, total }) {
+  const { t } = useLanguage();
   return (
     <div className="dash-card" style={S.miniTableCard}>
       <div style={S.miniTableHeader}>
@@ -504,7 +523,7 @@ function MiniTable({ title, icon, color, headers, rows, onViewAll, total }) {
           <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: C.slate800 }}>{title}</h3>
         </div>
         <button onClick={onViewAll} style={{ ...S.linkBtn, color }}>
-          Voir tout ({total}) →
+          {t('Voir tout', 'View all', 'عرض الكل')} ({total}) →
         </button>
       </div>
       <table className="mini-tbl" style={S.tbl}>
@@ -515,7 +534,7 @@ function MiniTable({ title, icon, color, headers, rows, onViewAll, total }) {
         </thead>
         <tbody>
           {rows.length === 0 ? (
-            <tr><td colSpan={headers.length} style={{ ...S.tblTd, textAlign: 'center', color: C.slate400 }}>Aucune donnée</td></tr>
+            <tr><td colSpan={headers.length} style={{ ...S.tblTd, textAlign: 'center', color: C.slate400 }}>{t('Aucune donnee', 'No data', 'لا توجد بيانات')}</td></tr>
           ) : rows.map((row, ri) => (
             <tr key={ri}>
               {row.map((cell, ci) => <td key={ci} style={S.tblTd}>{cell}</td>)}

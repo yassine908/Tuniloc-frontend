@@ -1,0 +1,446 @@
+/* ============================================
+   WELCOME BADGE OVERLAY
+   Rope drops first → card rises after
+   ============================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@400;500&display=swap');
+
+/* ============================================
+   ROOT OVERLAY
+   ============================================ */
+
+.welcome-badge-overlay {
+  --wb-primary:  #0a3d62;
+  --wb-light:    #3278e0;
+  --wb-accent:   #00c8a0;
+  --wb-surface:  #ffffff;
+  --wb-border:   rgba(10, 61, 98, 0.14);
+
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  z-index: 9999;
+  padding-bottom: 0;
+  font-family: 'DM Sans', sans-serif;
+  animation: overlayIn 0.5s ease forwards;
+}
+
+@keyframes overlayIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.welcome-badge-overlay.closing {
+  animation: overlayOut 0.45s ease forwards;
+}
+
+@keyframes overlayOut {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+/* ============================================
+   BACKDROP
+   ============================================ */
+
+.badge-overlay-backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 10%, rgba(50, 120, 224, 0.22) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 5%,  rgba(0, 200, 160, 0.16) 0%, transparent 48%),
+    rgba(5, 18, 35, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 1;
+  cursor: pointer;
+}
+
+/* ============================================
+   LANYARD — fills upper portion, shows rope
+   ============================================ */
+
+.lanyard-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  /* Lanyard takes the top ~60% so rope hangs naturally */
+  height: 62%;
+  z-index: 6;
+  pointer-events: none;
+}
+
+/* ============================================
+   CARD WRAPPER — slides up after lanyard settles
+   ============================================ */
+
+.welcome-badge-content-wrapper {
+  position: relative;
+  z-index: 8;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  /* Rope settles ~1.4s, card rises after */
+  animation: cardRiseUp 0.72s cubic-bezier(0.22, 1, 0.36, 1) 1.5s both;
+  pointer-events: none; /* disabled until animation completes */
+}
+
+.welcome-badge-content-wrapper.ready {
+  pointer-events: auto;
+}
+
+@keyframes cardRiseUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.welcome-badge-overlay.closing .welcome-badge-content-wrapper {
+  animation: cardSinkDown 0.42s cubic-bezier(0.55, 0, 0.9, 0.5) forwards;
+  pointer-events: none;
+}
+
+@keyframes cardSinkDown {
+  from { transform: translateY(0); opacity: 1; }
+  to   { transform: translateY(60px); opacity: 0; }
+}
+
+/* ============================================
+   CARD
+   ============================================ */
+
+.welcome-badge-content {
+  position: relative;
+  background: linear-gradient(160deg, #ffffff 0%, #f0f7ff 100%);
+  border-radius: 1.75rem 1.75rem 0 0;
+  padding: 0 2rem 3rem;
+  width: 100%;
+  max-width: 480px;
+  box-shadow:
+    0 -8px 40px rgba(10, 61, 98, 0.18),
+    0 -2px 0 rgba(255,255,255,0.8) inset,
+    0 0 0 1px var(--wb-border) inset;
+  overflow: hidden;
+  text-align: center;
+}
+
+/* Shimmer sweep */
+.welcome-badge-content::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -130%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(110deg, transparent 0%, rgba(255,255,255,0.55) 50%, transparent 100%);
+  transform: skewX(-15deg);
+  animation: shimmer 2.2s 2.3s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes shimmer {
+  from { left: -130%; }
+  to   { left: 160%; }
+}
+
+/* Top pill handle */
+.badge-handle {
+  width: 42px;
+  height: 4px;
+  background: rgba(10, 61, 98, 0.15);
+  border-radius: 99px;
+  margin: 1rem auto 0;
+}
+
+/* ============================================
+   ROPE CONNECTOR — visual bridge from lanyard to card
+   ============================================ */
+
+.badge-rope-connector {
+  position: absolute;
+  top: -3.2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  pointer-events: none;
+  animation: connectorIn 0.3s ease 1.45s both;
+  opacity: 0;
+}
+
+@keyframes connectorIn {
+  from { opacity: 0; transform: translateX(-50%) scaleY(0); transform-origin: top; }
+  to   { opacity: 1; transform: translateX(-50%) scaleY(1); transform-origin: top; }
+}
+
+.badge-rope-line {
+  width: 2px;
+  height: 2.4rem;
+  background: linear-gradient(180deg, rgba(207, 227, 255, 0.7) 0%, rgba(100, 160, 230, 0.3) 100%);
+  border-radius: 2px;
+}
+
+.badge-rope-hook {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #d9ebff 0%, #8ab8ef 60%, #5c89c5 100%);
+  box-shadow: 0 4px 14px rgba(32, 90, 157, 0.38);
+  border: 2px solid rgba(255,255,255,0.6);
+}
+
+/* ============================================
+   BADGE CONTENT ELEMENTS
+   ============================================ */
+
+.badge-message {
+  position: relative;
+  z-index: 2;
+  padding-top: 2.25rem;
+}
+
+/* Staggered item animations — all start after card arrives (1.5s + rise 0.72s = ~2.2s base) */
+.badge-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+  padding: 0.32rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--wb-light);
+  border: 1px solid rgba(50, 120, 224, 0.22);
+  background: rgba(50, 120, 224, 0.08);
+  animation: itemIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 2.2s both;
+}
+
+.badge-kicker-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wb-accent);
+  box-shadow: 0 0 6px var(--wb-accent);
+  animation: dotPulse 2s 2.5s ease-in-out infinite;
+}
+
+@keyframes dotPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(0.75); }
+}
+
+.badge-icon {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 1.1rem;
+  animation: itemIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 2.32s both;
+}
+
+.badge-icon svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 10px 18px rgba(10, 61, 98, 0.22));
+  animation: iconFloat 3.5s ease-in-out 2.8s infinite;
+}
+
+@keyframes iconFloat {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-5px); }
+}
+
+.badge-icon-ring {
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(50, 120, 224, 0.3);
+  animation: spinRing 14s linear infinite;
+}
+
+@keyframes spinRing { to { transform: rotate(360deg); } }
+
+.badge-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  margin-bottom: 0.4rem;
+  background: linear-gradient(120deg, var(--wb-primary) 10%, var(--wb-light) 55%, var(--wb-accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: itemIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 2.44s both;
+}
+
+.badge-subtitle {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #536a87;
+  margin-bottom: 0.75rem;
+  animation: itemIn 0.4s ease 2.56s both;
+}
+
+.badge-description {
+  font-size: 0.875rem;
+  color: #6b80a0;
+  line-height: 1.65;
+  max-width: 38ch;
+  margin: 0 auto 1.25rem;
+  animation: itemIn 0.4s ease 2.64s both;
+}
+
+.badge-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-bottom: 1.625rem;
+  animation: itemIn 0.4s ease 2.72s both;
+}
+
+.badge-highlights span {
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--wb-primary);
+  background: rgba(10, 61, 98, 0.07);
+  border: 1px solid rgba(10, 61, 98, 0.1);
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.badge-highlights span:hover {
+  background: rgba(10, 61, 98, 0.12);
+  border-color: rgba(10, 61, 98, 0.18);
+}
+
+/* ============================================
+   CTA BUTTON
+   ============================================ */
+
+.badge-cta-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: linear-gradient(120deg, var(--wb-primary), var(--wb-light));
+  color: white;
+  border: none;
+  padding: 0.875rem 2rem;
+  border-radius: 999px;
+  font-family: 'Sora', sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  box-shadow: 0 8px 24px rgba(50, 120, 224, 0.35);
+  overflow: hidden;
+  animation: itemIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 2.82s both;
+}
+
+.badge-cta-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.badge-cta-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 12px 28px rgba(50, 120, 224, 0.45);
+}
+
+.badge-cta-btn:hover::before { opacity: 1; }
+.badge-cta-btn:active { transform: translateY(0) scale(0.99); }
+
+.badge-cta-arrow {
+  width: 1rem;
+  height: 1rem;
+  transition: transform 0.22s ease;
+}
+
+.badge-cta-btn:hover .badge-cta-arrow { transform: translateX(3px); }
+
+/* ============================================
+   CLOSE BUTTON
+   ============================================ */
+
+.badge-close-btn {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: rgba(10, 61, 98, 0.06);
+  border: 1px solid rgba(10, 61, 98, 0.1);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--wb-primary);
+  transition: background 0.2s, transform 0.2s, border-color 0.2s;
+  z-index: 10;
+  animation: itemIn 0.3s ease 2.0s both;
+}
+
+.badge-close-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.badge-close-btn:hover {
+  background: rgba(10, 61, 98, 0.12);
+  border-color: rgba(10, 61, 98, 0.2);
+  transform: rotate(90deg);
+}
+
+/* ============================================
+   SHARED ITEM ANIMATION
+   ============================================ */
+
+@keyframes itemIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+
+@media (max-width: 600px) {
+  .welcome-badge-content {
+    border-radius: 1.375rem 1.375rem 0 0;
+    padding: 0 1.375rem 2.5rem;
+  }
+
+  .badge-title { font-size: 1.4rem; }
+  .badge-icon { width: 66px; height: 66px; }
+  .badge-description { font-size: 0.825rem; }
+  .badge-cta-btn { width: 100%; justify-content: center; }
+}
+
+@media (max-width: 380px) {
+  .badge-title { font-size: 1.25rem; }
+  .badge-subtitle { font-size: 0.825rem; }
+  .badge-highlights span { font-size: 0.675rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

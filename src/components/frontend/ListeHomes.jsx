@@ -3,6 +3,7 @@ import { apiUrl, fileUrl } from "../common/http";
 import { Link } from "react-router-dom";
 import Header from "../common/Header";
 import Footer from "../common/footer";
+import SponsorsBar from "../common/SponsorsBar";
 import "../../css/ListeHomes.css";
 
 // ── Image Carousel ────────────────────────────────────────────────────────────
@@ -397,6 +398,7 @@ const ListeHomes = () => {
         </div>
       </section>
 
+      <SponsorsBar />
       <Footer />
     </>
   );

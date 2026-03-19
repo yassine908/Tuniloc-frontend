@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
 import AdminNavbar from './AdminNavbar';
 import AdminSidebar from './sidebar';
+import { useTheme } from '../common/ThemeContext';
 
 const AdminLayout = () => {
+  const { darkMode } = useTheme();
   const [searchQuery, setSearchQuery] = useState('');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const navigate = useNavigate();
@@ -54,7 +56,7 @@ const AdminLayout = () => {
         }
       `}</style>
 
-      <div style={styles.container}>
+      <div style={{ ...styles.container, backgroundColor: darkMode ? '#0b1220' : '#f1f5f9' }}>
         {/* Navbar fixe en haut */}
         <AdminNavbar 
           searchQuery={searchQuery}
@@ -65,7 +67,7 @@ const AdminLayout = () => {
         {/* Container principal avec Sidebar + Contenu */}
         <div style={styles.mainContainer}>
           {/* Sidebar Desktop */}
-          <aside style={styles.sidebarDesktop} className="admin-sidebar-desktop">
+          <aside style={{ ...styles.sidebarDesktop, backgroundColor: darkMode ? '#111827' : '#ffffff' }} className="admin-sidebar-desktop">
             <AdminSidebar currentPath={location.pathname} />
           </aside>
           
@@ -78,7 +80,7 @@ const AdminLayout = () => {
                 onClick={() => setIsSidebarOpen(false)}
               />
               <aside 
-                style={styles.sidebarMobile}
+                style={{ ...styles.sidebarMobile, backgroundColor: darkMode ? '#111827' : '#ffffff' }}
                 className="admin-sidebar-mobile-content"
               >
                 <AdminSidebar currentPath={location.pathname} />
@@ -87,7 +89,7 @@ const AdminLayout = () => {
           )}
           
           {/* Contenu principal */}
-          <main style={styles.content}>
+          <main style={{ ...styles.content, backgroundColor: darkMode ? '#0b1220' : '#f1f5f9', color: darkMode ? '#e5e7eb' : '#0f172a' }}>
             <button
               style={styles.toggleButton}
               className="admin-toggle-button"

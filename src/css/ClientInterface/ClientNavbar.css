@@ -118,6 +118,25 @@
   display: flex; align-items: center; gap: .5rem; margin-left: auto;
 }
 
+.dashboard-lang-dropdown {
+  flex-shrink: 0;
+}
+
+.tl-mobile-menu__lang {
+  padding: .35rem 0;
+}
+
+.tl-mobile-menu__lang .tl-lang-dropdown {
+  width: 100%;
+}
+
+.tl-mobile-menu__lang .tl-lang-trigger {
+  width: 100%;
+  justify-content: center;
+  gap: 10px;
+  border-radius: var(--r-md);
+}
+
 .tl-icon-btn {
   width: 40px; height: 40px;
   background: rgba(255,255,255,.14);

@@ -47,6 +47,8 @@ import SettingsPage from './components/common/SettingsPage.jsx';
 import ListePartnerRequest from './components/adminInterface/ListPartnerRequest.jsx';
 import AdminContactMessages from './components/adminInterface/ContactTable.jsx';
 import AdminSchedule from './components/adminInterface/AdminSchedule.jsx';
+import { LanguageProvider } from './components/common/LanguageContext.jsx';
+import { ThemeProvider } from './components/common/ThemeContext.jsx';
 
 
 
@@ -250,6 +252,10 @@ const router = createBrowserRouter([
 
 createRoot(document.getElementById('root')).render(
   <AuthProvider>
-    <RouterProvider router={router} />
+    <ThemeProvider>
+      <LanguageProvider>
+        <RouterProvider router={router} />
+      </LanguageProvider>
+    </ThemeProvider>
   </AuthProvider>
 );

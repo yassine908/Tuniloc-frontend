@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Calendar, DollarSign, Home, User, Mail, Phone, Search, Filter, TrendingUp } from 'lucide-react';
 import { fileUrl } from '../common/http';
+import { useLanguage } from '../common/LanguageContext';
 
 const PartnerReservations = () => {
+  const { language, t } = useLanguage();
   const [reservations, setReservations] = useState([]);
   const [stats, setStats] = useState({});
   const [loading, setLoading] = useState(true);
@@ -57,7 +59,8 @@ const PartnerReservations = () => {
   });
 
   const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString('fr-FR', {
+    const locale = language === 'ar' ? 'ar-TN' : language === 'en' ? 'en-US' : 'fr-FR';
+    return new Date(dateString).toLocaleDateString(locale, {
       day: '2-digit',
       month: 'short',
       year: 'numeric'
@@ -65,7 +68,8 @@ const PartnerReservations = () => {
   };
 
   const formatPrice = (price) => {
-    return new Intl.NumberFormat('fr-TN', {
+    const locale = language === 'ar' ? 'ar-TN' : language === 'en' ? 'en-US' : 'fr-TN';
+    return new Intl.NumberFormat(locale, {
       style: 'currency',
       currency: 'TND',
       minimumFractionDigits: 0
@@ -76,7 +80,7 @@ const PartnerReservations = () => {
     return (
       <div style={styles.loadingContainer}>
         <div style={styles.spinner}></div>
-        <p style={styles.loadingText}>Chargement des réservations...</p>
+        <p style={styles.loadingText}>{t('Chargement des reservations...', 'Loading reservations...', 'جار تحميل الحجوزات...')}</p>
       </div>
     );
   }
@@ -86,8 +90,8 @@ const PartnerReservations = () => {
       {/* Header */}
       <div style={styles.header}>
         <div>
-          <h1 style={styles.title}>Mes Réservations</h1>
-          <p style={styles.subtitle}>Gérez toutes vos réservations en un coup d'œil</p>
+          <h1 style={styles.title}>{t('Mes Reservations', 'My Reservations', 'حجوزاتي')}</h1>
+          <p style={styles.subtitle}>{t('Gerez toutes vos reservations en un coup d oeil', 'Manage all your reservations at a glance', 'ادِر كل حجوزاتك بنظرة واحدة')}</p>
         </div>
       </div>
 
@@ -98,7 +102,7 @@ const PartnerReservations = () => {
             <Calendar size={24} color="#059669" />
           </div>
           <div>
-            <p style={styles.statLabel}>Total Réservations</p>
+            <p style={styles.statLabel}>{t('Total Reservations', 'Total Reservations', 'اجمالي الحجوزات')}</p>
             <p style={styles.statValue}>{stats.total_reservations || 0}</p>
           </div>
         </div>
@@ -108,7 +112,7 @@ const PartnerReservations = () => {
             <TrendingUp size={24} color="#3b82f6" />
           </div>
           <div>
-            <p style={styles.statLabel}>Réservations Actives</p>
+            <p style={styles.statLabel}>{t('Reservations Actives', 'Active Reservations', 'الحجوزات النشطة')}</p>
             <p style={styles.statValue}>{stats.active || 0}</p>
           </div>
         </div>
@@ -118,7 +122,7 @@ const PartnerReservations = () => {
             <Home size={24} color="#f59e0b" />
           </div>
           <div>
-            <p style={styles.statLabel}>Terminées</p>
+            <p style={styles.statLabel}>{t('Terminees', 'Completed', 'مكتملة')}</p>
             <p style={styles.statValue}>{stats.available || 0}</p>
           </div>
         </div>
@@ -128,7 +132,7 @@ const PartnerReservations = () => {
             <DollarSign size={24} color="#10b981" />
           </div>
           <div>
-            <p style={styles.statLabel}>Revenus Totaux</p>
+            <p style={styles.statLabel}>{t('Revenus Totaux', 'Total Revenue', 'اجمالي الايرادات')}</p>
             <p style={styles.statValue}>{formatPrice(stats.total_revenue || 0)}</p>
           </div>
         </div>
@@ -140,7 +144,7 @@ const PartnerReservations = () => {
           <Search size={20} color="#6b7280" />
           <input
             type="text"
-            placeholder="Rechercher par client, service..."
+            placeholder={t('Rechercher par client, service...', 'Search by client, service...', 'ابحث حسب العميل او الخدمة...')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             style={styles.searchInput}
@@ -156,7 +160,7 @@ const PartnerReservations = () => {
             }}
           >
             <Filter size={16} />
-            Toutes ({reservations.length})
+            {t('Toutes', 'All', 'الكل')} ({reservations.length})
           </button>
           <button
             onClick={() => setFilterStatus('active')}
@@ -165,7 +169,7 @@ const PartnerReservations = () => {
               ...(filterStatus === 'active' ? styles.filterBtnActive : {})
             }}
           >
-            Actives ({stats.active || 0})
+            {t('Actives', 'Active', 'نشطة')} ({stats.active || 0})
           </button>
           <button
             onClick={() => setFilterStatus('completed')}
@@ -174,7 +178,7 @@ const PartnerReservations = () => {
               ...(filterStatus === 'completed' ? styles.filterBtnActive : {})
             }}
           >
-            Terminées ({stats.available || 0})
+            {t('Terminees', 'Completed', 'مكتملة')} ({stats.available || 0})
           </button>
         </div>
       </div>
@@ -183,9 +187,11 @@ const PartnerReservations = () => {
       {filteredReservations.length === 0 ? (
         <div style={styles.emptyState}>
           <Calendar size={64} color="#d1d5db" />
-          <p style={styles.emptyText}>Aucune réservation trouvée</p>
+          <p style={styles.emptyText}>{t('Aucune reservation trouvee', 'No reservations found', 'لم يتم العثور على حجوزات')}</p>
           <p style={styles.emptySubtext}>
-            {searchTerm ? 'Essayez de modifier votre recherche' : 'Les réservations apparaîtront ici'}
+            {searchTerm
+              ? t('Essayez de modifier votre recherche', 'Try adjusting your search', 'حاول تعديل البحث')
+              : t('Les reservations apparaitront ici', 'Reservations will appear here', 'ستظهر الحجوزات هنا')}
           </p>
         </div>
       ) : (
@@ -210,12 +216,14 @@ const PartnerReservations = () => {
                     ...styles.statusBadge,
                     backgroundColor: reservation.service?.availability === 'reserved' ? '#10b981' : '#6b7280'
                   }}>
-                    {reservation.service?.availability === 'reserved' ? 'Active' : 'Terminée'}
+                    {reservation.service?.availability === 'reserved'
+                      ? t('Active', 'Active', 'نشطة')
+                      : t('Terminee', 'Completed', 'مكتملة')}
                   </div>
                 </div>
 
                 <div style={styles.serviceInfo}>
-                  <h3 style={styles.serviceTitle}>{reservation.service?.title || 'Service inconnu'}</h3>
+                  <h3 style={styles.serviceTitle}>{reservation.service?.title || t('Service inconnu', 'Unknown service', 'خدمة غير معروفة')}</h3>
                   <div style={styles.serviceDetails}>
                     <span style={styles.serviceType}>
                       {reservation.service?.type || 'N/A'}
@@ -232,7 +240,7 @@ const PartnerReservations = () => {
               <div style={styles.clientInfo}>
                 <div style={styles.clientHeader}>
                   <User size={18} color="#059669" />
-                  <span style={styles.clientLabel}>Client</span>
+                  <span style={styles.clientLabel}>{t('Client', 'Client', 'العميل')}</span>
                 </div>
                 <p style={styles.clientName}>{reservation.user?.name || 'N/A'}</p>
                 <div style={styles.clientContact}>
@@ -250,25 +258,25 @@ const PartnerReservations = () => {
               {/* Reservation Details */}
               <div style={styles.reservationDetails}>
                 <div style={styles.detailRow}>
-                  <span style={styles.detailLabel}>Durée</span>
+                  <span style={styles.detailLabel}>{t('Duree', 'Duration', 'المدة')}</span>
                   <span style={styles.detailValue}>
-                    {reservation.nb_mois} mois
+                    {reservation.nb_mois} {t('mois', 'months', 'اشهر')}
                   </span>
                 </div>
                 <div style={styles.detailRow}>
-                  <span style={styles.detailLabel}>Prix/mois</span>
+                  <span style={styles.detailLabel}>{t('Prix/mois', 'Price/month', 'السعر/الشهر')}</span>
                   <span style={styles.detailValue}>
                     {formatPrice(reservation.service?.price || 0)}
                   </span>
                 </div>
                 <div style={styles.detailRow}>
-                  <span style={styles.detailLabel}>Total</span>
+                  <span style={styles.detailLabel}>{t('Total', 'Total', 'الاجمالي')}</span>
                   <span style={{...styles.detailValue, ...styles.totalPrice}}>
                     {formatPrice(reservation.f_price || 0)}
                   </span>
                 </div>
                 <div style={styles.detailRow}>
-                  <span style={styles.detailLabel}>Date</span>
+                  <span style={styles.detailLabel}>{t('Date', 'Date', 'التاريخ')}</span>
                   <span style={styles.detailValue}>
                     {formatDate(reservation.created_at)}
                   </span>

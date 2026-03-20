@@ -1,7 +1,7 @@
 /* ================================================================
    ClientSidebar.css  —  Barre latérale de navigation TuniLoc
 ================================================================ */
-@import './variables.css';
+@import './Variables.css';
 
 /* ── Structure ─────────────────────────────────────────────────── */
 .tl-sidebar {

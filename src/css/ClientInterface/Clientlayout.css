@@ -1,7 +1,7 @@
 /* ================================================================
    AdminLayout.css  —  Structure principale de la mise en page
 ================================================================ */
-@import './variables.css';
+@import './Variables.css';
 
 /* ── Wrapper racine ────────────────────────────────────────────── */
 .tl-root {

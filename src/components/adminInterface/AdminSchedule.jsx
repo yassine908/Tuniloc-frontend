@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   Calendar, ChevronLeft, ChevronRight, RefreshCw,
   Home, User, MapPin, DollarSign, Clock, AlertCircle, X,
-  CheckCircle, XCircle, Hourglass, Check,
+  CheckCircle, XCircle, Hourglass, Check, Users,
 } from 'lucide-react';
 import { apiUrl, token } from '../common/http';
 
@@ -12,6 +12,10 @@ const C = {
   green: '#10b981', greenLt: '#f0fdf4',
   amber: '#f59e0b', amberLt: '#fffbeb',
   red: '#ef4444', redLt: '#fef2f2',
+  purple: '#8b5cf6', purpleLt: '#f5f3ff',
+  teal: '#14b8a6', tealLt: '#f0fdfa',
+  orange: '#f97316', orangeLt: '#fff7ed',
+  pink: '#ec4899', pinkLt: '#fdf2f8',
   slate50: '#f8fafc', slate100: '#f1f5f9', slate200: '#e2e8f0',
   slate400: '#94a3b8', slate500: '#64748b', slate600: '#475569',
   slate700: '#334155', slate800: '#1e293b', white: '#ffffff',
@@ -19,24 +23,46 @@ const C = {
 
 // ─── Status config ─────────────────────────────────────────
 const STATUS = {
-  confirmed: { label: 'Confirmé',   color: C.blue,  bg: C.blueLt,  icon: <CheckCircle size={13} /> },
-  pending:   { label: 'En attente', color: C.amber, bg: C.amberLt, icon: <Hourglass size={13} /> },
-  completed: { label: 'Complété',   color: C.green, bg: C.greenLt, icon: <Check size={13} /> },
-  cancelled: { label: 'Annulé',     color: C.red,   bg: C.redLt,   icon: <XCircle size={13} /> },
+  confirmed: { label: 'Confirmé',   color: C.green,  bg: C.greenLt, pill: '#10b981', icon: <CheckCircle size={13} /> },
+  pending:   { label: 'En attente', color: C.amber,  bg: C.amberLt, pill: '#f59e0b', icon: <Hourglass size={13} /> },
+  completed: { label: 'Complété',   color: C.blue,   bg: C.blueLt,  pill: '#3b82f6', icon: <Check size={13} /> },
+  cancelled: { label: 'Annulé',     color: C.red,    bg: C.redLt,   pill: '#ef4444', icon: <XCircle size={13} /> },
 };
 const getCfg = (s) => STATUS[s?.toLowerCase()] || STATUS.pending;
+
+// Assign unique colors per client for calendar pills
+const PILL_COLORS = [
+  '#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6',
+  '#ec4899', '#14b8a6', '#f97316', '#06b6d4', '#84cc16',
+  '#6366f1', '#d946ef', '#0ea5e9', '#a855f7', '#22c55e',
+];
 
 const MONTHS_FR = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
 const DAYS_FR   = ['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
 
 // ─── Helpers ───────────────────────────────────────────────
-const addMonths = (date, n) => {
+const parseLocalDate = (value) => {
+  if (!value) return null;
+  if (value instanceof Date) return value;
+  const asString = String(value);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(asString)) {
+    const [y, m, d] = asString.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+  const parsed = new Date(asString);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+};
+
+const addMonthsSafe = (date, n) => {
   const d = new Date(date);
   d.setMonth(d.getMonth() + n);
   return d;
 };
 const fmtDate = (d) =>
   d ? new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+
+const sameDay = (a, b) =>
+  a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
 export default function AdminSchedule() {
   const [reservations, setReservations] = useState([]);
@@ -50,21 +76,67 @@ export default function AdminSchedule() {
   const fetchAll = async () => {
     setLoading(true); setError(null);
     try {
-      const h = { Authorization: `Bearer ${token()}`, 'Content-Type': 'application/json' };
+      const authToken = token();
+      if (!authToken) {
+        throw new Error('Session expirée ou token manquant. Reconnectez-vous en tant qu\'admin.');
+      }
+
+      const h = {
+        Authorization: `Bearer ${authToken}`,
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      };
       const res = await fetch(`${apiUrl}admin/reservations`, { headers: h });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) {
+        let serverMessage = '';
+        const responseText = await res.text();
+
+        if (responseText) {
+          try {
+            const parsed = JSON.parse(responseText);
+            serverMessage = parsed?.message || parsed?.error || '';
+          } catch {
+            serverMessage = responseText.slice(0, 180);
+          }
+        }
+
+        const details = serverMessage ? ` - ${serverMessage}` : '';
+        throw new Error(`Erreur API ${res.status}${details}`);
+      }
       const d = await res.json();
       const arr = Array.isArray(d.data) ? d.data : [];
-      setReservations(arr.map(r => ({
-        ...r,
-        startDate: new Date(r.created_at),
-        endDate:   addMonths(new Date(r.created_at), parseInt(r.nb_mois) || 1),
-      })));
-    } catch (e) { setError(e.message); }
+      setReservations(arr.map(r => {
+        const startDate = parseLocalDate(r.date_debut || r.start_date || r.created_at);
+        const fallbackStart = startDate || parseLocalDate(r.created_at) || new Date();
+        const endDate = parseLocalDate(r.date_fin || r.end_date) || addMonthsSafe(fallbackStart, parseInt(r.nb_mois) || 1);
+
+        return {
+          ...r,
+          startDate: fallbackStart,
+          endDate,
+        };
+      }));
+    } catch (e) {
+      setError(e.message || 'Une erreur est survenue pendant le chargement des réservations.');
+    }
     finally     { setLoading(false); }
   };
 
   useEffect(() => { fetchAll(); }, []);
+
+  // ── Build color map for clients ────────────────────────────
+  const clientColorMap = useMemo(() => {
+    const map = {};
+    let idx = 0;
+    reservations.forEach(r => {
+      const name = r.user?.name || `Client #${r.id}`;
+      if (!map[name]) {
+        map[name] = PILL_COLORS[idx % PILL_COLORS.length];
+        idx++;
+      }
+    });
+    return map;
+  }, [reservations]);
 
   // ── Calendar grid ──────────────────────────────────────────
   const { year, month, days } = useMemo(() => {
@@ -108,6 +180,7 @@ export default function AdminSchedule() {
 
   const prevMonth = () => setViewDate(d => { const n = new Date(d); n.setMonth(n.getMonth() - 1); return n; });
   const nextMonth = () => setViewDate(d => { const n = new Date(d); n.setMonth(n.getMonth() + 1); return n; });
+  const goToday   = () => setViewDate(new Date());
 
   // ── Loading / Error ────────────────────────────────────────
   if (loading) return (
@@ -131,14 +204,17 @@ export default function AdminSchedule() {
       <style>{`
         @keyframes sc-spin { to { transform: rotate(360deg); } }
         @keyframes sc-fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes sc-modal-in { from { opacity: 0; transform: scale(.95) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
         .sc-card { animation: sc-fade .35s ease-out both; }
-        .sc-day:hover { background: ${C.blueLt} !important; cursor: pointer; }
-        .sc-badge:hover { opacity: .8; cursor: pointer; }
+        .sc-day:hover { background: ${C.blueLt} !important; }
+        .sc-pill:hover { opacity: .85; transform: translateY(-1px); }
         .sc-row:hover { background: ${C.slate100} !important; }
         .sc-nav-btn:hover { background: ${C.slate100} !important; border-color: ${C.blue} !important; color: ${C.blue} !important; }
         .sc-filter-btn:hover { background: ${C.blueLt} !important; color: ${C.blue} !important; }
         .sc-ghost-btn:hover { background: ${C.slate200} !important; }
-        @media (max-width: 960px) { .sc-main-grid { grid-template-columns: 1fr !important; } }
+        .sc-today-btn:hover { background: ${C.blue} !important; color: #fff !important; }
+        .sc-modal-overlay { position: fixed; inset: 0; z-index: 9999; background: rgba(15,23,42,.45); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; }
+        .sc-modal { background: #fff; border-radius: 20px; box-shadow: 0 25px 60px rgba(0,0,0,.18); max-width: 480px; width: 92%; animation: sc-modal-in .3s ease-out; max-height: 90vh; overflow-y: auto; }
         @media (max-width: 680px) { .sc-kpi-grid { grid-template-columns: repeat(2,1fr) !important; } .sc-inner { padding: 14px !important; } }
       `}</style>
 
@@ -199,156 +275,209 @@ export default function AdminSchedule() {
           })}
         </div>
 
-        {/* ── Main grid: Calendar + Detail Panel ── */}
-        <div style={S.mainGrid} className="sc-main-grid">
-
-          {/* ─ Calendar ─ */}
-          <div style={S.calCard} className="sc-card">
-            {/* Month navigation */}
-            <div style={S.calHeader}>
+        {/* ── Full-width Calendar ── */}
+        <div style={S.calCard} className="sc-card">
+          {/* Month navigation */}
+          <div style={S.calHeader}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <button style={S.navBtn} className="sc-nav-btn" onClick={prevMonth}>
                 <ChevronLeft size={18} />
               </button>
-              <span style={S.calTitle}>{MONTHS_FR[month]} {year}</span>
               <button style={S.navBtn} className="sc-nav-btn" onClick={nextMonth}>
                 <ChevronRight size={18} />
               </button>
+              <button style={S.todayBtn} className="sc-today-btn" onClick={goToday}>
+                aujourd'hui
+              </button>
             </div>
-
-            {/* Day-of-week headers */}
-            <div style={S.dayHeaderRow}>
-              {DAYS_FR.map(d => (
-                <div key={d} style={S.dayHeader}>{d}</div>
-              ))}
-            </div>
-
-            {/* Calendar cells */}
-            <div style={S.calGrid}>
-              {days.map((day, i) => {
-                const dayResas = getDayReservations(day);
-                const isToday  = day && day.toDateString() === new Date().toDateString();
-                return (
-                  <div
-                    key={i}
-                    className={day ? 'sc-day' : ''}
-                    style={{
-                      ...S.calCell,
-                      ...(isToday ? { background: C.blueLt, borderColor: C.blue } : {}),
-                      ...(!day ? { background: 'transparent', border: 'none', boxShadow: 'none' } : {}),
-                    }}
-                  >
-                    {day && (
-                      <>
-                        <span style={{ ...S.dayNum, ...(isToday ? { color: C.blue, fontWeight: 700 } : {}) }}>
-                          {day.getDate()}
-                        </span>
-                        {dayResas.slice(0, 2).map(r => {
-                          const cfg = getCfg(r.status);
-                          return (
-                            <div
-                              key={r.id}
-                              className="sc-badge"
-                              style={{ ...S.calBadge, background: cfg.bg, color: cfg.color }}
-                              onClick={() => setSelected(r)}
-                            >
-                              {r.service?.title?.slice(0, 13) || `#${r.id}`}
-                            </div>
-                          );
-                        })}
-                        {dayResas.length > 2 && (
-                          <div style={S.moreBadge}>+{dayResas.length - 2}</div>
-                        )}
-                      </>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Legend */}
-            <div style={S.legend}>
+            <span style={S.calTitle}>{MONTHS_FR[month]} {year}</span>
+            <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
               {Object.entries(STATUS).map(([k, v]) => (
                 <div key={k} style={S.legendItem}>
-                  <span style={{ ...S.legendDot, background: v.color }} />
+                  <span style={{ ...S.legendDot, background: v.pill }} />
                   {v.label}
                 </div>
               ))}
             </div>
           </div>
 
-          {/* ─ Detail Panel ─ */}
-          <div style={S.detailPanel} className="sc-card">
-            {selected ? (
-              <>
-                <div style={S.detailHeader}>
-                  <span style={S.detailHeadTitle}>Détail réservation #{selected.id}</span>
-                  <button style={S.closeBtn} onClick={() => setSelected(null)}><X size={15} /></button>
-                </div>
-                <DetailRow icon={<Home size={14} />}       label="Logement"   value={selected.service?.title || '—'} />
-                <DetailRow icon={<MapPin size={14} />}     label="Lieu"       value={selected.service?.localisation || '—'} />
-                <DetailRow icon={<User size={14} />}       label="Client"     value={selected.user?.name || '—'} />
-                <DetailRow icon={<Clock size={14} />}      label="Début"      value={fmtDate(selected.startDate)} />
-                <DetailRow icon={<Clock size={14} />}      label="Fin prévue" value={fmtDate(selected.endDate)} />
-                <DetailRow icon={<Calendar size={14} />}   label="Durée"      value={`${selected.nb_mois} mois`} />
-                <DetailRow icon={<DollarSign size={14} />} label="Montant"    value={`${parseFloat(selected.f_price || 0).toLocaleString('fr-TN')} TND`} />
-                <div style={{ marginTop: 14 }}>
-                  {(() => {
-                    const cfg = getCfg(selected.status);
-                    return (
-                      <span style={{ ...S.statusBadge, background: cfg.bg, color: cfg.color }}>
-                        {cfg.icon} {cfg.label}
-                      </span>
-                    );
-                  })()}
-                </div>
-              </>
-            ) : (
-              <div style={S.emptyPanel}>
-                <div style={S.emptyIconBox}><Calendar size={28} color={C.slate400} /></div>
-                <p style={{ color: C.slate500, margin: '10px 0 4px', fontWeight: 600, fontSize: '0.92rem' }}>Aucune sélection</p>
-                <p style={{ color: C.slate400, fontSize: '0.78rem', margin: 0, textAlign: 'center' }}>
-                  Cliquez sur une réservation dans le calendrier pour voir les détails
-                </p>
-              </div>
-            )}
+          {/* Day-of-week headers */}
+          <div style={S.dayHeaderRow}>
+            {DAYS_FR.map(d => (
+              <div key={d} style={S.dayHeader}>{d}</div>
+            ))}
+          </div>
 
-            {/* This-month reservation list */}
-            <div style={S.monthList}>
-              <p style={S.monthListTitle}>
-                {MONTHS_FR[month]} — {visibleReservations.length} réservation(s)
-              </p>
-              {visibleReservations.length === 0 ? (
-                <p style={{ color: C.slate400, fontSize: '0.82rem', margin: 0 }}>
-                  Aucune réservation ce mois
-                </p>
-              ) : (
-                visibleReservations.slice(0, 9).map(r => {
-                  const cfg = getCfg(r.status);
-                  return (
-                    <div
-                      key={r.id}
-                      className="sc-row"
-                      style={{
-                        ...S.monthItem,
-                        ...(selected?.id === r.id ? { background: C.blueLt, borderColor: C.blue } : {}),
-                      }}
-                      onClick={() => setSelected(r)}
-                    >
-                      <div style={{ ...S.monthDot, background: cfg.color }} />
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <p style={S.monthItemTitle}>{r.service?.title || `Réservation #${r.id}`}</p>
-                        <p style={S.monthItemSub}>{fmtDate(r.startDate)} → {fmtDate(r.endDate)}</p>
+          {/* Calendar cells */}
+          <div style={S.calGrid}>
+            {days.map((day, i) => {
+              const dayResas = getDayReservations(day);
+              const isToday  = day && sameDay(day, new Date());
+              return (
+                <div
+                  key={i}
+                  className={day ? 'sc-day' : ''}
+                  style={{
+                    ...S.calCell,
+                    ...(isToday ? { background: '#eff6ff', borderColor: C.blue } : {}),
+                    ...(!day ? { background: '#fafbfc', border: '1px solid #f1f5f9' } : {}),
+                  }}
+                >
+                  {day && (
+                    <>
+                      <span style={{
+                        ...S.dayNum,
+                        ...(isToday ? {
+                          color: '#fff',
+                          background: C.blue,
+                          borderRadius: '50%',
+                          width: 26,
+                          height: 26,
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontWeight: 700,
+                        } : {}),
+                      }}>
+                        {day.getDate()}
+                      </span>
+                      <div style={S.pillContainer}>
+                        {dayResas.slice(0, 3).map(r => {
+                          const clientName = r.user?.name || `#${r.id}`;
+                          const pillColor = clientColorMap[clientName] || C.blue;
+                          return (
+                            <div
+                              key={r.id}
+                              className="sc-pill"
+                              style={{ ...S.pill, background: pillColor }}
+                              onClick={(e) => { e.stopPropagation(); setSelected(r); }}
+                              title={`${clientName} · ${fmtDate(r.startDate)} → ${fmtDate(r.endDate)}`}
+                            >
+                              <span style={S.pillAvatar}>
+                                {clientName.charAt(0).toUpperCase()}
+                              </span>
+                              <span style={S.pillText}>
+                                {clientName.length > 14 ? clientName.slice(0, 12) + '…' : clientName}
+                              </span>
+                            </div>
+                          );
+                        })}
+                        {dayResas.length > 3 && (
+                          <div style={S.moreBadge}>+{dayResas.length - 3} plus</div>
+                        )}
                       </div>
-                      <span style={{ ...S.statusBadge, background: cfg.bg, color: cfg.color, fontSize: '0.72rem', padding: '3px 8px' }}>
-                        {cfg.label}
+                    </>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* ── Reservation Detail Modal ── */}
+        {selected && (
+          <div className="sc-modal-overlay" onClick={() => setSelected(null)}>
+            <div className="sc-modal" onClick={e => e.stopPropagation()}>
+              {/* Modal header */}
+              <div style={S.modalHeader}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <div style={{
+                    width: 40, height: 40, borderRadius: 12,
+                    background: clientColorMap[selected.user?.name || `Client #${selected.id}`] || C.blue,
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    color: '#fff', fontWeight: 700, fontSize: '1rem',
+                  }}>
+                    {(selected.user?.name || '?').charAt(0).toUpperCase()}
+                  </div>
+                  <div>
+                    <p style={{ margin: 0, fontWeight: 700, fontSize: '1rem', color: C.slate800 }}>
+                      Réservation #{selected.id}
+                    </p>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: C.slate500 }}>
+                      {selected.service?.title || '—'}
+                    </p>
+                  </div>
+                </div>
+                <button style={S.closeBtn} onClick={() => setSelected(null)}>
+                  <X size={16} />
+                </button>
+              </div>
+
+              {/* Modal body */}
+              <div style={S.modalBody}>
+                {/* Status badge */}
+                {(() => {
+                  const cfg = getCfg(selected.status);
+                  return (
+                    <div style={{ marginBottom: 18 }}>
+                      <span style={{ ...S.statusBadgeLg, background: cfg.bg, color: cfg.color }}>
+                        {cfg.icon} {cfg.label}
                       </span>
                     </div>
                   );
-                })
-              )}
+                })()}
+
+                {/* Dates section */}
+                <div style={S.modalSection}>
+                  <p style={S.modalSectionTitle}>📅 Dates</p>
+                  <div style={S.modalDatesGrid}>
+                    <div style={S.modalDateBox}>
+                      <span style={S.modalDateLabel}>Début</span>
+                      <span style={S.modalDateValue}>{fmtDate(selected.startDate)}</span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', color: C.slate400 }}>→</div>
+                    <div style={S.modalDateBox}>
+                      <span style={S.modalDateLabel}>Fin prévue</span>
+                      <span style={S.modalDateValue}>{fmtDate(selected.endDate)}</span>
+                    </div>
+                  </div>
+                  <p style={{ margin: '8px 0 0', fontSize: '0.82rem', color: C.slate500 }}>
+                    Durée : <strong>{selected.nb_mois} mois</strong>
+                  </p>
+                </div>
+
+                {/* People section */}
+                <div style={S.modalSection}>
+                  <p style={S.modalSectionTitle}>👥 Personnes</p>
+                  <div style={S.modalInfoRow}>
+                    <User size={15} color={C.blue} />
+                    <span style={S.modalInfoLabel}>Client</span>
+                    <span style={S.modalInfoValue}>{selected.user?.name || '—'}</span>
+                  </div>
+                  <div style={S.modalInfoRow}>
+                    <Users size={15} color={C.purple} />
+                    <span style={S.modalInfoLabel}>Propriétaire</span>
+                    <span style={S.modalInfoValue}>
+                      {selected.service?.user?.name || selected.service?.partner?.name || '—'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Property section */}
+                <div style={S.modalSection}>
+                  <p style={S.modalSectionTitle}>🏠 Logement</p>
+                  <div style={S.modalInfoRow}>
+                    <Home size={15} color={C.teal} />
+                    <span style={S.modalInfoLabel}>Titre</span>
+                    <span style={S.modalInfoValue}>{selected.service?.title || '—'}</span>
+                  </div>
+                  <div style={S.modalInfoRow}>
+                    <MapPin size={15} color={C.red} />
+                    <span style={S.modalInfoLabel}>Lieu</span>
+                    <span style={S.modalInfoValue}>{selected.service?.localisation || '—'}</span>
+                  </div>
+                  <div style={S.modalInfoRow}>
+                    <DollarSign size={15} color={C.green} />
+                    <span style={S.modalInfoLabel}>Montant</span>
+                    <span style={{ ...S.modalInfoValue, color: C.blue, fontWeight: 700 }}>
+                      {parseFloat(selected.f_price || 0).toLocaleString('fr-TN')} TND
+                    </span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* ── Full table ── */}
         <div style={S.tableCard} className="sc-card">
@@ -364,7 +493,7 @@ export default function AdminSchedule() {
             <table style={S.table}>
               <thead>
                 <tr style={{ background: C.slate50 }}>
-                  {['ID', 'Client', 'Logement', 'Lieu', 'Début', 'Durée', 'Fin prévue', 'Montant', 'Statut'].map(h => (
+                  {['ID', 'Client', 'Propriétaire', 'Logement', 'Lieu', 'Début', 'Fin prévue', 'Durée', 'Montant', 'Statut'].map(h => (
                     <th key={h} style={S.th}>{h}</th>
                   ))}
                 </tr>
@@ -379,18 +508,30 @@ export default function AdminSchedule() {
                         key={r.id}
                         className="sc-row"
                         style={{ background: i % 2 === 0 ? C.white : C.slate50, cursor: 'pointer' }}
-                        onClick={() => {
-                          setSelected(r);
-                          window.scrollTo({ top: 0, behavior: 'smooth' });
-                        }}
+                        onClick={() => setSelected(r)}
                       >
                         <td style={S.td}><span style={S.idBadge}>#{r.id}</span></td>
-                        <td style={S.td}>{r.user?.name || '—'}</td>
+                        <td style={S.td}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <div style={{
+                              width: 28, height: 28, borderRadius: '50%',
+                              background: clientColorMap[r.user?.name || `Client #${r.id}`] || C.blue,
+                              color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                              fontSize: '0.72rem', fontWeight: 700, flexShrink: 0,
+                            }}>
+                              {(r.user?.name || '?').charAt(0).toUpperCase()}
+                            </div>
+                            {r.user?.name || '—'}
+                          </div>
+                        </td>
+                        <td style={{ ...S.td, color: C.purple, fontWeight: 600 }}>
+                          {r.service?.user?.name || r.service?.partner?.name || '—'}
+                        </td>
                         <td style={{ ...S.td, fontWeight: 600, color: C.slate700 }}>{r.service?.title || '—'}</td>
                         <td style={{ ...S.td, color: C.slate500, fontSize: '0.82rem' }}>{r.service?.localisation || '—'}</td>
                         <td style={S.td}>{fmtDate(r.startDate)}</td>
-                        <td style={{ ...S.td, fontWeight: 600 }}>{r.nb_mois} mois</td>
                         <td style={S.td}>{fmtDate(r.endDate)}</td>
+                        <td style={{ ...S.td, fontWeight: 600 }}>{r.nb_mois} mois</td>
                         <td style={{ ...S.td, fontWeight: 600, color: C.blue }}>
                           {parseFloat(r.f_price || 0).toLocaleString('fr-TN')} TND
                         </td>
@@ -435,19 +576,6 @@ function KpiCard({ label, value, color, bg, icon }) {
   );
 }
 
-function DetailRow({ icon, label, value }) {
-  return (
-    <div style={{
-      display: 'flex', alignItems: 'flex-start', gap: 10,
-      padding: '9px 0', borderBottom: '1px solid #f1f5f9',
-    }}>
-      <span style={{ color: '#94a3b8', marginTop: 1, flexShrink: 0 }}>{icon}</span>
-      <span style={{ fontSize: '0.8rem', color: '#64748b', width: 78, flexShrink: 0 }}>{label}</span>
-      <span style={{ fontSize: '0.87rem', color: '#334155', fontWeight: 600 }}>{value}</span>
-    </div>
-  );
-}
-
 // ── Style object ───────────────────────────────────────────
 const S = {
   page:     { background: '#f1f5f9', minHeight: '100%' },
@@ -467,39 +595,91 @@ const S = {
   filterRow: { display: 'flex', gap: 8, flexWrap: 'wrap', background: '#fff', padding: '14px 18px', borderRadius: 14, boxShadow: '0 1px 4px rgba(15,23,42,.07)', marginBottom: 22 },
   filterBtn: { display: 'inline-flex', alignItems: 'center', gap: 5, padding: '7px 14px', borderRadius: 8, background: '#f1f5f9', color: '#64748b', border: '1.5px solid transparent', cursor: 'pointer', fontWeight: 600, fontSize: '0.82rem', transition: 'all .15s' },
 
-  mainGrid:  { display: 'grid', gridTemplateColumns: '1fr 320px', gap: 22, marginBottom: 22, alignItems: 'start' },
-
-  calCard:   { background: '#fff', borderRadius: 18, boxShadow: '0 1px 4px rgba(15,23,42,.07)', padding: 22 },
-  calHeader: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
-  calTitle:  { fontWeight: 700, fontSize: '1.05rem', color: '#1e293b' },
+  // Calendar
+  calCard:   { background: '#fff', borderRadius: 18, boxShadow: '0 1px 4px rgba(15,23,42,.07)', padding: 22, marginBottom: 22 },
+  calHeader: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18, flexWrap: 'wrap', gap: 12 },
+  calTitle:  { fontWeight: 700, fontSize: '1.3rem', color: '#1e293b' },
   navBtn:    { width: 34, height: 34, borderRadius: 8, border: '1.5px solid #e2e8f0', background: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b', transition: 'all .15s' },
+  todayBtn:  { padding: '6px 14px', borderRadius: 8, border: '1.5px solid #e2e8f0', background: '#fff', cursor: 'pointer', color: '#64748b', fontWeight: 600, fontSize: '0.82rem', transition: 'all .15s' },
 
-  dayHeaderRow: { display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 4, marginBottom: 6 },
-  dayHeader: { textAlign: 'center', fontSize: '0.72rem', fontWeight: 700, color: '#94a3b8', padding: '4px 0' },
-  calGrid:   { display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 4 },
-  calCell:   { minHeight: 76, border: '1.5px solid #f1f5f9', borderRadius: 10, padding: '5px 6px', background: '#fafbfc', display: 'flex', flexDirection: 'column', gap: 2, transition: 'background .15s' },
-  dayNum:    { fontSize: '0.8rem', color: '#475569', fontWeight: 500, lineHeight: 1 },
-  calBadge:  { fontSize: '0.67rem', fontWeight: 600, borderRadius: 4, padding: '2px 5px', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', transition: 'opacity .15s' },
-  moreBadge: { fontSize: '0.65rem', color: '#94a3b8', paddingLeft: 3 },
-  legend:    { display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 14, paddingTop: 12, borderTop: '1px solid #f1f5f9' },
+  dayHeaderRow: { display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 0 },
+  dayHeader: { textAlign: 'center', fontSize: '0.78rem', fontWeight: 700, color: C.slate600, padding: '10px 0', background: '#f8fafc', borderBottom: '2px solid #e2e8f0', borderRight: '1px solid #f1f5f9' },
+  calGrid:   { display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 0 },
+  calCell:   { minHeight: 110, border: '1px solid #e8ecf1', padding: '6px 8px', background: '#fff', display: 'flex', flexDirection: 'column', gap: 3, cursor: 'default', transition: 'background .15s' },
+  dayNum:    { fontSize: '0.82rem', color: '#475569', fontWeight: 500, lineHeight: 1, alignSelf: 'flex-end', marginBottom: 4 },
+
+  pillContainer: { display: 'flex', flexDirection: 'column', gap: 3, flex: 1 },
+  pill: {
+    display: 'flex', alignItems: 'center', gap: 5,
+    padding: '3px 8px', borderRadius: 6,
+    color: '#fff', fontSize: '0.72rem', fontWeight: 600,
+    cursor: 'pointer', transition: 'all .15s',
+    overflow: 'hidden', whiteSpace: 'nowrap',
+  },
+  pillAvatar: {
+    width: 18, height: 18, borderRadius: '50%',
+    background: 'rgba(255,255,255,.3)',
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    fontSize: '0.62rem', fontWeight: 700, flexShrink: 0,
+  },
+  pillText: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  moreBadge: { fontSize: '0.68rem', color: '#94a3b8', paddingLeft: 3, fontWeight: 600 },
+
   legendItem:{ display: 'flex', alignItems: 'center', gap: 5, fontSize: '0.76rem', color: '#64748b' },
   legendDot: { width: 8, height: 8, borderRadius: '50%', flexShrink: 0 },
 
-  detailPanel:   { background: '#fff', borderRadius: 18, boxShadow: '0 1px 4px rgba(15,23,42,.07)', padding: 20, display: 'flex', flexDirection: 'column' },
-  detailHeader:  { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, paddingBottom: 12, borderBottom: '1.5px solid #f1f5f9' },
-  detailHeadTitle:{ fontWeight: 700, color: '#1e293b', fontSize: '0.93rem' },
-  closeBtn:      { width: 28, height: 28, borderRadius: 7, border: '1.5px solid #e2e8f0', background: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#94a3b8' },
-  emptyPanel:    { display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '26px 0 20px', borderBottom: '1px solid #f1f5f9' },
-  emptyIconBox:  { width: 56, height: 56, borderRadius: 14, background: '#f8fafc', display: 'flex', alignItems: 'center', justifyContent: 'center' },
-  statusBadge:   { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 6, fontSize: '0.8rem', fontWeight: 600 },
+  // Modal
+  modalHeader: {
+    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+    padding: '20px 24px', borderBottom: '1px solid #f1f5f9',
+  },
+  closeBtn: {
+    width: 32, height: 32, borderRadius: 8, border: '1.5px solid #e2e8f0',
+    background: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center',
+    justifyContent: 'center', color: '#94a3b8', transition: 'all .15s',
+  },
+  modalBody: { padding: '20px 24px 24px' },
+  modalSection: {
+    marginBottom: 18, padding: '14px 16px', background: '#f8fafc',
+    borderRadius: 12, border: '1px solid #f1f5f9',
+  },
+  modalSectionTitle: {
+    margin: '0 0 10px', fontWeight: 700, fontSize: '0.85rem', color: '#334155',
+  },
+  modalDatesGrid: {
+    display: 'flex', alignItems: 'center', gap: 12,
+  },
+  modalDateBox: {
+    flex: 1, background: '#fff', padding: '10px 14px', borderRadius: 10,
+    border: '1px solid #e2e8f0',
+  },
+  modalDateLabel: {
+    display: 'block', fontSize: '0.72rem', color: '#94a3b8', fontWeight: 600,
+    textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 3,
+  },
+  modalDateValue: {
+    display: 'block', fontSize: '0.9rem', fontWeight: 700, color: '#1e293b',
+  },
+  modalInfoRow: {
+    display: 'flex', alignItems: 'center', gap: 10,
+    padding: '7px 0', borderBottom: '1px solid #f1f5f9',
+  },
+  modalInfoLabel: {
+    fontSize: '0.8rem', color: '#64748b', width: 90, flexShrink: 0,
+  },
+  modalInfoValue: {
+    fontSize: '0.88rem', color: '#1e293b', fontWeight: 600,
+  },
+  statusBadgeLg: {
+    display: 'inline-flex', alignItems: 'center', gap: 5,
+    padding: '6px 14px', borderRadius: 8, fontSize: '0.85rem', fontWeight: 700,
+  },
+  statusBadge: {
+    display: 'inline-flex', alignItems: 'center', gap: 4,
+    padding: '4px 10px', borderRadius: 6, fontSize: '0.8rem', fontWeight: 600,
+  },
 
-  monthList:      { marginTop: 20, display: 'flex', flexDirection: 'column', gap: 6 },
-  monthListTitle: { fontWeight: 700, fontSize: '0.82rem', color: '#475569', margin: '0 0 8px', textTransform: 'uppercase', letterSpacing: '0.04em' },
-  monthItem:      { display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', borderRadius: 10, border: '1.5px solid #f1f5f9', cursor: 'pointer', transition: 'background .15s' },
-  monthDot:       { width: 8, height: 8, borderRadius: '50%', flexShrink: 0 },
-  monthItemTitle: { margin: 0, fontSize: '0.84rem', fontWeight: 600, color: '#1e293b', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' },
-  monthItemSub:   { margin: '1px 0 0', fontSize: '0.72rem', color: '#94a3b8' },
-
+  // Table
   tableCard:    { background: '#fff', borderRadius: 18, boxShadow: '0 1px 4px rgba(15,23,42,.07)', overflow: 'hidden' },
   tableHeader:  { padding: '16px 22px', borderBottom: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' },
   table:        { width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem' },

@@ -2,12 +2,16 @@ import React, { useEffect } from "react";
 import TextType from "./text-type";
 import Header from "../common/Header";
 import Footer from "../common/footer";
+import SponsorsBar from "../common/SponsorsBar";
 import Features_Section from "./feature_section";
 import AboutComponent from "../common/AboutComponent";
 import Testimonials from "./testimonials";
 import LatestServices from "../clientInterface/latestService";
+import { useLanguage } from "../common/LanguageContext";
 
 const Home = () => {
+    const { t } = useLanguage();
+
     useEffect(() => {
         const observer = new IntersectionObserver(
             (entries) => {
@@ -33,20 +37,24 @@ const Home = () => {
                         <div className="container">
                             <div className="hero-content">
                                 <TextType
-                                    text="welcome to Tuniloc"
+                                    text={t("bienvenue sur Tuniloc", "welcome to Tuniloc", "مرحبا بكم في تونيلوك")}
                                     as="h3"
                                     typingSpeed={80}
                                     pauseDuration={10000}
                                 />
                                 <h1 className="hero-title">
-                                    "Find your place <br /> Anytime, anywhere"
+                                    {t(
+                                        "Trouvez votre place a tout moment, partout",
+                                        "Find your place Anytime, anywhere",
+                                        "اعثر على مكانك في اي وقت ومن اي مكان"
+                                    )}
                                 </h1>
                                 <div className="hero-cta-group">
                                     <a href="/contactPage" className="hero-btn-primary">
-                                        Contact Now
+                                        {t("Contactez-nous", "Contact Now", "تواصل معنا")}
                                     </a>
                                     <a href="/homes" className="hero-btn-secondary">
-                                        Discover
+                                        {t("Decouvrir", "Discover", "اكتشف")}
                                     </a>
                                 </div>
                             </div>
@@ -74,6 +82,7 @@ const Home = () => {
                     <Testimonials />
                 </div>
             </main>
+            <SponsorsBar />
             <Footer />
         </>
     );

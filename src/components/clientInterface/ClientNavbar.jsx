@@ -1,11 +1,19 @@
 import React, { useRef, useState, useEffect, useContext } from "react";
 import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { Authcontext } from "../authentication/Auth";
+import LanguageDropdown from "../common/LanguageDropdown";
+import { useTheme } from "../common/ThemeContext";
+import { useLanguage } from "../common/LanguageContext";
 
 
 import "../../css/ClientInterface/ClientNavbar.css";
 
 const ClientNavbar = ({ darkMode, toggleDarkMode }) => {
+  const theme = useTheme();
+  const { t } = useLanguage();
+  const isDarkMode = typeof darkMode === "boolean" ? darkMode : theme.darkMode;
+  const handleToggleDarkMode = typeof toggleDarkMode === "function" ? toggleDarkMode : theme.toggleDarkMode;
+
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -59,9 +67,9 @@ const ClientNavbar = ({ darkMode, toggleDarkMode }) => {
     name.split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 2) || "?";
 
   const NOTIFS = [
-    { emoji: "✅", text: "Réservation confirmée — Villa Azur Hammamet", time: "Il y a 2h", unread: true },
-    { emoji: "💳", text: "Paiement confirmé — 1 200 DT", time: "Hier", unread: true },
-    { emoji: "🏷️", text: "Offre spéciale : -20 % sur les villas à Djerba", time: "Il y a 2j", unread: false },
+    { emoji: "✅", text: t("Réservation confirmée — Villa Azur Hammamet", "Booking confirmed — Villa Azur Hammamet", "تم تاكيد الحجز — فيلا آزور الحمامات"), time: t("Il y a 2h", "2h ago", "منذ ساعتين"), unread: true },
+    { emoji: "💳", text: t("Paiement confirmé — 1 200 DT", "Payment confirmed — 1,200 DT", "تم تاكيد الدفع — 1200 دينار"), time: t("Hier", "Yesterday", "أمس"), unread: true },
+    { emoji: "🏷️", text: t("Offre spéciale : -20 % sur les villas à Djerba", "Special offer: -20% on villas in Djerba", "عرض خاص: خصم 20٪ على فلل جربة"), time: t("Il y a 2j", "2 days ago", "منذ يومين"), unread: false },
   ];
 
   const SearchBar = ({ mobile }) => (
@@ -72,11 +80,11 @@ const ClientNavbar = ({ darkMode, toggleDarkMode }) => {
       <input
         type="text"
         className="tl-search__input"
-        placeholder={mobile ? "Rechercher..." : "Rechercher par titre, type, localisation, prix..."}
+        placeholder={mobile ? t("Rechercher...", "Search...", "ابحث...") : t("Rechercher par titre, type, localisation, prix...", "Search by title, type, location, price...", "ابحث حسب العنوان والنوع والموقع والسعر...")}
         value={searchQuery}
         onChange={handleSearchChange}
       />
-      {!mobile && <button className="tl-search__btn" onClick={() => navigate("/client/clienthomepage")}>Rechercher</button>}
+      {!mobile && <button className="tl-search__btn" onClick={() => navigate("/client/clienthomepage")}>{t("Rechercher", "Search", "بحث")}</button>}
     </div>
   );
 
@@ -99,6 +107,7 @@ const ClientNavbar = ({ darkMode, toggleDarkMode }) => {
 
           {/* Actions droite */}
           <div className="tl-navbar__actions">
+            <LanguageDropdown onDark className="dashboard-lang-dropdown" />
 
             {/* Devenir Partenaire */}
             <button className="tl-btn-partner" onClick={() => navigate("/client/partner-request")}>
@@ -106,12 +115,12 @@ const ClientNavbar = ({ darkMode, toggleDarkMode }) => {
                 <rect x="2" y="7" width="20" height="14" rx="2" />
                 <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
               </svg>
-              <span>Devenir Partenaire</span>
+              <span>{t("Devenir Partenaire", "Become a Partner", "كن شريكا")}</span>
             </button>
 
             {/* Dark mode */}
-            <button className="tl-icon-btn" onClick={toggleDarkMode} title={darkMode ? "Mode clair" : "Mode sombre"}>
-              {darkMode ? (
+            <button className="tl-icon-btn" onClick={handleToggleDarkMode} title={isDarkMode ? t("Mode clair", "Light mode", "الوضع الفاتح") : t("Mode sombre", "Dark mode", "الوضع الداكن") }>
+              {isDarkMode ? (
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="17" height="17">
                   <circle cx="12" cy="12" r="5" />
                   <line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" />
@@ -139,8 +148,8 @@ const ClientNavbar = ({ darkMode, toggleDarkMode }) => {
               {notifOpen && (
                 <div className="tl-dropdown tl-notif-dropdown">
                   <div className="tl-dropdown__header">
-                    <span>Notifications</span>
-                    <button className="tl-dropdown__action">Tout marquer lu</button>
+                    <span>{t("Notifications", "Notifications", "الإشعارات")}</span>
+                    <button className="tl-dropdown__action">{t("Tout marquer lu", "Mark all as read", "تحديد الكل كمقروء")}</button>
                   </div>
                   {NOTIFS.map((n, i) => (
                     <div key={i} className={`tl-notif-item${n.unread ? " tl-notif-item--unread" : ""}`}>
@@ -178,9 +187,9 @@ const ClientNavbar = ({ darkMode, toggleDarkMode }) => {
                   </div>
                   <div className="tl-dropdown__divider" />
                   {[
-                    { label: "Mes réservations", path: "/client/reservations", icon: "📅" },
-                    { label: "Mes favoris",       path: "/client/favoris",       icon: "❤️" },
-                    { label: "Paramètres",         path: "/client/settings",      icon: "⚙️" },
+                    { label: t("Mes réservations", "My bookings", "حجوزاتي"), path: "/client/reservations", icon: "📅" },
+                    { label: t("Mes favoris", "My favorites", "مفضلتي"),       path: "/client/favoris",       icon: "❤️" },
+                    { label: t("Paramètres", "Settings", "الإعدادات"),         path: "/client/settings",      icon: "⚙️" },
                   ].map((item) => (
                     <button key={item.path} className="tl-dropdown__item"
                       onClick={() => { navigate(item.path); setIsProfileOpen(false); }}>
@@ -195,7 +204,7 @@ const ClientNavbar = ({ darkMode, toggleDarkMode }) => {
                       <polyline points="16 17 21 12 16 7" />
                       <line x1="21" y1="12" x2="9" y2="12" />
                     </svg>
-                    <span>Déconnexion</span>
+                    <span>{t("Déconnexion", "Sign out", "تسجيل الخروج")}</span>
                   </button>
                 </div>
               )}
@@ -241,13 +250,13 @@ const ClientNavbar = ({ darkMode, toggleDarkMode }) => {
                   <rect x="2" y="7" width="20" height="14" rx="2" />
                   <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
                 </svg>
-                Devenir Partenaire
+                {t("Devenir Partenaire", "Become a Partner", "كن شريكا")}
               </button>
               {[
-                { label: "Hébergements",  path: "/client/clienthomepage" },
-                { label: "Réservations",  path: "/client/reservations" },
-                { label: "Favoris",       path: "/client/favoris" },
-                { label: "Paramètres",    path: "/client/settings" },
+                { label: t("Hébergements", "Listings", "العقارات"),  path: "/client/clienthomepage" },
+                { label: t("Réservations", "Bookings", "الحجوزات"),  path: "/client/reservations" },
+                { label: t("Favoris", "Favorites", "المفضلة"),       path: "/client/favoris" },
+                { label: t("Paramètres", "Settings", "الإعدادات"),    path: "/client/settings" },
               ].map((item) => (
                 <button key={item.path} className="tl-mobile-menu__item"
                   onClick={() => { navigate(item.path); setIsMobileMenuOpen(false); }}>
@@ -255,16 +264,19 @@ const ClientNavbar = ({ darkMode, toggleDarkMode }) => {
                 </button>
               ))}
               <div className="tl-mobile-menu__divider" />
-              <button className="tl-mobile-menu__item" onClick={toggleDarkMode}>
-                {darkMode ? "☀️  Mode Clair" : "🌙  Mode Sombre"}
+              <button className="tl-mobile-menu__item" onClick={handleToggleDarkMode}>
+                {isDarkMode ? t("☀️  Mode Clair", "☀️  Light Mode", "☀️  الوضع الفاتح") : t("🌙  Mode Sombre", "🌙  Dark Mode", "🌙  الوضع الداكن")}
               </button>
+              <div className="tl-mobile-menu__lang">
+                <LanguageDropdown className="dashboard-lang-dropdown" />
+              </div>
               <button className="tl-mobile-menu__logout" onClick={handleLogout}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="16" height="16">
                   <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
                   <polyline points="16 17 21 12 16 7" />
                   <line x1="21" y1="12" x2="9" y2="12" />
                 </svg>
-                Déconnexion
+                {t("Déconnexion", "Sign out", "تسجيل الخروج")}
               </button>
             </div>
           </div>

@@ -13,41 +13,43 @@ import {
   PlusCircle,
   FileText,
 } from "lucide-react";
+import { useLanguage } from "../common/LanguageContext";
 import "../../css/ClientInterface/Clientsidebar.css";
 
 const PartnerSidebar = () => {
   const navigate = useNavigate();
   const loc      = useLocation();
   const { user, logout } = useContext(Authcontext);
+  const { t } = useLanguage();
   const [collapsed, setCollapsed] = useState(false);
 
   const isActive = (path) =>
     loc.pathname === path || loc.pathname.startsWith(path + "/");
 
-  const getName    = () => (user?.name || user?.username || "Partenaire").split(" ")[0];
+  const getName    = () => (user?.name || user?.username || t("Partenaire", "Partner", "شريك")).split(" ")[0];
   const getInitials = () => (user?.name || user?.username || "P").slice(0, 2).toUpperCase();
 
   const navGroups = [
     {
-      label: "Gestion",
+      label: t("Gestion", "Management", "الادارة"),
       items: [
-        { label: "Tableau de bord",   icon: LayoutDashboard, path: "/partner/partnerhomepage" },
-        { label: "Mes Propriétés",    icon: Home,            path: "/partner/properties"       },
-        { label: "Ajouter un bien",   icon: PlusCircle,      path: "/partner/listings/create"  },
-        { label: "Réservations",      icon: Calendar,        path: "/partner/reservations", badge: 5 },
+        { label: t("Tableau de bord", "Dashboard", "لوحة التحكم"), icon: LayoutDashboard, path: "/partner/partnerhomepage" },
+        { label: t("Mes proprietes", "My properties", "عقاراتي"), icon: Home, path: "/partner/properties" },
+        { label: t("Ajouter un bien", "Add property", "اضافة عقار"), icon: PlusCircle, path: "/partner/listings/create" },
+        { label: t("Reservations", "Bookings", "الحجوزات"), icon: Calendar, path: "/partner/reservations", badge: 5 },
       ],
     },
     {
-      label: "Analytics",
+      label: t("Analytique", "Analytics", "التحليلات"),
       items: [
-        { label: "Statistiques", icon: BarChart3, path: "/partner/analytics" },
-        { label: "Rapports",     icon: FileText,  path: "/partner/reports"   },
+        { label: t("Statistiques", "Statistics", "الاحصاءات"), icon: BarChart3, path: "/partner/analytics" },
+        { label: t("Rapports", "Reports", "التقارير"), icon: FileText, path: "/partner/reports" },
       ],
     },
     {
-      label: "Compte",
+      label: t("Compte", "Account", "الحساب"),
       items: [
-        { label: "Paramètres", icon: Settings, path: "/Partner/settings" },
+        { label: t("Parametres", "Settings", "الاعدادات"), icon: Settings, path: "/Partner/settings" },
       ],
     },
   ];
@@ -123,12 +125,12 @@ const PartnerSidebar = () => {
           {!collapsed && (
             <div className="tl-sidebar__user-info">
               <p className="tl-sidebar__user-name">{getName()}</p>
-              <p className="tl-sidebar__user-role">Partenaire</p>
+              <p className="tl-sidebar__user-role">{t("Partenaire", "Partner", "شريك")}</p>
             </div>
           )}
           <button
             className="tl-sidebar__logout"
-            title="Déconnexion"
+            title={t("Deconnexion", "Sign out", "تسجيل الخروج")}
             onClick={() => { logout(); navigate("/auth/signin"); }}
           >
             <LogOut size={15} />

@@ -3,8 +3,10 @@ import { useOutletContext } from 'react-router-dom';
 import '../../css/adminInetrface/ListePartnerRequest.scss';
 import { apiUrl, token } from '../common/http';
 import { toast } from 'react-toastify';
+import { useLanguage } from '../common/LanguageContext';
 
 const ListePartnerRequest = () => {
+  const { language, t } = useLanguage();
   const context = useOutletContext();
   const searchQuery = context?.searchQuery || '';
   
@@ -74,11 +76,11 @@ const ListePartnerRequest = () => {
         setFilteredRequests(result.data);
       } else {
         console.error('Format de réponse incorrect:', result);
-        toast.error("Format de données incorrect");
+        toast.error(t('Format de donnees incorrect', 'Invalid data format', 'تنسيق البيانات غير صحيح'));
       }
     } catch (error) {
       console.error("Erreur lors du fetch des demandes:", error);
-      toast.error("Erreur lors du chargement des demandes");
+      toast.error(t('Erreur lors du chargement des demandes', 'Error while loading requests', 'حدث خطا اثناء تحميل الطلبات'));
     } finally {
       setIsLoading(false);
     }
@@ -86,7 +88,7 @@ const ListePartnerRequest = () => {
 
   // Approuver une demande
   const approveRequest = async (id) => {
-    if (window.confirm("Êtes-vous sûr de vouloir approuver cette demande de partenariat ?")) {
+    if (window.confirm(t('Etes-vous sur de vouloir approuver cette demande de partenariat ?', 'Are you sure you want to approve this partnership request?', 'هل انت متاكد من الموافقة على طلب الشراكة هذا؟'))) {
       try {
         const res = await fetch(apiUrl + `admin/partner-requests/${id}/approve`, {
           method: "POST",
@@ -100,15 +102,15 @@ const ListePartnerRequest = () => {
         const result = await res.json();
 
         if (result.success) {
-          toast.success("Demande approuvée avec succès !");
+          toast.success(t('Demande approuvee avec succes !', 'Request approved successfully!', 'تمت الموافقة على الطلب بنجاح!'));
           fetchRequests();
           fetchStats();
         } else {
-          toast.error(result.message || "Erreur lors de l'approbation");
+          toast.error(result.message || t("Erreur lors de l'approbation", 'Error while approving', 'حدث خطا اثناء الموافقة'));
         }
       } catch (error) {
         console.error("Erreur lors de l'approbation:", error);
-        toast.error("Erreur lors de l'approbation de la demande");
+        toast.error(t("Erreur lors de l'approbation de la demande", 'Error while approving request', 'حدث خطا اثناء الموافقة على الطلب'));
       }
     }
   };
@@ -123,7 +125,7 @@ const ListePartnerRequest = () => {
   // Refuser une demande
   const rejectRequest = async () => {
     if (!rejectionReason.trim() || rejectionReason.trim().length < 10) {
-      toast.error("Le motif de refus doit contenir au moins 10 caractères");
+      toast.error(t('Le motif de refus doit contenir au moins 10 caracteres', 'Rejection reason must be at least 10 characters', 'يجب ان يكون سبب الرفض 10 احرف على الاقل'));
       return;
     }
 
@@ -143,18 +145,18 @@ const ListePartnerRequest = () => {
       const result = await res.json();
 
       if (result.success) {
-        toast.success("Demande refusée avec succès");
+        toast.success(t('Demande refusee avec succes', 'Request rejected successfully', 'تم رفض الطلب بنجاح'));
         setShowRejectModal(false);
         setSelectedRequest(null);
         setRejectionReason('');
         fetchRequests();
         fetchStats();
       } else {
-        toast.error(result.message || "Erreur lors du refus");
+        toast.error(result.message || t('Erreur lors du refus', 'Error while rejecting', 'حدث خطا اثناء الرفض'));
       }
     } catch (error) {
       console.error("Erreur lors du refus:", error);
-      toast.error("Erreur lors du refus de la demande");
+      toast.error(t('Erreur lors du refus de la demande', 'Error while rejecting request', 'حدث خطا اثناء رفض الطلب'));
     }
   };
 
@@ -174,7 +176,7 @@ const ListePartnerRequest = () => {
 
       if (!response.ok) {
         const error = await response.json();
-        toast.error(error.message || "Erreur lors du téléchargement");
+        toast.error(error.message || t('Erreur lors du telechargement', 'Error while downloading', 'حدث خطا اثناء التنزيل'));
         return;
       }
 
@@ -193,11 +195,11 @@ const ListePartnerRequest = () => {
       // Nettoyer l'URL créée
       window.URL.revokeObjectURL(downloadUrl);
       
-      toast.success("Téléchargement réussi !");
+      toast.success(t('Telechargement reussi !', 'Download successful!', 'تم التنزيل بنجاح!'));
       
     } catch (error) {
       console.error('Erreur lors du téléchargement:', error);
-      toast.error("Erreur lors du téléchargement du document");
+      toast.error(t('Erreur lors du telechargement du document', 'Error while downloading document', 'حدث خطا اثناء تنزيل المستند'));
     }
   };
 
@@ -238,7 +240,7 @@ const ListePartnerRequest = () => {
   // Formater la date
   const formatDate = (dateString) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString('fr-FR', {
+    return date.toLocaleDateString(language === 'ar' ? 'ar-TN' : language === 'en' ? 'en-US' : 'fr-FR', {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',
@@ -255,28 +257,28 @@ const ListePartnerRequest = () => {
           <div className="stat-icon">📊</div>
           <div className="stat-info">
             <h3>{stats.total}</h3>
-            <p>Total Demandes</p>
+            <p>{t('Total Demandes', 'Total Requests', 'اجمالي الطلبات')}</p>
           </div>
         </div>
         <div className="stat-card pending">
           <div className="stat-icon">⏳</div>
           <div className="stat-info">
             <h3>{stats.pending}</h3>
-            <p>En Attente</p>
+            <p>{t('En Attente', 'Pending', 'قيد الانتظار')}</p>
           </div>
         </div>
         <div className="stat-card approved">
           <div className="stat-icon">✅</div>
           <div className="stat-info">
             <h3>{stats.approved}</h3>
-            <p>Approuvées</p>
+            <p>{t('Approuvees', 'Approved', 'موافق عليها')}</p>
           </div>
         </div>
         <div className="stat-card rejected">
           <div className="stat-icon">❌</div>
           <div className="stat-info">
             <h3>{stats.rejected}</h3>
-            <p>Refusées</p>
+            <p>{t('Refusees', 'Rejected', 'مرفوضة')}</p>
           </div>
         </div>
       </div>
@@ -284,14 +286,14 @@ const ListePartnerRequest = () => {
       {/* Header avec filtres */}
       <div className="requests-header">
         <div className="header-left">
-          <h2>Demandes de Partenariat</h2>
+          <h2>{t('Demandes de Partenariat', 'Partnership Requests', 'طلبات الشراكة')}</h2>
           <span className="requests-count">
             {isLoading ? (
-              "Chargement..."
+              t('Chargement...', 'Loading...', 'جار التحميل...')
             ) : (
               <>
-                {filteredRequests.length} demande{filteredRequests.length !== 1 ? 's' : ''}
-                {searchQuery && ` (${requests.length} au total)`}
+                {filteredRequests.length} {t('demande', 'request', 'طلب')}{filteredRequests.length !== 1 ? 's' : ''}
+                {searchQuery && ` (${requests.length} ${t('au total', 'total', 'بالاجمالي')})`}
               </>
             )}
           </span>
@@ -302,25 +304,25 @@ const ListePartnerRequest = () => {
             className={`filter-btn ${selectedStatus === 'all' ? 'active' : ''}`}
             onClick={() => setSelectedStatus('all')}
           >
-            Toutes
+            {t('Toutes', 'All', 'الكل')}
           </button>
           <button 
             className={`filter-btn ${selectedStatus === 'pending' ? 'active' : ''}`}
             onClick={() => setSelectedStatus('pending')}
           >
-            En attente
+            {t('En attente', 'Pending', 'قيد الانتظار')}
           </button>
           <button 
             className={`filter-btn ${selectedStatus === 'approved' ? 'active' : ''}`}
             onClick={() => setSelectedStatus('approved')}
           >
-            Approuvées
+            {t('Approuvees', 'Approved', 'موافق عليها')}
           </button>
           <button 
             className={`filter-btn ${selectedStatus === 'rejected' ? 'active' : ''}`}
             onClick={() => setSelectedStatus('rejected')}
           >
-            Refusées
+            {t('Refusees', 'Rejected', 'مرفوضة')}
           </button>
         </div>
       </div>
@@ -329,10 +331,10 @@ const ListePartnerRequest = () => {
       {searchQuery && !isLoading && (
         <div className="search-indicator">
           <span className="search-text">
-            🔍 Recherche active : "{searchQuery}"
+            🔍 {t('Recherche active', 'Active search', 'بحث نشط')} : "{searchQuery}"
           </span>
           <span className="search-count">
-            {filteredRequests.length} résultat{filteredRequests.length !== 1 ? 's' : ''}
+            {filteredRequests.length} {t('resultat', 'result', 'نتيجة')}{filteredRequests.length !== 1 ? 's' : ''}
           </span>
         </div>
       )}
@@ -341,7 +343,7 @@ const ListePartnerRequest = () => {
       {isLoading && (
         <div className="loading-state">
           <div className="spinner"></div>
-          <span>Chargement des demandes...</span>
+          <span>{t('Chargement des demandes...', 'Loading requests...', 'جار تحميل الطلبات...')}</span>
         </div>
       )}
 
@@ -352,11 +354,11 @@ const ListePartnerRequest = () => {
             <thead>
               <tr>
                 <th>ID</th>
-                <th>Utilisateur</th>
-                <th>Documents</th>
-                <th>Date</th>
-                <th>Status</th>
-                <th>Actions</th>
+                <th>{t('Utilisateur', 'User', 'المستخدم')}</th>
+                <th>{t('Documents', 'Documents', 'المستندات')}</th>
+                <th>{t('Date', 'Date', 'التاريخ')}</th>
+                <th>{t('Statut', 'Status', 'الحالة')}</th>
+                <th>{t('Actions', 'Actions', 'الاجراءات')}</th>
               </tr>
             </thead>
 
@@ -389,15 +391,15 @@ const ListePartnerRequest = () => {
                             key={doc.id}
                             className="btn-download"
                             onClick={() => downloadDocument(request.id, doc.id, doc.file_name)}
-                            title={`Télécharger: ${doc.file_name}`}
-                          >Donwload
+                            title={`${t('Telecharger', 'Download', 'تنزيل')}: ${doc.file_name}`}
+                          >{t('Telecharger', 'Download', 'تنزيل')}
                             📄 {doc.file_name?.substring(0, 15)}
                             {doc.file_name?.length > 15 ? '...' : ''}
                           </button>
                         ))}
                       </div>
                     ) : (
-                      <span className="no-documents">Aucun document</span>
+                      <span className="no-documents">{t('Aucun document', 'No document', 'لا يوجد مستند')}</span>
                     )}
                   </td>
 
@@ -407,13 +409,13 @@ const ListePartnerRequest = () => {
 
                   <td className="td-status">
                     <span className={`badge-status ${request.status}`}>
-                      {request.status === 'pending' && '⏳ En attente'}
-                      {request.status === 'approved' && '✅ Approuvée'}
-                      {request.status === 'rejected' && '❌ Refusée'}
+                      {request.status === 'pending' && `⏳ ${t('En attente', 'Pending', 'قيد الانتظار')}`}
+                      {request.status === 'approved' && `✅ ${t('Approuvee', 'Approved', 'موافق عليها')}`}
+                      {request.status === 'rejected' && `❌ ${t('Refusee', 'Rejected', 'مرفوضة')}`}
                     </span>
                     {request.rejection_reason && (
                       <div className="rejection-reason" title={request.rejection_reason}>
-                        Motif: {request.rejection_reason.substring(0, 30)}...
+                        {t('Motif', 'Reason', 'السبب')}: {request.rejection_reason.substring(0, 30)}...
                       </div>
                     )}
                   </td>
@@ -425,22 +427,24 @@ const ListePartnerRequest = () => {
                           <button
                             className="btn-action btn-approve"
                             onClick={() => approveRequest(request.id)}
-                            title="Approuver"
+                            title={t('Approuver', 'Approve', 'موافقة')}
                           >
-                            ✓ APPROUVER
+                            ✓ {t('APPROUVER', 'APPROVE', 'موافقة')}
                           </button>
                           <button
                             className="btn-action btn-reject"
                             onClick={() => openRejectModal(request)}
-                            title="Refuser"
+                            title={t('Refuser', 'Reject', 'رفض')}
                           >
-                            ✕ REFUSER
+                            ✕ {t('REFUSER', 'REJECT', 'رفض')}
                           </button>
                         </>
                       )}
                       {request.status !== 'pending' && (
                         <span className="status-final">
-                          {request.status === 'approved' ? 'Déjà approuvée' : 'Déjà refusée'}
+                          {request.status === 'approved'
+                            ? t('Deja approuvee', 'Already approved', 'تمت الموافقة مسبقا')
+                            : t('Deja refusee', 'Already rejected', 'تم الرفض مسبقا')}
                         </span>
                       )}
                     </div>
@@ -456,9 +460,9 @@ const ListePartnerRequest = () => {
       {!isLoading && requests.length === 0 && !searchQuery && (
         <div className="empty-state">
           <div className="empty-icon">📋</div>
-          <p className="empty-title">Aucune demande de partenariat</p>
+          <p className="empty-title">{t('Aucune demande de partenariat', 'No partnership request', 'لا يوجد طلب شراكة')}</p>
           <p className="empty-description">
-            Les demandes de partenariat apparaîtront ici
+            {t('Les demandes de partenariat apparaitront ici', 'Partnership requests will appear here', 'ستظهر طلبات الشراكة هنا')}
           </p>
         </div>
       )}
@@ -466,9 +470,9 @@ const ListePartnerRequest = () => {
       {!isLoading && filteredRequests.length === 0 && searchQuery && requests.length > 0 && (
         <div className="empty-state">
           <div className="empty-icon">🔍</div>
-          <p className="empty-title">Aucun résultat trouvé pour "{searchQuery}"</p>
+          <p className="empty-title">{t('Aucun resultat trouve pour', 'No result found for', 'لا نتيجة لـ')} "{searchQuery}"</p>
           <p className="empty-description">
-            Essayez avec d'autres mots-clés
+            {t('Essayez avec d\'autres mots-cles', 'Try different keywords', 'جرب كلمات مفتاحية اخرى')}
           </p>
         </div>
       )}
@@ -478,7 +482,7 @@ const ListePartnerRequest = () => {
         <div className="modal-overlay" onClick={() => setShowRejectModal(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3>Refuser la demande</h3>
+              <h3>{t('Refuser la demande', 'Reject request', 'رفض الطلب')}</h3>
               <button 
                 className="modal-close"
                 onClick={() => setShowRejectModal(false)}
@@ -489,21 +493,21 @@ const ListePartnerRequest = () => {
             
             <div className="modal-body">
               <p className="modal-info">
-                Vous êtes sur le point de refuser la demande de <strong>{selectedRequest?.user?.name}</strong>
+                {t('Vous etes sur le point de refuser la demande de', 'You are about to reject the request of', 'انت على وشك رفض طلب')} <strong>{selectedRequest?.user?.name}</strong>
               </p>
               
               <label htmlFor="rejection-reason">
-                Motif de refus (minimum 10 caractères) *
+                {t('Motif de refus (minimum 10 caracteres) *', 'Rejection reason (minimum 10 characters) *', 'سبب الرفض (10 احرف على الاقل) *')}
               </label>
               <textarea
                 id="rejection-reason"
                 value={rejectionReason}
                 onChange={(e) => setRejectionReason(e.target.value)}
-                placeholder="Expliquez pourquoi cette demande est refusée..."
+                placeholder={t('Expliquez pourquoi cette demande est refusee...', 'Explain why this request is rejected...', 'اشرح سبب رفض هذا الطلب...')}
                 rows="5"
               />
               <span className="char-count">
-                {rejectionReason.length} / 1000 caractères
+                {rejectionReason.length} / 1000 {t('caracteres', 'characters', 'حرف')}
               </span>
             </div>
 
@@ -512,14 +516,14 @@ const ListePartnerRequest = () => {
                 className="btn-cancel"
                 onClick={() => setShowRejectModal(false)}
               >
-                Annuler
+                {t('Annuler', 'Cancel', 'الغاء')}
               </button>
               <button 
                 className="btn-confirm-reject"
                 onClick={rejectRequest}
                 disabled={rejectionReason.trim().length < 10}
               >
-                Confirmer le refus
+                {t('Confirmer le refus', 'Confirm rejection', 'تاكيد الرفض')}
               </button>
             </div>
           </div>

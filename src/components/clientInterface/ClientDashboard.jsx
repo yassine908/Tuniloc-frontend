@@ -2,12 +2,15 @@ import React, { useEffect, useState, useContext } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { apiUrl, token } from "../common/http";
 import { Authcontext } from "../authentication/Auth";
+import { useLanguage } from "../common/LanguageContext";
 import "../../css/ClientInterface/ClientDashboardPage.css";
 
 const ClientDashboardPage = () => {
   const navigate = useNavigate();
   const { user } = useContext(Authcontext);
+  const { language, t } = useLanguage();
   const { darkMode } = useOutletContext?.() || {};
+  const locale = language === "ar" ? "ar-TN" : language === "en" ? "en-US" : "fr-FR";
 
   const [reservations, setReservations] = useState([]);
   const [favCount, setFavCount] = useState(0);
@@ -38,14 +41,14 @@ const ClientDashboardPage = () => {
   const getUserName = () => {
     try {
       const d = JSON.parse(localStorage.getItem("userInfo") || "{}");
-      return d.name || "Utilisateur";
+      return d.name || t("Utilisateur", "User", "مستخدم");
     } catch {
-      return "Utilisateur";
+      return t("Utilisateur", "User", "مستخدم");
     }
   };
 
   const fmt = (d) =>
-    d ? new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) : "—";
+    d ? new Date(d).toLocaleDateString(locale, { day: "numeric", month: "short" }) : "—";
 
   const totalSpent = reservations.reduce((s, r) => s + parseFloat(r.f_price || r.price || 0), 0);
   const activeCount = reservations.filter((r) => r.status === "confirmed").length;
@@ -55,16 +58,20 @@ const ClientDashboardPage = () => {
   const avgPrice = reservations.length ? (totalSpent / reservations.length).toFixed(0) : 0;
 
   const STATUS_COLORS = {
-    confirmed: { color: "#3b82f6", bg: "rgba(59,130,246,.1)", label: "Confirmé" },
-    pending:   { color: "#f59e0b", bg: "rgba(245,158,11,.1)",  label: "En attente" },
-    completed: { color: "#10b981", bg: "rgba(16,185,129,.1)",  label: "Complété" },
-    cancelled: { color: "#ef4444", bg: "rgba(239,68,68,.1)",   label: "Annulé" },
+    confirmed: { color: "#3b82f6", bg: "rgba(59,130,246,.1)", label: t("Confirme", "Confirmed", "مؤكد") },
+    pending:   { color: "#f59e0b", bg: "rgba(245,158,11,.1)",  label: t("En attente", "Pending", "قيد الانتظار") },
+    completed: { color: "#10b981", bg: "rgba(16,185,129,.1)",  label: t("Complete", "Completed", "مكتمل") },
+    cancelled: { color: "#ef4444", bg: "rgba(239,68,68,.1)",   label: t("Annule", "Cancelled", "ملغي") },
   };
 
   const getCfg = (s) => STATUS_COLORS[s?.toLowerCase()] || STATUS_COLORS.pending;
 
   // Données graphique barres — dépenses 6 derniers mois
-  const months = ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin"];
+  const months = language === "ar"
+    ? ["جانفي", "فيفري", "مارس", "أفريل", "ماي", "جوان"]
+    : language === "en"
+      ? ["Jan", "Feb", "Mar", "Apr", "May", "Jun"]
+      : ["Jan", "Fev", "Mar", "Avr", "Mai", "Juin"];
   const monthlyData = months.map((m, i) => {
     const month = new Date();
     month.setMonth(month.getMonth() - (5 - i));
@@ -78,10 +85,10 @@ const ClientDashboardPage = () => {
 
   // Donut stats
   const donutData = [
-    { label: "Confirmé",  value: activeCount,   color: "#3b82f6" },
-    { label: "Complété",  value: completedCount, color: "#10b981" },
-    { label: "En attente",value: pendingCount,   color: "#f59e0b" },
-    { label: "Annulé",    value: cancelledCount, color: "#ef4444" },
+    { label: t("Confirme", "Confirmed", "مؤكد"),  value: activeCount,   color: "#3b82f6" },
+    { label: t("Complete", "Completed", "مكتمل"),  value: completedCount, color: "#10b981" },
+    { label: t("En attente", "Pending", "قيد الانتظار"), value: pendingCount, color: "#f59e0b" },
+    { label: t("Annule", "Cancelled", "ملغي"), value: cancelledCount, color: "#ef4444" },
   ].filter((d) => d.value > 0);
 
   const donutTotal = donutData.reduce((s, d) => s + d.value, 0) || 1;
@@ -94,21 +101,21 @@ const ClientDashboardPage = () => {
   });
 
   const STATS = [
-    { label: "Réservations",    value: reservations.length, icon: "📅", color: "#0A3D62", bg: "rgba(10,61,98,.09)" },
-    { label: "Actives",         value: activeCount,          icon: "✅", color: "#3b82f6", bg: "rgba(59,130,246,.09)" },
-    { label: "Complétées",      value: completedCount,       icon: "🏁", color: "#10b981", bg: "rgba(16,185,129,.09)" },
-    { label: "Annulées",        value: cancelledCount,       icon: "❌", color: "#ef4444", bg: "rgba(239,68,68,.09)" },
-    { label: "Total Dépensé",   value: `${totalSpent.toFixed(0)} DT`, icon: "💰", color: "#10b981", bg: "rgba(16,185,129,.09)" },
-    { label: "Prix Moyen",      value: `${avgPrice} DT`,     icon: "📊", color: "#f59e0b", bg: "rgba(245,158,11,.09)" },
-    { label: "Favoris",         value: favCount,             icon: "❤️", color: "#ef4444", bg: "rgba(239,68,68,.09)" },
-    { label: "En attente",      value: pendingCount,         icon: "⏳", color: "#f59e0b", bg: "rgba(245,158,11,.09)" },
+    { label: t("Reservations", "Bookings", "الحجوزات"), value: reservations.length, icon: "📅", color: "#0A3D62", bg: "rgba(10,61,98,.09)" },
+    { label: t("Actives", "Active", "نشطة"), value: activeCount, icon: "✅", color: "#3b82f6", bg: "rgba(59,130,246,.09)" },
+    { label: t("Completees", "Completed", "مكتملة"), value: completedCount, icon: "🏁", color: "#10b981", bg: "rgba(16,185,129,.09)" },
+    { label: t("Annulees", "Cancelled", "ملغاة"), value: cancelledCount, icon: "❌", color: "#ef4444", bg: "rgba(239,68,68,.09)" },
+    { label: t("Total depense", "Total spent", "اجمالي الانفاق"), value: `${totalSpent.toFixed(0)} DT`, icon: "💰", color: "#10b981", bg: "rgba(16,185,129,.09)" },
+    { label: t("Prix moyen", "Average price", "متوسط السعر"), value: `${avgPrice} DT`, icon: "📊", color: "#f59e0b", bg: "rgba(245,158,11,.09)" },
+    { label: t("Favoris", "Favorites", "المفضلة"), value: favCount, icon: "❤️", color: "#ef4444", bg: "rgba(239,68,68,.09)" },
+    { label: t("En attente", "Pending", "قيد الانتظار"), value: pendingCount, icon: "⏳", color: "#f59e0b", bg: "rgba(245,158,11,.09)" },
   ];
 
   const QUICK_ACTIONS = [
-    { label: "Nouvelle Réservation", icon: "🏠", bg: "rgba(10,61,98,.09)",    path: "/client/clienthomepage" },
-    { label: "Parcourir",            icon: "🔍", bg: "rgba(50,120,224,.09)",   path: "/client/clienthomepage" },
-    { label: "Mes Favoris",          icon: "❤️", bg: "rgba(239,68,68,.09)",    path: "/client/favoris" },
-    { label: "Devenir Partenaire",   icon: "🚀", bg: "rgba(0,200,160,.09)",    path: "/client/partner-request" },
+    { label: t("Nouvelle reservation", "New booking", "حجز جديد"), icon: "🏠", bg: "rgba(10,61,98,.09)", path: "/client/clienthomepage" },
+    { label: t("Parcourir", "Browse", "تصفح"), icon: "🔍", bg: "rgba(50,120,224,.09)", path: "/client/clienthomepage" },
+    { label: t("Mes favoris", "My favorites", "مفضلتي"), icon: "❤️", bg: "rgba(239,68,68,.09)", path: "/client/favoris" },
+    { label: t("Devenir partenaire", "Become partner", "كن شريكا"), icon: "🚀", bg: "rgba(0,200,160,.09)", path: "/client/partner-request" },
   ];
 
   const SkeletonStat = () => (
@@ -128,15 +135,21 @@ const ClientDashboardPage = () => {
       <div className="tl-welcome-banner">
         <div className="tl-welcome-banner__content">
           <p className="tl-welcome-banner__greeting">
-            {new Date().getHours() < 12 ? "☀️  Bonjour" : new Date().getHours() < 18 ? "🌤️  Bon après-midi" : "🌙  Bonsoir"}
+            {new Date().getHours() < 12
+              ? `☀️  ${t("Bonjour", "Good morning", "صباح الخير")}`
+              : new Date().getHours() < 18
+                ? `🌤️  ${t("Bon apres-midi", "Good afternoon", "مساء الخير")}`
+                : `🌙  ${t("Bonsoir", "Good evening", "مساء الخير")}`}
           </p>
           <h1 className="tl-welcome-banner__name">{getUserName()} 👋</h1>
           <p className="tl-welcome-banner__sub">
-            Bienvenue sur votre tableau de bord TuniLoc.{" "}
+            {t("Bienvenue sur votre tableau de bord TuniLoc.", "Welcome to your TuniLoc dashboard.", "مرحبا بك في لوحة تونيلوك الخاصة بك.")} {" "}
             {reservations.length > 0 ? (
-              <>Vous avez <strong>{reservations.length} réservation{reservations.length > 1 ? "s" : ""}</strong> au total.</>
+              <>
+                {t("Vous avez", "You have", "لديك")} <strong>{reservations.length} {t("reservation", "booking", "حجز")}{reservations.length > 1 ? t("s", "s", "") : ""}</strong> {t("au total.", "in total.", "بالاجمالي.")}
+              </>
             ) : (
-              "Commencez par explorer nos hébergements disponibles."
+              t("Commencez par explorer nos hebergements disponibles.", "Start by exploring our available listings.", "ابدأ باستكشاف العقارات المتاحة.")
             )}
           </p>
         </div>
@@ -179,8 +192,8 @@ const ClientDashboardPage = () => {
           <div className="tl-card tl-chart-card">
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "1.5rem" }}>
               <div>
-                <h3 className="tl-chart-card__title">Dépenses Mensuelles</h3>
-                <p className="tl-chart-card__sub">Montants dépensés ces 6 derniers mois</p>
+                <h3 className="tl-chart-card__title">{t("Depenses mensuelles", "Monthly spending", "الانفاق الشهري")}</h3>
+                <p className="tl-chart-card__sub">{t("Montants depenses ces 6 derniers mois", "Amounts spent over the last 6 months", "المبالغ المصروفة خلال آخر 6 أشهر")}</p>
               </div>
               <span className="tl-chart-year-badge">{new Date().getFullYear()}</span>
             </div>
@@ -207,11 +220,11 @@ const ClientDashboardPage = () => {
             </div>
             <div className="tl-chart-footer">
               <div className="tl-chart-footer__stat">
-                <p>Total dépensé</p>
+                <p>{t("Total depense", "Total spent", "اجمالي الانفاق")}</p>
                 <p>{totalSpent.toFixed(0)} DT</p>
               </div>
               <div className="tl-chart-footer__stat">
-                <p>Moyenne / mois</p>
+                <p>{t("Moyenne / mois", "Average / month", "المتوسط / شهر")}</p>
                 <p>{(totalSpent / 6).toFixed(0)} DT</p>
               </div>
             </div>
@@ -219,8 +232,8 @@ const ClientDashboardPage = () => {
 
           {/* Donut — répartition statuts */}
           <div className="tl-card tl-chart-card">
-            <h3 className="tl-chart-card__title">Statuts</h3>
-            <p className="tl-chart-card__sub" style={{ marginBottom: "1.5rem" }}>Répartition de vos réservations</p>
+            <h3 className="tl-chart-card__title">{t("Statuts", "Statuses", "الحالات")}</h3>
+            <p className="tl-chart-card__sub" style={{ marginBottom: "1.5rem" }}>{t("Repartition de vos reservations", "Distribution of your bookings", "توزيع حجوزاتك")}</p>
             {/* Donut CSS conic-gradient */}
             <div style={{ display: "flex", alignItems: "center", gap: "1.5rem" }}>
               <div
@@ -262,12 +275,12 @@ const ClientDashboardPage = () => {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "1.25rem 1.5rem", borderBottom: "1px solid var(--c-border)" }}>
             <div>
               <h3 style={{ fontWeight: 800, fontSize: "1rem", color: "var(--c-text)", letterSpacing: "-.25px" }}>
-                Réservations Récentes
+                {t("Reservations recentes", "Recent bookings", "الحجوزات الاخيرة")}
               </h3>
-              <p style={{ fontSize: ".75rem", color: "var(--c-sub)", marginTop: 2 }}>Vos 4 dernières réservations</p>
+              <p style={{ fontSize: ".75rem", color: "var(--c-sub)", marginTop: 2 }}>{t("Vos 4 dernieres reservations", "Your latest 4 bookings", "آخر 4 حجوزات لك")}</p>
             </div>
             <button className="tl-btn tl-btn--ghost tl-btn--sm" onClick={() => navigate("/client/reservations")}>
-              Voir tout →
+              {t("Voir tout", "View all", "عرض الكل")} →
             </button>
           </div>
           {reservations.slice(0, 4).map((r, i) => {
@@ -283,8 +296,8 @@ const ClientDashboardPage = () => {
                   🏠
                 </div>
                 <div className="tl-recent-row__info">
-                  <p className="tl-recent-row__title">{r.service?.title || "Service non disponible"}</p>
-                  <p className="tl-recent-row__sub">📅 {r.months} mois · {fmt(r.created_at)}</p>
+                  <p className="tl-recent-row__title">{r.service?.title || t("Service non disponible", "Service unavailable", "الخدمة غير متاحة")}</p>
+                  <p className="tl-recent-row__sub">📅 {r.months} {t("mois", "months", "اشهر")} · {fmt(r.created_at)}</p>
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
                   <span className="tl-recent-row__amount">
@@ -306,13 +319,17 @@ const ClientDashboardPage = () => {
           <div className="tl-state-center">
             <span style={{ fontSize: "3.5rem", animation: "tl-float 3s ease-in-out infinite" }}>🏖️</span>
             <h3 style={{ fontWeight: 800, fontSize: "1.2rem", color: "var(--c-text)", letterSpacing: "-.3px" }}>
-              Bienvenue sur TuniLoc !
+              {t("Bienvenue sur TuniLoc !", "Welcome to TuniLoc!", "مرحبا بك في تونيلوك!")}
             </h3>
             <p style={{ color: "var(--c-sub)", maxWidth: 360, lineHeight: 1.65, fontSize: ".875rem" }}>
-              Vous n'avez pas encore de réservations. Explorez nos hébergements et réservez votre prochaine escapade en Tunisie.
+              {t(
+                "Vous n'avez pas encore de reservations. Explorez nos hebergements et reservez votre prochaine escapade en Tunisie.",
+                "You do not have bookings yet. Explore listings and book your next stay in Tunisia.",
+                "ليس لديك حجوزات بعد. استكشف العقارات واحجز إقامتك القادمة في تونس."
+              )}
             </p>
             <button className="tl-btn tl-btn--primary tl-btn--lg" onClick={() => navigate("/client/clienthomepage")}>
-              Explorer les hébergements
+              {t("Explorer les hebergements", "Explore listings", "استكشف العقارات")}
             </button>
           </div>
         </div>

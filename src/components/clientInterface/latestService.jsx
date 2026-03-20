@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { apiUrl, fileUrl } from "../common/http";
 import { Link } from "react-router-dom";
+import { useLanguage } from "../common/LanguageContext";
 import "../../css/ClientInterface/LatestServices.css"; 
 
 /* ── Skeleton card pendant le chargement ── */
@@ -25,6 +26,7 @@ const BADGES = [
 ];
 
 const LatestServices = () => {
+  const { t } = useLanguage();
   const [services, setServices] = useState([]);
   const [loading,  setLoading]  = useState(true);
 
@@ -54,13 +56,16 @@ const LatestServices = () => {
 
         {/* ── En-tête de section ── */}
         <div className="text-center mb-5">
-          <span className="section-tag">AVAILABLE NOW</span>
+          <span className="section-tag">{t("DISPONIBLE MAINTENANT", "AVAILABLE NOW", "متاح الآن")}</span>
           <h2 className="section-title mt-3">
-            Ready-to-Book <em>Stays</em>
+            {t("Sejours prets a reserver", "Ready-to-Book", "إقامات جاهزة للحجز")} <em>{t("des maintenant", "Stays", "الآن")}</em>
           </h2>
           <p className="section-description">
-            Explore curated listings available right now, offering comfort,
-            convenience, and verified quality.
+            {t(
+              "Explorez des annonces selectionnees, disponibles immediatement, offrant confort, praticite et qualite verifiee.",
+              "Explore curated listings available right now, offering comfort, convenience, and verified quality.",
+              "اكتشف إعلانات مختارة متاحة الآن، تجمع بين الراحة والعملية والجودة الموثقة."
+            )}
           </p>
         </div>
 
@@ -87,7 +92,7 @@ const LatestServices = () => {
               const desc     =
                 service.short_description && service.short_description !== "NULL"
                   ? service.short_description
-                  : service.content || "Belle propriété disponible à la location.";
+                  : service.content || t("Belle propriete disponible a la location.", "Beautiful property available for rent.", "عقار جميل متاح للإيجار.");
               const isReserved   = service.status === 'reserved';
               const availableFrom = service.end_date || service.reserved_until || null;
 
@@ -106,7 +111,7 @@ const LatestServices = () => {
                         <span className="property-type-badge">{service.type}</span>
                       )}
                       <span className={`property-avail-badge${isReserved ? ' property-avail-badge--reserved' : ''}`}>
-                        {isReserved ? '🔒 Réservé' : '✓ Disponible'}
+                        {isReserved ? t('🔒 Reserve', '🔒 Reserved', '🔒 محجوز') : t('✓ Disponible', '✓ Available', '✓ متاح')}
                       </span>
                     </div>
 
@@ -114,7 +119,7 @@ const LatestServices = () => {
                     <div className="property-content">
                       <h3 className="property-title">{service.title}</h3>
                       <p className="property-location">
-                        <i className="bi bi-geo-alt-fill"></i> {service.localisation || service.location || "Tunisie"}
+                        <i className="bi bi-geo-alt-fill"></i> {service.localisation || service.location || t("Tunisie", "Tunisia", "تونس")}
                       </p>
                       {desc && (
                         <p className="property-desc">
@@ -123,7 +128,10 @@ const LatestServices = () => {
                       )}
                       {isReserved && (
                         <div className="property-reserved-notice">
-                          🗓 Disponible{availableFrom ? ` dès ${new Date(availableFrom).toLocaleDateString('fr-TN')}` : ' prochainement'}
+                          {t("🗓 Disponible", "🗓 Available", "🗓 متاح")}
+                          {availableFrom
+                            ? ` ${t("des", "from", "ابتداء من")} ${new Date(availableFrom).toLocaleDateString('fr-TN')}`
+                            : ` ${t("prochainement", "soon", "قريبا")}`}
                         </div>
                       )}
                       {/* Footer : prix + bouton */}
@@ -132,10 +140,10 @@ const LatestServices = () => {
                           <span className="property-price-amount">
                             {parseFloat(service.price || 0).toFixed(0)} DT
                           </span>
-                          <span className="property-price-unit">/mois</span>
+                          <span className="property-price-unit">{t('/mois', '/month', '/شهر')}</span>
                         </div>
                         <Link to="/homes" className="btn-reserve">
-                          Voir <i className="bi bi-arrow-right"></i>
+                          {t('Voir', 'View', 'عرض')} <i className="bi bi-arrow-right"></i>
                         </Link>
                       </div>
                     </div>
@@ -151,9 +159,9 @@ const LatestServices = () => {
             <div className="col-12">
               <div className="ls-empty-state">
                 <span className="ls-empty-state__icon">🏡</span>
-                <h4 className="ls-empty-state__title">Aucune propriété disponible</h4>
+                <h4 className="ls-empty-state__title">{t('Aucune propriete disponible', 'No property available', 'لا توجد عقارات متاحة')}</h4>
                 <p className="ls-empty-state__sub">
-                  Revenez bientôt — de nouvelles annonces arrivent régulièrement.
+                  {t('Revenez bientot - de nouvelles annonces arrivent regulierement.', 'Come back soon — new listings arrive regularly.', 'عد قريبا — تضاف إعلانات جديدة باستمرار.')}
                 </p>
               </div>
             </div>
@@ -164,7 +172,7 @@ const LatestServices = () => {
         {!loading && services.length > 0 && (
           <div className="text-center mt-5">
             <Link to="/homes" className="btn-view-more">
-              View All Properties
+              {t('Voir tous les biens', 'View All Properties', 'عرض كل العقارات')}
               <span className="arrow-icon">→</span>
             </Link>
           </div>

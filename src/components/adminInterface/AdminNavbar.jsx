@@ -2,10 +2,15 @@ import React, { useState, useContext } from "react";
 import { Search, User, Settings, LogOut, Menu, X, Bell } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Authcontext } from "../authentication/Auth";
+import LanguageDropdown from "../common/LanguageDropdown";
+import { useTheme } from "../common/ThemeContext";
+import { useLanguage } from "../common/LanguageContext";
 
 const AdminNavbar = ({ onSearchChange, searchQuery = "" }) => {
   const navigate = useNavigate();
   const { logout } = useContext(Authcontext);
+  const { darkMode, toggleDarkMode } = useTheme();
+  const { t } = useLanguage();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -47,6 +52,7 @@ const AdminNavbar = ({ onSearchChange, searchQuery = "" }) => {
               <input
                 type="text"
                 placeholder="Rechercher par nom, localisation, type..."
+                placeholder={t("Rechercher par nom, localisation, type...", "Search by name, location, type...", "ابحث بالاسم أو الموقع أو النوع...")}
                 value={searchQuery}
                 onChange={handleSearchChange}
                 style={styles.searchInput}
@@ -65,6 +71,24 @@ const AdminNavbar = ({ onSearchChange, searchQuery = "" }) => {
 
           {/* Navigation Items - Desktop */}
           <div style={styles.navItemsDesktop} className="nav-items-desktop">
+            <LanguageDropdown onDark className="dashboard-lang-dropdown" />
+
+            <button className="tl-icon-btn" onClick={toggleDarkMode} title={darkMode ? t("Mode clair", "Light mode", "الوضع الفاتح") : t("Mode sombre", "Dark mode", "الوضع الداكن")}>
+              {darkMode ? (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="17" height="17">
+                  <circle cx="12" cy="12" r="5" />
+                  <line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" />
+                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                  <line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" />
+                  <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="17" height="17">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+              )}
+            </button>
+
             {/* Notifications */}
             <button style={styles.iconButton} className="icon-btn">
               <Bell size={20} />
@@ -111,7 +135,7 @@ const AdminNavbar = ({ onSearchChange, searchQuery = "" }) => {
                       onClick={() => navigate("/admin/settings")}
                     >
                       <Settings size={18} />
-                      <span>Paramètres</span>
+                      <span>{t("Paramètres", "Settings", "الإعدادات")}</span>
                     </button>
 
                     <div style={styles.dropdownDivider}></div>
@@ -122,7 +146,7 @@ const AdminNavbar = ({ onSearchChange, searchQuery = "" }) => {
                       onClick={handleLogout}
                     >
                       <LogOut size={18} />
-                      <span>Déconnexion</span>
+                      <span>{t("Déconnexion", "Sign out", "تسجيل الخروج")}</span>
                     </button>
                   </div>
                 </>
@@ -146,7 +170,7 @@ const AdminNavbar = ({ onSearchChange, searchQuery = "" }) => {
             <Search style={styles.searchIcon} />
             <input
               type="text"
-              placeholder="Rechercher..."
+              placeholder={t("Rechercher...", "Search...", "ابحث...")}
               value={searchQuery}
               onChange={handleSearchChange}
               style={styles.searchInput}
@@ -181,13 +205,36 @@ const AdminNavbar = ({ onSearchChange, searchQuery = "" }) => {
 
               <button style={styles.mobileMenuItem} className="mobile-item">
                 <Bell size={20} />
-                <span>Notifications</span>
+                <span>{t("Notifications", "Notifications", "الإشعارات")}</span>
                 <span style={styles.mobileBadge}>3</span>
+              </button>
+
+              <div style={{ padding: "0.75rem 1rem" }}>
+                <LanguageDropdown onDark className="dashboard-lang-dropdown" />
+              </div>
+
+              <button style={styles.mobileMenuItem} className="mobile-item" onClick={toggleDarkMode}>
+                <span>
+                  {darkMode ? (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="17" height="17">
+                      <circle cx="12" cy="12" r="5" />
+                      <line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" />
+                      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                      <line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" />
+                      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="17" height="17">
+                      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                    </svg>
+                  )}
+                </span>
+                <span>{darkMode ? t("Mode clair", "Light mode", "الوضع الفاتح") : t("Mode sombre", "Dark mode", "الوضع الداكن")}</span>
               </button>
 
               <button style={styles.mobileMenuItem} className="mobile-item">
                 <Settings size={20} />
-                <span>Paramètres</span>
+                <span>{t("Paramètres", "Settings", "الإعدادات")}</span>
               </button>
 
               <div style={styles.mobileDivider}></div>
@@ -198,7 +245,7 @@ const AdminNavbar = ({ onSearchChange, searchQuery = "" }) => {
                 onClick={handleLogout}
               >
                 <LogOut size={20} />
-                <span>Déconnexion</span>
+                <span>{t("Déconnexion", "Sign out", "تسجيل الخروج")}</span>
               </button>
             </div>
           </div>

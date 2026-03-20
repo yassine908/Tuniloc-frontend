@@ -1,0 +1,25 @@
+.lanyard-wrapper {
+  position: relative;
+  z-index: 0;
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transform: scale(1);
+  transform-origin: center;
+}
+
+/* Animation pour le fade out du badge */
+@keyframes fadeOutLanyard {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.lanyard-fade-out {
+  animation: fadeOutLanyard 0.5s ease-in-out forwards;
+}

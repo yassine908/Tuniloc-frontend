@@ -1,27 +1,33 @@
 import React, { useState, useEffect, useContext } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Authcontext } from "../authentication/Auth";
+import { useLanguage } from "../common/LanguageContext";
 import "../../css/ClientInterface/Clientsidebar.css";
 
 const ClientSidebar = ({ darkMode }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { logout } = useContext(Authcontext);
+  const { t } = useLanguage();
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [user, setUser] = useState({ name: "", email: "", role: "Client" });
+  const [user, setUser] = useState({ name: "", email: "", role: t("Client", "Client", "عميل") });
 
   useEffect(() => {
     const userInfo = localStorage.getItem("userInfo");
     if (userInfo) {
       try {
         const data = JSON.parse(userInfo);
-        setUser({ name: data.name || "Utilisateur", email: data.email || "", role: data.role || "Client" });
+        setUser({
+          name: data.name || t("Utilisateur", "User", "مستخدم"),
+          email: data.email || "",
+          role: data.role || t("Client", "Client", "عميل")
+        });
       } catch {}
     }
-  }, []);
+  }, [t]);
 
   const handleLogout = () => {
-    if (window.confirm("Êtes-vous sûr de vouloir vous déconnecter ?")) {
+    if (window.confirm(t("Etes-vous sur de vouloir vous deconnecter ?", "Are you sure you want to sign out?", "هل انت متاكد من تسجيل الخروج؟"))) {
       logout();
       navigate("/");
     }
@@ -34,11 +40,11 @@ const ClientSidebar = ({ darkMode }) => {
 
   const navGroups = [
     {
-      label: "Menu",
+      label: t("Menu", "Menu", "القائمة"),
       items: [
         {
           path: "/client/clienthomepage",
-          label: "Hébergements",
+          label: t("Hebergements", "Listings", "العقارات"),
           icon: (
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="18" height="18">
               <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" />
@@ -48,7 +54,7 @@ const ClientSidebar = ({ darkMode }) => {
         },
         {
           path: "/client/reservations",
-          label: "Réservations",
+          label: t("Reservations", "Bookings", "الحجوزات"),
           icon: (
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="18" height="18">
               <rect x="3" y="4" width="18" height="18" rx="2" />
@@ -59,7 +65,7 @@ const ClientSidebar = ({ darkMode }) => {
         },
         {
           path: "/client/favoris",
-          label: "Favoris",
+          label: t("Favoris", "Favorites", "المفضلة"),
           icon: (
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="18" height="18">
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
@@ -69,11 +75,11 @@ const ClientSidebar = ({ darkMode }) => {
       ],
     },
     {
-      label: "Compte",
+      label: t("Compte", "Account", "الحساب"),
       items: [
         {
           path: "/client/settings",
-          label: "Paramètres",
+          label: t("Parametres", "Settings", "الاعدادات"),
           icon: (
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="18" height="18">
               <circle cx="12" cy="12" r="3" />
@@ -88,7 +94,7 @@ const ClientSidebar = ({ darkMode }) => {
   return (
     <aside className={`tl-sidebar${isCollapsed ? " tl-sidebar--collapsed" : ""}${darkMode ? " tl-dark" : ""}`}>
       {/* Toggle collapse */}
-      <button className="tl-sidebar__toggle" onClick={() => setIsCollapsed(!isCollapsed)} title={isCollapsed ? "Déplier" : "Réduire"}>
+      <button className="tl-sidebar__toggle" onClick={() => setIsCollapsed(!isCollapsed)} title={isCollapsed ? t("Deplier", "Expand", "توسيع") : t("Reduire", "Collapse", "تصغير") }>
         {isCollapsed ? (
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="13" height="13">
             <polyline points="9 18 15 12 9 6" />
@@ -140,9 +146,9 @@ const ClientSidebar = ({ darkMode }) => {
       <div className="tl-sidebar__footer">
         {!isCollapsed && (
           <div className="tl-sidebar__promo" onClick={() => navigate("/client/partner-request")}>
-            <p className="tl-sidebar__promo-title">🚀 Devenir Partenaire</p>
-            <p className="tl-sidebar__promo-sub">Mettez votre logement en location sur TuniLoc</p>
-            <span className="tl-sidebar__promo-link">En savoir plus →</span>
+            <p className="tl-sidebar__promo-title">🚀 {t("Devenir partenaire", "Become partner", "كن شريكا")}</p>
+            <p className="tl-sidebar__promo-sub">{t("Mettez votre logement en location sur TuniLoc", "List your property on TuniLoc", "اعرض عقارك للايجار على تونيلوك")}</p>
+            <span className="tl-sidebar__promo-link">{t("En savoir plus", "Learn more", "اعرف المزيد")} →</span>
           </div>
         )}
 
@@ -150,12 +156,12 @@ const ClientSidebar = ({ darkMode }) => {
           <div className="tl-avatar tl-avatar--md">{getInitials(user.name)}</div>
           {!isCollapsed && (
             <div className="tl-sidebar__user-info">
-              <p className="tl-sidebar__user-name">{user.name || "Utilisateur"}</p>
+              <p className="tl-sidebar__user-name">{user.name || t("Utilisateur", "User", "مستخدم")}</p>
               <p className="tl-sidebar__user-role">{user.role}</p>
             </div>
           )}
           {!isCollapsed && (
-            <button className="tl-sidebar__logout" onClick={handleLogout} title="Déconnexion">
+            <button className="tl-sidebar__logout" onClick={handleLogout} title={t("Deconnexion", "Sign out", "تسجيل الخروج")}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="15" height="15">
                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
                 <polyline points="16 17 21 12 16 7" />

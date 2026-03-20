@@ -5,9 +5,11 @@ import {
   Settings, User, Shield, Camera, Mail, Lock,
   Eye, EyeOff, X, Check, AlertCircle, RefreshCw, Save, Info,
 } from 'lucide-react';
+import { useLanguage } from './LanguageContext';
 import '../../css/adminInetrface/AdminSettings.css';
 
 const SettingsPage = () => {
+  const { t } = useLanguage();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -36,7 +38,7 @@ const SettingsPage = () => {
       }
     } catch (error) {
       if (error.response?.status === 401) {
-        setMessage({ type: 'danger', text: 'Session expirée. Veuillez vous reconnecter.' });
+        setMessage({ type: 'danger', text: t('Session expiree. Veuillez vous reconnecter.', 'Session expired. Please sign in again.', 'انتهت الجلسة. يرجى تسجيل الدخول مجددا.') });
       }
     }
   };
@@ -58,11 +60,11 @@ const SettingsPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (formData.password && formData.password !== formData.password_confirmation) {
-      setMessage({ type: 'danger', text: 'Les mots de passe ne correspondent pas.' });
+      setMessage({ type: 'danger', text: t('Les mots de passe ne correspondent pas.', 'Passwords do not match.', 'كلمتا المرور غير متطابقتين.') });
       return;
     }
     if (formData.password && formData.password.length < 6) {
-      setMessage({ type: 'danger', text: 'Le mot de passe doit contenir au moins 6 caractères.' });
+      setMessage({ type: 'danger', text: t('Le mot de passe doit contenir au moins 6 caracteres.', 'Password must contain at least 6 characters.', 'يجب ان تحتوي كلمة المرور على 6 احرف على الاقل.') });
       return;
     }
     setLoading(true);
@@ -92,7 +94,7 @@ const SettingsPage = () => {
       const errorMsg =
         error.response?.data?.message ||
         error.response?.data?.errors?.email?.[0] ||
-        'Erreur lors de la mise à jour.';
+        t('Erreur lors de la mise a jour.', 'Error while updating.', 'حدث خطا اثناء التحديث.');
       setMessage({ type: 'danger', text: errorMsg });
     } finally {
       setLoading(false);
@@ -124,12 +126,12 @@ const SettingsPage = () => {
         <div className="st-header-left">
           <div className="st-icon-box"><Settings size={22} /></div>
           <div>
-            <h2 className="st-title">Paramètres du compte</h2>
-            <p className="st-sub">Gérez vos informations personnelles et votre sécurité </p>
+            <h2 className="st-title">{t('Parametres du compte', 'Account settings', 'اعدادات الحساب')}</h2>
+            <p className="st-sub">{t('Gerez vos informations personnelles et votre securite', 'Manage your personal information and security', 'ادِر معلوماتك الشخصية وامان حسابك')}</p>
           </div>
         </div>
         <button className="st-btn st-btn-ghost" type="button" onClick={fetchUserData}>
-          <RefreshCw size={14} /> Actualiser
+          <RefreshCw size={14} /> {t('Actualiser', 'Refresh', 'تحديث')}
         </button>
       </div>
 
@@ -151,14 +153,14 @@ const SettingsPage = () => {
           type="button"
           onClick={() => setActiveTab('profile')}
         >
-          <User size={15} /> Profil
+          <User size={15} /> {t('Profil', 'Profile', 'الملف الشخصي')}
         </button>
         <button
           className={`st-tab ${activeTab === 'security' ? 'active' : ''}`}
           type="button"
           onClick={() => setActiveTab('security')}
         >
-          <Shield size={15} /> Sécurité
+          <Shield size={15} /> {t('Securite', 'Security', 'الامان')}
         </button>
       </div>
 
@@ -175,7 +177,7 @@ const SettingsPage = () => {
               }
               <div className="st-avatar-overlay">
                 <Camera size={20} />
-                <span>Modifier</span>
+                  <span>{t('Modifier', 'Edit', 'تعديل')}</span>
               </div>
             </label>
             <input
@@ -185,9 +187,9 @@ const SettingsPage = () => {
               onChange={handleAvatarChange}
               style={{ display: 'none' }}
             />
-            <p className="st-avatar-name">{formData.name || 'Votre nom'}</p>
-            <p className="st-avatar-email">{formData.email || 'votre@email.com'}</p>
-            <p className="st-avatar-hint">JPG, PNG ou GIF Â· Max 2 Mo</p>
+            <p className="st-avatar-name">{formData.name || t('Votre nom', 'Your name', 'اسمك')}</p>
+            <p className="st-avatar-email">{formData.email || 'email@example.com'}</p>
+            <p className="st-avatar-hint">{t('JPG, PNG ou GIF - Max 2 Mo', 'JPG, PNG or GIF - Max 2 MB', 'JPG او PNG او GIF - الحد الاقصى 2MB')}</p>
           </div>
 
           {/* Form column */}
@@ -199,11 +201,11 @@ const SettingsPage = () => {
                   <div className="st-icon-box" style={{ width: 36, height: 36, borderRadius: 9, flexShrink: 0 }}>
                     <User size={16} />
                   </div>
-                  <h3>Informations personnelles</h3>
+                  <h3>{t('Informations personnelles', 'Personal information', 'المعلومات الشخصية')}</h3>
                 </div>
                 <div className="st-form-card-body">
                   <div className="st-field">
-                    <label htmlFor="name"><User size={13} /> Nom complet</label>
+                    <label htmlFor="name"><User size={13} /> {t('Nom complet', 'Full name', 'الاسم الكامل')}</label>
                     <input
                       type="text"
                       className="st-input"
@@ -212,11 +214,11 @@ const SettingsPage = () => {
                       value={formData.name}
                       onChange={handleInputChange}
                       required
-                      placeholder="Entrez votre nom"
+                      placeholder={t('Entrez votre nom', 'Enter your name', 'ادخل اسمك')}
                     />
                   </div>
                   <div className="st-field">
-                    <label htmlFor="email"><Mail size={13} /> Adresse e-mail</label>
+                    <label htmlFor="email"><Mail size={13} /> {t('Adresse e-mail', 'Email address', 'البريد الالكتروني')}</label>
                     <input
                       type="email"
                       className="st-input"
@@ -225,7 +227,7 @@ const SettingsPage = () => {
                       value={formData.email}
                       onChange={handleInputChange}
                       required
-                      placeholder="votre@email.com"
+                      placeholder="email@example.com"
                     />
                   </div>
                 </div>
@@ -238,15 +240,15 @@ const SettingsPage = () => {
                   <div className="st-icon-box" style={{ width: 36, height: 36, borderRadius: 9, flexShrink: 0 }}>
                     <Shield size={16} />
                   </div>
-                  <h3>Modifier le mot de passe</h3>
+                  <h3>{t('Modifier le mot de passe', 'Change password', 'تغيير كلمة المرور')}</h3>
                 </div>
                 <div className="st-form-card-body">
                   <div className="st-info-box">
                     <Info size={15} style={{ flexShrink: 0, marginTop: 1 }} />
-                    Laissez ces champs vides si vous ne souhaitez pas modifier votre mot de passe.
+                    {t('Laissez ces champs vides si vous ne souhaitez pas modifier votre mot de passe.', 'Leave these fields empty if you do not want to change your password.', 'اترك هذه الحقول فارغة اذا كنت لا تريد تغيير كلمة المرور.')}
                   </div>
                   <div className="st-field">
-                    <label htmlFor="current_password"><Lock size={13} /> Mot de passe actuel</label>
+                    <label htmlFor="current_password"><Lock size={13} /> {t('Mot de passe actuel', 'Current password', 'كلمة المرور الحالية')}</label>
                     <PasswordInput
                       id="current_password"
                       name="current_password"
@@ -258,7 +260,7 @@ const SettingsPage = () => {
                   </div>
                   <div className="st-row-2">
                     <div className="st-field">
-                      <label htmlFor="password"><Lock size={13} /> Nouveau mot de passe</label>
+                      <label htmlFor="password"><Lock size={13} /> {t('Nouveau mot de passe', 'New password', 'كلمة المرور الجديدة')}</label>
                       <PasswordInput
                         id="password"
                         name="password"
@@ -267,10 +269,10 @@ const SettingsPage = () => {
                         show={showPass.new}
                         onToggle={() => setShowPass(p => ({ ...p, new: !p.new }))}
                       />
-                      <p className="st-input-hint">Minimum 6 caractÃ¨res</p>
+                      <p className="st-input-hint">{t('Minimum 6 caracteres', 'Minimum 6 characters', '6 احرف على الاقل')}</p>
                     </div>
                     <div className="st-field">
-                      <label htmlFor="password_confirmation"><Check size={13} /> Confirmer le mot de passe</label>
+                      <label htmlFor="password_confirmation"><Check size={13} /> {t('Confirmer le mot de passe', 'Confirm password', 'تاكيد كلمة المرور')}</label>
                       <PasswordInput
                         id="password_confirmation"
                         name="password_confirmation"
@@ -292,12 +294,12 @@ const SettingsPage = () => {
                 onClick={fetchUserData}
                 disabled={loading}
               >
-                <X size={14} /> Annuler
+                <X size={14} /> {t('Annuler', 'Cancel', 'الغاء')}
               </button>
               <button type="submit" className="st-btn st-btn-primary" disabled={loading}>
                 {loading
-                  ? <><div className="st-spinner" /> Enregistrement...</>
-                  : <><Save size={14} /> Enregistrer</>
+                  ? <><div className="st-spinner" /> {t('Enregistrement...', 'Saving...', 'جار الحفظ...')}</>
+                  : <><Save size={14} /> {t('Enregistrer', 'Save', 'حفظ')}</>
                 }
               </button>
             </div>

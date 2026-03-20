@@ -5,10 +5,13 @@ import "react-toastify/dist/ReactToastify.css";
 import "../../css/ClientInterface/Clientlayout.css";
 import PartnerNavbar from "./PartnerNavbar";
 import PartnerSidebar from "./PartnerSidebar";
+import { useTheme } from "../common/ThemeContext";
 
 function PartnerLayout() {
+  const { darkMode } = useTheme();
+
   return (
-    <div className="tl-root">
+    <div className={`tl-root${darkMode ? " tl-dark" : ""}`}>
       <PartnerNavbar />
       <div className="tl-body">
         <PartnerSidebar />
@@ -19,7 +22,7 @@ function PartnerLayout() {
             autoClose={2500}
             hideProgressBar={false}
             pauseOnHover
-            theme="colored"
+            theme={darkMode ? "dark" : "colored"}
           />
         </main>
       </div>

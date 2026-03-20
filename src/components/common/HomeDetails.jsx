@@ -4,6 +4,7 @@ import { apiUrl, fileUrl, token, getUser, isAuthenticated } from "./http";
 import { toast } from "react-toastify";
 import Header from "./Header";
 import Footer from "./footer";
+import SponsorsBar from "./SponsorsBar";
 import "../../css/HomeDetails.css";
 
 const HomeDetails = () => {
@@ -238,6 +239,7 @@ const HomeDetails = () => {
                         </div>
                     </div>
                 </div>
+                <SponsorsBar />
                 <Footer />
             </>
         );
@@ -259,6 +261,7 @@ const HomeDetails = () => {
                         Retour aux hébergements
                     </Link>
                 </div>
+                <SponsorsBar />
                 <Footer />
             </>
         );
@@ -990,6 +993,7 @@ const HomeDetails = () => {
                 </div>
             )}
 
+            <SponsorsBar />
             <Footer />
         </>
     );

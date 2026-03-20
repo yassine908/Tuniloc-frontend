@@ -1,7 +1,7 @@
 /* ================================================================
    PartnerNavbar.css — Styles spécifiques à la navbar partenaire
    Importé en plus de ClientNavbar.css pour les éléments propres
-   au contexte partenaire (stats bar, badge).
+   au contexte partenaire (stats bar, badge, quick action).
 ================================================================ */
 @import './Variables.css';
 
@@ -78,11 +78,84 @@
   flex-shrink: 0;
 }
 
+/* ── Bouton "Ajouter un bien" (navbar) ─────────────────────────── */
+.tl-btn-add-property {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .52rem 1.2rem;
+  background: rgba(255,255,255,.18);
+  border: 1.5px solid rgba(255,255,255,.35);
+  border-radius: 99px;
+  color: #fff;
+  font-size: .82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--spring);
+  backdrop-filter: blur(8px);
+  white-space: nowrap;
+  letter-spacing: .2px;
+}
+.tl-btn-add-property:hover {
+  background: rgba(255,255,255,.32);
+  border-color: rgba(255,255,255,.6);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 22px rgba(0,0,0,.22);
+}
+.tl-btn-add-property:active {
+  transform: translateY(0);
+}
+
+/* ── Bouton "Ajouter un bien" (mobile menu) ────────────────────── */
+.tl-mobile-menu__add-btn {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  width: 100%;
+  padding: .9rem 1.1rem;
+  background: var(--c-grad-soft);
+  border: 1.5px solid var(--c-border);
+  border-radius: var(--r-md);
+  color: var(--c-primary);
+  font-weight: 700;
+  font-size: .875rem;
+  cursor: pointer;
+  transition: var(--ease);
+  margin-bottom: .375rem;
+}
+.tl-dark .tl-mobile-menu__add-btn {
+  color: var(--c-light);
+}
+.tl-mobile-menu__add-btn:hover {
+  background: rgba(50,120,224,.1);
+}
+
+/* ── Mobile menu item: active state ────────────────────────────── */
+.tl-mobile-menu__item--active {
+  background: var(--c-grad-soft);
+  color: var(--c-primary);
+  font-weight: 700;
+}
+.tl-dark .tl-mobile-menu__item--active {
+  color: var(--c-light);
+}
+.tl-mobile-menu__active-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c-light);
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
 /* ── Responsive ────────────────────────────────────────────────── */
 @media (max-width: 1200px) {
   .tl-stats-bar__label { display: none; }
   .tl-stats-bar { gap: .55rem; padding: .5rem .875rem; }
+  .tl-btn-add-property span { display: none; }
+  .tl-btn-add-property { padding: .52rem .65rem; }
 }
 @media (max-width: 920px) {
   .tl-stats-bar { display: none; }
+  .tl-btn-add-property { display: none; }
 }

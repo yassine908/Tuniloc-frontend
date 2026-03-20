@@ -1,9 +1,12 @@
 import React, { useState } from "react";
 import axios from "axios";
 import Footer from "../common/footer";
+import SponsorsBar from "../common/SponsorsBar";
 import Header from "../common/Header";
+import { useLanguage } from "../common/LanguageContext";
 
 function ContactPage() {
+    const { t } = useLanguage();
     const [formData, setFormData] = useState({
         name: '',
         email: '',
@@ -56,7 +59,7 @@ function ContactPage() {
             } else if (err.response?.data?.message) {
                 setError(err.response.data.message);
             } else {
-                setError("Something went wrong. Please try again later.");
+                setError(t("Une erreur est survenue. Veuillez reessayer plus tard.", "Something went wrong. Please try again later.", "حدث خطأ. يرجى المحاولة مرة أخرى لاحقا."));
             }
         } finally {
             setLoading(false);
@@ -90,26 +93,54 @@ function ContactPage() {
         <>
             <Header />
             
-            {/* Hero Section */}
+            {/* Hero Section — Professional & Confidential */}
             <section className="contact-hero">
                 <div className="container">
-                    <div className="text-center">
-                        <h1 className="contact-hero-title">Get In Touch</h1>
+                    <div className="text-center" style={{ position: 'relative', zIndex: 1 }}>
+                        <span className="contact-hero-badge">
+                            <i className="bi bi-shield-lock-fill"></i> {t("Securise & Confidentiel", "Secure & Confidential", "آمن وسري")}
+                        </span>
+                        <h1 className="contact-hero-title">{t("Commencons la discussion", "Let's Start a Conversation", "لنبدأ الحديث")}</h1>
                         <p className="contact-hero-description">
-                            Have questions? We'd love to hear from you. Send us a message and we'll respond as soon as possible.
+                            {t(
+                                "Que vous ayez une question sur nos services, un partenariat ou tout autre sujet, notre equipe est prete a vous repondre.",
+                                "Whether you have a question about our services, partnerships, or anything else — our team is ready to answer all your questions.",
+                                "سواء كان لديك سؤال حول خدماتنا أو الشراكات أو أي موضوع آخر، فريقنا جاهز للإجابة على جميع استفساراتك."
+                            )}
                         </p>
+                        <div className="contact-hero-trust">
+                            <div className="trust-item">
+                                <i className="bi bi-clock-history"></i>
+                                <span>{t("Reponse sous 24h", "Response within 24h", "رد خلال 24 ساعة")}</span>
+                            </div>
+                            <div className="trust-item">
+                                <i className="bi bi-lock-fill"></i>
+                                <span>{t("Donnees protegees", "Data protected", "بيانات محمية")}</span>
+                            </div>
+                            <div className="trust-item">
+                                <i className="bi bi-headset"></i>
+                                <span>{t("Support dedie", "Dedicated support", "دعم مخصص")}</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
 
-            {/* Contact Info Cards */}
+            {/* Contact Info Cards — Unified Color Scheme */}
             <section className="contact-info-section">
                 <div className="container">
                     <div className="row g-4">
-                        {contactInfo.map((item, index) => (
+                        {[
+                            { icon: 'bi-geo-alt-fill', title: t('Rendez-nous visite', 'Visit Us', 'زرنا'), info: t('Avenue Ali riahi, Kelibia, Tunisie', 'Avenue Ali riahi, Kelibia, Tunisia', 'شارع علي الرياحي، قليبية، تونس') },
+                            { icon: 'bi-envelope-fill', title: t('Ecrivez-nous', 'Email Us', 'راسلنا'), info: 'yassine.charcheri@gmail.com' },
+                            { icon: 'bi-telephone-fill', title: t('Appelez-nous', 'Call Us', 'اتصل بنا'), info: '+216 92 037 668' },
+                            { icon: 'bi-clock-fill', title: t('Horaires', 'Working Hours', 'ساعات العمل'), info: t('Lun - Sam : 9:00 - 18:00', 'Mon - Sat: 9:00 AM - 6:00 PM', 'الاثنين - السبت: 9:00 - 18:00') }
+                        ].map((item, index) => (
                             <div key={index} className="col-lg-3 col-md-6">
                                 <div className="contact-info-card">
-                                    <div className="info-icon">{item.icon}</div>
+                                    <div className="info-icon-wrap">
+                                        <i className={`bi ${item.icon}`}></i>
+                                    </div>
                                     <h3 className="info-title">{item.title}</h3>
                                     <p className="info-text">{item.info}</p>
                                 </div>
@@ -126,20 +157,20 @@ function ContactPage() {
                         {/* Left Side - Form */}
                         <div className="col-lg-7">
                             <div className="form-container">
-                                <h2 className="form-title">Send Us a Message</h2>
-                                <p className="form-subtitle">Fill out the form below and we'll get back to you shortly.</p>
+                                <h2 className="form-title">{t("Envoyez-nous un message", "Send Us a Message", "أرسل لنا رسالة")}</h2>
+                                <p className="form-subtitle">{t("Remplissez le formulaire et nous vous repondrons rapidement.", "Fill out the form below and we'll get back to you shortly.", "املأ النموذج وسنعود إليك قريبا.")}</p>
                                 
                                 {submitted && (
                                     <div className="alert alert-success success-message" role="alert">
                                         <span className="success-icon">✓</span>
-                                        <strong>Success!</strong> Your message has been sent successfully. We'll contact you soon.
+                                        <strong>{t("Succes !", "Success!", "تم بنجاح!")}</strong> {t("Votre message a ete envoye avec succes. Nous vous contacterons bientot.", "Your message has been sent successfully. We'll contact you soon.", "تم إرسال رسالتك بنجاح. سنتواصل معك قريبا.")}
                                     </div>
                                 )}
 
                                 {error && (
                                     <div className="alert alert-danger error-message" role="alert">
                                         <span className="error-icon">✗</span>
-                                        <strong>Error!</strong> {error}
+                                        <strong>{t("Erreur !", "Error!", "خطأ!")}</strong> {error}
                                     </div>
                                 )}
 
@@ -147,13 +178,13 @@ function ContactPage() {
                                     <div className="row g-3">
                                         <div className="col-md-6">
                                             <div className="form-group">
-                                                <label htmlFor="name">Full Name *</label>
+                                                <label htmlFor="name">{t("Nom complet *", "Full Name *", "الاسم الكامل *")}</label>
                                                 <input 
                                                     required 
                                                     name="name" 
                                                     id="name" 
                                                     type="text"
-                                                    placeholder="John Doe"
+                                                    placeholder={t("Jean Dupont", "John Doe", "محمد علي")}
                                                     value={formData.name}
                                                     onChange={handleChange}
                                                     disabled={loading}
@@ -163,7 +194,7 @@ function ContactPage() {
                                         
                                         <div className="col-md-6">
                                             <div className="form-group">
-                                                <label htmlFor="email">Email Address *</label>
+                                                <label htmlFor="email">{t("Adresse email *", "Email Address *", "البريد الإلكتروني *")}</label>
                                                 <input 
                                                     required 
                                                     name="email" 
@@ -179,7 +210,7 @@ function ContactPage() {
 
                                         <div className="col-md-6">
                                             <div className="form-group">
-                                                <label htmlFor="phone">Phone Number</label>
+                                                <label htmlFor="phone">{t("Numero de telephone", "Phone Number", "رقم الهاتف")}</label>
                                                 <input 
                                                     name="phone" 
                                                     id="phone" 
@@ -194,7 +225,7 @@ function ContactPage() {
 
                                         <div className="col-md-6">
                                             <div className="form-group">
-                                                <label htmlFor="subject">Subject *</label>
+                                                <label htmlFor="subject">{t("Sujet *", "Subject *", "الموضوع *")}</label>
                                                 <select 
                                                     required
                                                     name="subject" 
@@ -203,25 +234,25 @@ function ContactPage() {
                                                     onChange={handleChange}
                                                     disabled={loading}
                                                 >
-                                                    <option value="general">General Inquiry</option>
-                                                    <option value="property">Property Listing</option>
-                                                    <option value="technical_support">Technical Support</option>
-                                                    <option value="partnership">Partnership</option>
-                                                    <option value="other">Other</option>
+                                                    <option value="general">{t("Demande generale", "General Inquiry", "استفسار عام")}</option>
+                                                    <option value="property">{t("Annonce de bien", "Property Listing", "إعلان عقار")}</option>
+                                                    <option value="technical_support">{t("Support technique", "Technical Support", "دعم تقني")}</option>
+                                                    <option value="partnership">{t("Partenariat", "Partnership", "شراكة")}</option>
+                                                    <option value="other">{t("Autre", "Other", "أخرى")}</option>
                                                 </select>
                                             </div>
                                         </div>
 
                                         <div className="col-12">
                                             <div className="form-group">
-                                                <label htmlFor="message">Your Message *</label>
+                                                <label htmlFor="message">{t("Votre message *", "Your Message *", "رسالتك *")}</label>
                                                 <textarea 
                                                     required 
                                                     cols="50" 
                                                     rows="6" 
                                                     id="message" 
                                                     name="message"
-                                                    placeholder="Tell us how we can help you..."
+                                                    placeholder={t("Dites-nous comment nous pouvons vous aider...", "Tell us how we can help you...", "أخبرنا كيف يمكننا مساعدتك...")}
                                                     value={formData.message}
                                                     onChange={handleChange}
                                                     disabled={loading}
@@ -238,11 +269,11 @@ function ContactPage() {
                                         {loading ? (
                                             <>
                                                 <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                                                Sending...
+                                                {t("Envoi...", "Sending...", "جاري الإرسال...")}
                                             </>
                                         ) : (
                                             <>
-                                                Send Message
+                                                {t("Envoyer le message", "Send Message", "إرسال الرسالة")}
                                                 <span className="btn-arrow">→</span>
                                             </>
                                         )}
@@ -256,15 +287,15 @@ function ContactPage() {
                             <div className="contact-image-container">
                                 <img 
                                     src="https://images.unsplash.com/photo-1423666639041-f56000c27a9a?w=600&h=800&fit=crop" 
-                                    alt="Contact Us"
+                                    alt={t("Contactez-nous", "Contact Us", "اتصل بنا")}
                                     className="contact-image"
                                 />
                                 <div className="contact-image-overlay">
                                     <div className="overlay-content">
-                                        <h3>Need Immediate Help?</h3>
-                                        <p>Our support team is available 24/7</p>
+                                        <h3>{t("Besoin d'aide immediate ?", "Need Immediate Help?", "هل تحتاج مساعدة فورية؟")}</h3>
+                                        <p>{t("Notre equipe support est disponible 24/7", "Our support team is available 24/7", "فريق الدعم متاح 24/7")}</p>
                                         <a href="tel:+21692037668" className="call-now-btn">
-                                            📞 Call Now
+                                            <i className="bi bi-telephone-fill"></i> {t("Appelez maintenant", "Call Now", "اتصل الآن")}
                                         </a>
                                     </div>
                                 </div>
@@ -274,24 +305,57 @@ function ContactPage() {
                 </div>
             </section>
 
-            {/* Map Section */}
+            {/* Map Section — Enhanced with side info */}
             <section className="map-section">
                 <div className="container">
-                    <h2 className="text-center mb-4">Find Us Here</h2>
-                    <div className="map-container">
-                        <iframe 
-                            src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d2257.7138162617557!2d11.092975607416605!3d36.84512240962195!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sfr!2stn!4v1763589405400!5m2!1sfr!2stn" 
-                            width="100%" 
-                            height="450" 
-                            style={{border:0}}
-                            allowFullScreen="" 
-                            loading="lazy"
-                            title="TuniLoc Location"
-                        />
+                    <div className="text-center mb-5">
+                        <span className="map-section-tag">{t("Notre localisation", "Our Location", "موقعنا")}</span>
+                        <h2>{t("Retrouvez-nous ici", "Find Us Here", "اعثر علينا هنا")}</h2>
+                        <p className="map-section-desc">{t("Visitez notre bureau ou contactez-nous en ligne - nous sommes toujours la pour vous aider.", "Visit our office or reach out online — we're always happy to help.", "زر مكتبنا أو تواصل معنا عبر الإنترنت — يسعدنا دائما مساعدتك.")}</p>
+                    </div>
+                    <div className="map-enhanced-grid">
+                        <div className="map-side-info">
+                            <div className="map-side-card">
+                                <i className="bi bi-building"></i>
+                                <div>
+                                    <strong>{t("Bureau principal", "Main Office", "المكتب الرئيسي")}</strong>
+                                    <span>{t("Avenue Ali riahi, Kelibia, Tunisie", "Avenue Ali riahi, Kelibia, Tunisia", "شارع علي الرياحي، قليبية، تونس")}</span>
+                                </div>
+                            </div>
+                            <div className="map-side-card">
+                                <i className="bi bi-telephone-inbound-fill"></i>
+                                <div>
+                                    <strong>{t("Telephone", "Phone", "الهاتف")}</strong>
+                                    <span>+216 92 037 668</span>
+                                </div>
+                            </div>
+                            <div className="map-side-card">
+                                <i className="bi bi-envelope-open-fill"></i>
+                                <div>
+                                    <strong>{t("Email", "Email", "البريد الإلكتروني")}</strong>
+                                    <span>yassine.charcheri@gmail.com</span>
+                                </div>
+                            </div>
+                            <a href="https://maps.google.com/?q=36.8451,11.0930" target="_blank" rel="noreferrer" className="map-directions-btn">
+                                <i className="bi bi-sign-turn-right-fill"></i> {t("Itineraire", "Get Directions", "الاتجاهات")}
+                            </a>
+                        </div>
+                        <div className="map-container">
+                            <iframe 
+                                src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d2257.7138162617557!2d11.092975607416605!3d36.84512240962195!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sfr!2stn!4v1763589405400!5m2!1sfr!2stn" 
+                                width="100%" 
+                                height="100%" 
+                                style={{border:0}}
+                                allowFullScreen="" 
+                                loading="lazy"
+                                title="TuniLoc Location"
+                            />
+                        </div>
                     </div>
                 </div>
             </section>
             
+            <SponsorsBar />
             <Footer />
         </>
     );

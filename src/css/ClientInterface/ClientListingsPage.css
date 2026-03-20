@@ -1,7 +1,7 @@
 /* ================================================================
    ClientListingsPage.css  —  Client listings with search + carousel
 ================================================================ */
-@import './Variables.css';
+@import './variables.css';
 
 /* ── Search header ─────────────────────────────────────────────── */
 .tl-lc-search-wrap {

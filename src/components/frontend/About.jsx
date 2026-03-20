@@ -1,19 +1,15 @@
 import React from "react";
 import Header from "../common/Header";
 import Footer from "../common/footer";
-import AboutComponent from "../common/AboutComponent";
-import Team from "./TeamComponent";
-
-
+import SponsorsBar from "../common/SponsorsBar";
+import AboutPage from "./AboutPage";
 
 function About() {
   return (
     <>
       <Header />
-      <AboutComponent/>
-      <Team />
-    
-
+      <AboutPage />
+      <SponsorsBar />
       <Footer />
     </>
   );

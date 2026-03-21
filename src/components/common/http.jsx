@@ -2,6 +2,7 @@
 
 export const apiUrl = "http://127.0.0.1:8000/api/";
 export const fileUrl = "http://127.0.0.1:8000/";
+export const reviewsFeatureEnabled = import.meta.env.VITE_ENABLE_REVIEWS === "true";
 
 /**
  * Récupère le token d'authentification de manière sécurisée

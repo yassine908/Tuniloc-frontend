@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { apiUrl, fileUrl, token, getUser, isAuthenticated } from "./http";
+import { apiUrl, fileUrl, token, getUser, isAuthenticated, reviewsFeatureEnabled } from "./http";
 import { toast } from "react-toastify";
 import Header from "./Header";
 import Footer from "./footer";
 import SponsorsBar from "./SponsorsBar";
+import SuggestedProperties from "./SuggestedProperties";
+
 import "../../css/HomeDetails.css";
 
 const HomeDetails = () => {
@@ -40,17 +42,9 @@ const HomeDetails = () => {
     const fetchHome = async () => {
         try {
             setLoading(true);
-            const res = await fetch(`${apiUrl}service-detail/${params.id}`, {
-                method: 'GET'
-            });
-
-            if (!res.ok) {
-                throw new Error('Hébergement non trouvé');
-            }
-
+            const res = await fetch(`${apiUrl}service-detail/${params.id}`, { method: 'GET' });
+            if (!res.ok) throw new Error('Hébergement non trouvé');
             const result = await res.json();
-            console.log(result);
-
             if (result.status === true) {
                 setHomeDetails(result.data);
             } else {
@@ -64,21 +58,15 @@ const HomeDetails = () => {
         }
     };
 
-    useEffect(() => {
-        fetchHome();
-    }, [params.id]);
+    useEffect(() => { fetchHome(); }, [params.id]);
 
-    // ── Fetch reviews ──
     const fetchReviews = async () => {
+        if (!reviewsFeatureEnabled) { setReviews([]); setReviewsLoading(false); return; }
         try {
             setReviewsLoading(true);
             const res = await fetch(`${apiUrl}services/${params.id}/reviews`);
             const data = await res.json();
-            if (data.status === true) {
-                setReviews(data.data || []);
-            } else {
-                setReviews([]);
-            }
+            setReviews(data.status === true ? data.data || [] : []);
         } catch {
             setReviews([]);
         } finally {
@@ -86,15 +74,13 @@ const HomeDetails = () => {
         }
     };
 
-    useEffect(() => {
-        fetchReviews();
-    }, [params.id]);
+    useEffect(() => { fetchReviews(); }, [params.id]);
 
-    // ── Submit review ──
     const handleSubmitReview = async (e) => {
         e.preventDefault();
         if (newReview.rating === 0) { toast.warning("Veuillez sélectionner une note."); return; }
         if (!newReview.comment.trim()) { toast.warning("Veuillez écrire un commentaire."); return; }
+        if (!reviewsFeatureEnabled) { toast.info("Les avis ne sont pas encore disponibles."); return; }
         const user = getUser();
         if (!user?.id) { toast.error("Vous devez être connecté."); return; }
         setSubmittingReview(true);
@@ -120,17 +106,10 @@ const HomeDetails = () => {
         }
     };
 
-    // ── Reservation helpers ──
-    const todayStr = () => {
-        const d = new Date();
-        return d.toISOString().split("T")[0];
-    };
+    const todayStr = () => new Date().toISOString().split("T")[0];
 
     const handleReserveClick = () => {
-        if (!isAuthenticated()) {
-            navigate("/auth/signin");
-            return;
-        }
+        if (!isAuthenticated()) { navigate("/auth/signin"); return; }
         const user = getUser();
         setReservationData({
             nom: user?.name || "",
@@ -144,11 +123,7 @@ const HomeDetails = () => {
         setShowReservation(true);
     };
 
-    const closeReservation = () => {
-        setShowReservation(false);
-        setReservationStep(1);
-        setFormErrors({});
-    };
+    const closeReservation = () => { setShowReservation(false); setReservationStep(1); setFormErrors({}); };
 
     const validateStep1 = () => {
         const errors = {};
@@ -167,9 +142,7 @@ const HomeDetails = () => {
         return Object.keys(errors).length === 0;
     };
 
-    const handleStep1Continue = () => {
-        if (validateStep1()) setReservationStep(2);
-    };
+    const handleStep1Continue = () => { if (validateStep1()) setReservationStep(2); };
 
     const handleConfirmReservation = async () => {
         if (!reservationData.startDate) { toast.warning("Veuillez sélectionner une date de début."); return; }
@@ -204,18 +177,12 @@ const HomeDetails = () => {
         }
     };
 
-    // Close modal on overlay click
     const handleOverlayClick = (e) => {
-        if (modalRef.current && !modalRef.current.contains(e.target)) {
-            closeReservation();
-        }
+        if (modalRef.current && !modalRef.current.contains(e.target)) closeReservation();
     };
+
     const translateType = (type) => {
-        const translations = {
-            apartment: "Appartement",
-            house: "Maison",
-            villa: "Villa",
-        };
+        const translations = { apartment: "Appartement", house: "Maison", villa: "Villa" };
         return translations[type] || type;
     };
 
@@ -245,20 +212,16 @@ const HomeDetails = () => {
         );
     }
 
-    // Error state
     if (error || !homeDetails) {
         return (
             <>
                 <Header />
                 <div className="hdp-error-state">
-                    <div className="hdp-error-icon">
-                        <i className="bi bi-house-x"></i>
-                    </div>
+                    <div className="hdp-error-icon"><i className="bi bi-house-x"></i></div>
                     <h2>Hébergement introuvable</h2>
                     <p>L'hébergement que vous recherchez n'existe pas ou a été supprimé.</p>
                     <Link to="/homes" className="hdp-back-btn">
-                        <i className="bi bi-arrow-left"></i>
-                        Retour aux hébergements
+                        <i className="bi bi-arrow-left"></i> Retour aux hébergements
                     </Link>
                 </div>
                 <SponsorsBar />
@@ -275,9 +238,7 @@ const HomeDetails = () => {
     const availBadge = homeDetails.availability === 'available'
         ? <span className="hdp-badge hdp-badge-available"><i className="bi bi-check-circle-fill"></i> Disponible</span>
         : <span className="hdp-badge hdp-badge-reserved">
-            {isReservedService
-                ? reservedDateStr ? `📅 Dès le ${reservedDateStr}` : "🔒 Réservé"
-                : "✗ Indisponible"}
+            {isReservedService ? (reservedDateStr ? `📅 Dès le ${reservedDateStr}` : "🔒 Réservé") : "✗ Indisponible"}
           </span>;
 
     return (
@@ -290,8 +251,7 @@ const HomeDetails = () => {
                 <div className="hdp-breadcrumb">
                     <div className="container">
                         <Link to="/homes" className="hdp-back-link">
-                            <i className="bi bi-arrow-left"></i>
-                            Retour aux hébergements
+                            <i className="bi bi-arrow-left"></i> Retour aux hébergements
                         </Link>
                         <span className="hdp-bc-sep">/</span>
                         <span className="hdp-bc-current">{homeDetails.title}</span>
@@ -318,9 +278,7 @@ const HomeDetails = () => {
                         return (
                             <div className="hdp-hero-image">
                                 <img className="hdp-hero-img" src={`${fileUrl}uploads/services/large/${imgs[0].name}`}
-                                    alt={homeDetails.title}
-                                    onClick={() => openLightbox(0)}
-                                    style={{ cursor: 'pointer' }}
+                                    alt={homeDetails.title} onClick={() => openLightbox(0)} style={{ cursor: 'pointer' }}
                                     onError={e => { e.target.src = 'https://placehold.co/1200x520/0A3D62/ffffff?text=No+Image'; }} />
                                 <div className="hdp-hero-badges">
                                     <span className="hdp-badge hdp-badge-type">{translateType(homeDetails.type)}</span>
@@ -345,7 +303,6 @@ const HomeDetails = () => {
                             </div>
                         );
                     }
-                    // 4+ images: Airbnb grid
                     return (
                         <div className="hdp-gallery-airbnb">
                             <div className="hdp-gallery-main" onClick={() => openLightbox(0)}>
@@ -357,9 +314,7 @@ const HomeDetails = () => {
                                     <div key={img.id} className="hdp-gallery-cell" onClick={() => openLightbox(i + 1)}>
                                         <img src={`${fileUrl}uploads/services/large/${img.name}`} alt={`Photo ${i + 2}`}
                                             onError={e => { e.target.src = 'https://placehold.co/800x600/e2e8f0/94a3b8?text=Photo'; }} />
-                                        {i === 3 && count > 5 && (
-                                            <div className="hdp-gallery-more">+{count - 5} photos</div>
-                                        )}
+                                        {i === 3 && count > 5 && <div className="hdp-gallery-more">+{count - 5} photos</div>}
                                     </div>
                                 ))}
                             </div>
@@ -372,8 +327,7 @@ const HomeDetails = () => {
                             </button>
                         </div>
                     );
-                })()
-                }
+                })()}
                 </div>
 
                 {/* Quick Stats Bar */}
@@ -436,15 +390,17 @@ const HomeDetails = () => {
                 <div className="container">
                     <div className="hdp-layout">
 
-                        {/* Main content */}
+                        {/* ── Main content ── */}
                         <div className="hdp-main">
                             <div className="hdp-info-card">
                                 <div className="hdp-title-row">
-                                    <h1 className="hdp-property-title">{homeDetails.title}</h1>
-                                    <p className="hdp-location">
-                                        <i className="bi bi-geo-alt-fill"></i>
-                                        {homeDetails.localisation}
-                                    </p>
+                                    <div className="hdp-title-row-left">
+                                        <h1 className="hdp-property-title">{homeDetails.title}</h1>
+                                        <p className="hdp-location">
+                                            <i className="bi bi-geo-alt-fill"></i>
+                                            {homeDetails.localisation}
+                                        </p>
+                                    </div>
                                 </div>
 
                                 {homeDetails.short_description && (
@@ -463,76 +419,7 @@ const HomeDetails = () => {
                                     </div>
                                 )}
 
-                                <div className="hdp-section">
-                                    <h3 className="hdp-section-title">
-                                        <span className="hdp-section-icon"><i className="bi bi-grid-3x3-gap-fill"></i></span>
-                                        Caractéristiques
-                                    </h3>
-                                    <div className="hdp-features-grid">
-                                        <div className="hdp-feature-item">
-                                            <div className="hdp-feature-icon hdp-fi--blue">
-                                                <i className="bi bi-house-door-fill"></i>
-                                            </div>
-                                            <div className="hdp-feature-text">
-                                                <span className="hdp-feature-label">Type de bien</span>
-                                                <span className="hdp-feature-value">{translateType(homeDetails.type)}</span>
-                                            </div>
-                                        </div>
-                                        <div className="hdp-feature-item">
-                                            <div className="hdp-feature-icon hdp-fi--teal">
-                                                <i className="bi bi-geo-alt-fill"></i>
-                                            </div>
-                                            <div className="hdp-feature-text">
-                                                <span className="hdp-feature-label">Localisation</span>
-                                                <span className="hdp-feature-value">{homeDetails.localisation}</span>
-                                            </div>
-                                        </div>
-                                        <div className="hdp-feature-item">
-                                            <div className="hdp-feature-icon hdp-fi--gold">
-                                                <i className="bi bi-cash-coin"></i>
-                                            </div>
-                                            <div className="hdp-feature-text">
-                                                <span className="hdp-feature-label">Loyer mensuel</span>
-                                                <span className="hdp-feature-value hdp-feature-value--price">{homeDetails.price} DT</span>
-                                            </div>
-                                        </div>
-                                        <div className="hdp-feature-item">
-                                            <div className={`hdp-feature-icon ${homeDetails.availability === 'available' ? 'hdp-fi--green' : 'hdp-fi--amber'}`}>
-                                                <i className={`bi ${homeDetails.availability === 'available' ? 'bi-check-circle-fill' : isReservedService ? 'bi-lock-fill' : 'bi-x-circle-fill'}`}></i>
-                                            </div>
-                                            <div className="hdp-feature-text">
-                                                <span className="hdp-feature-label">Disponibilité</span>
-                                                <span className={`hdp-feature-value ${homeDetails.availability === 'available' ? 'hdp-available' : isReservedService ? 'hdp-reserved' : 'hdp-unavailable'}`}>
-                                                    {homeDetails.availability === 'available'
-                                                        ? 'Disponible'
-                                                        : isReservedService
-                                                            ? reservedDateStr ? `Dès le ${reservedDateStr}` : 'Réservé'
-                                                            : 'Indisponible'}
-                                                </span>
-                                            </div>
-                                        </div>
-                                        {(homeDetails.images?.length ?? 0) > 0 && (
-                                            <div className="hdp-feature-item">
-                                                <div className="hdp-feature-icon hdp-fi--purple">
-                                                    <i className="bi bi-images"></i>
-                                                </div>
-                                                <div className="hdp-feature-text">
-                                                    <span className="hdp-feature-label">Galerie photos</span>
-                                                    <span className="hdp-feature-value">{homeDetails.images.length} photo{homeDetails.images.length > 1 ? 's' : ''}</span>
-                                                </div>
-                                            </div>
-                                        )}
-                                        <div className="hdp-feature-item">
-                                            <div className="hdp-feature-icon hdp-fi--slate">
-                                                <i className="bi bi-hash"></i>
-                                            </div>
-                                            <div className="hdp-feature-text">
-                                                <span className="hdp-feature-label">Référence</span>
-                                                <span className="hdp-feature-value">TL-{String(homeDetails.id || '').padStart(4, '0')}</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
+                                {/* ✅ SECTION CARACTÉRISTIQUES SUPPRIMÉE */}
                             </div>
 
                             {/* ── Host / Publisher section ── */}
@@ -582,6 +469,16 @@ const HomeDetails = () => {
                                                 <span>Répond rapidement</span>
                                             </div>
                                         </div>
+                                        {/* ✅ BOUTON "VOIR LE PROFIL" AJOUTÉ */}
+                                        {isPartner && host?.id && (
+                                            <div className="hdp-host-profile-btn-wrap">
+                                                <Link to={`/partner/${host.id}`} className="hdp-host-profile-btn">
+                                                    <i className="bi bi-person-circle"></i>
+                                                    Voir le profil
+                                                    <i className="bi bi-arrow-right"></i>
+                                                </Link>
+                                            </div>
+                                        )}
                                     </div>
                                 );
                             })()}
@@ -596,7 +493,6 @@ const HomeDetails = () => {
                                     )}
                                 </h3>
 
-                                {/* Average rating summary */}
                                 {!reviewsLoading && reviews.length > 0 && (() => {
                                     const avg = reviews.reduce((s, r) => s + (r.rating || 0), 0) / reviews.length;
                                     return (
@@ -614,7 +510,6 @@ const HomeDetails = () => {
                                     );
                                 })()}
 
-                                {/* Reviews list */}
                                 {reviewsLoading ? (
                                     <div className="hdp-reviews-loading">
                                         {[1,2].map(i => (
@@ -662,7 +557,6 @@ const HomeDetails = () => {
                                     </div>
                                 )}
 
-                                {/* Add review form */}
                                 <div className="hdp-reviews-form-wrap">
                                     {isAuthenticated() ? (
                                         <form className="hdp-reviews-form" onSubmit={handleSubmitReview}>
@@ -671,9 +565,7 @@ const HomeDetails = () => {
                                                 <span className="hdp-star-picker-label">Votre note :</span>
                                                 <div className="hdp-star-picker-stars">
                                                     {[1,2,3,4,5].map(s => (
-                                                        <button
-                                                            key={s}
-                                                            type="button"
+                                                        <button key={s} type="button"
                                                             className={`hdp-star-btn ${s <= (hoverRating || newReview.rating) ? 'hdp-star-btn--active' : ''}`}
                                                             onMouseEnter={() => setHoverRating(s)}
                                                             onMouseLeave={() => setHoverRating(0)}
@@ -684,23 +576,15 @@ const HomeDetails = () => {
                                                     ))}
                                                 </div>
                                             </div>
-                                            <textarea
-                                                className="hdp-reviews-textarea"
-                                                rows={4}
+                                            <textarea className="hdp-reviews-textarea" rows={4}
                                                 placeholder="Partagez votre expérience avec cet hébergement..."
                                                 value={newReview.comment}
                                                 onChange={e => setNewReview(r => ({ ...r, comment: e.target.value }))}
                                             />
-                                            <button
-                                                type="submit"
-                                                className="hdp-reviews-submit-btn"
-                                                disabled={submittingReview}
-                                            >
-                                                {submittingReview ? (
-                                                    <><i className="bi bi-arrow-repeat hdp-spin"></i> Envoi…</>
-                                                ) : (
-                                                    <><i className="bi bi-send-fill"></i> Publier l'avis</>
-                                                )}
+                                            <button type="submit" className="hdp-reviews-submit-btn" disabled={submittingReview}>
+                                                {submittingReview
+                                                    ? <><i className="bi bi-arrow-repeat hdp-spin"></i> Envoi…</>
+                                                    : <><i className="bi bi-send-fill"></i> Publier l'avis</>}
                                             </button>
                                         </form>
                                     ) : (
@@ -716,8 +600,10 @@ const HomeDetails = () => {
                             </div>
                         </div>
 
-                        {/* Sidebar */}
+                        {/* ── Sidebar ── */}
                         <div className="hdp-sidebar">
+
+                            {/* Carte réservation principale */}
                             <div className="hdp-reservation-card">
                                 <div className="hdp-res-header">
                                     <div className="hdp-res-price">
@@ -728,10 +614,7 @@ const HomeDetails = () => {
                                 <div className="hdp-res-body">
                                     {homeDetails.availability === 'available' ? (
                                         <>
-                                            <button
-                                                className="hdp-btn-reserve"
-                                                onClick={handleReserveClick}
-                                            >
+                                            <button className="hdp-btn-reserve" onClick={handleReserveClick}>
                                                 <i className="bi bi-calendar-check-fill"></i>
                                                 Réserver maintenant
                                             </button>
@@ -776,11 +659,72 @@ const HomeDetails = () => {
                                     </div>
                                 </div>
                             </div>
+
+                            {/* ✅ 2ÈME CARTE SIDEBAR — Infos rapides sur le bien */}
+                            <div className="hdp-sidebar-info-card">
+                                <h4 className="hdp-sidebar-info-title">
+                                    <i className="bi bi-info-circle-fill"></i>
+                                    Infos rapides
+                                </h4>
+                                <ul className="hdp-sidebar-info-list">
+                                    <li className="hdp-sidebar-info-item">
+                                        <span className="hdp-sidebar-info-icon hdp-fi--blue">
+                                            <i className="bi bi-house-door-fill"></i>
+                                        </span>
+                                        <span className="hdp-sidebar-info-label">Type</span>
+                                        <span className="hdp-sidebar-info-val">{translateType(homeDetails.type)}</span>
+                                    </li>
+                                    <li className="hdp-sidebar-info-item">
+                                        <span className="hdp-sidebar-info-icon hdp-fi--teal">
+                                            <i className="bi bi-geo-alt-fill"></i>
+                                        </span>
+                                        <span className="hdp-sidebar-info-label">Localisation</span>
+                                        <span className="hdp-sidebar-info-val">{homeDetails.localisation}</span>
+                                    </li>
+                                    <li className="hdp-sidebar-info-item">
+                                        <span className="hdp-sidebar-info-icon hdp-fi--gold">
+                                            <i className="bi bi-cash-coin"></i>
+                                        </span>
+                                        <span className="hdp-sidebar-info-label">Loyer / mois</span>
+                                        <span className="hdp-sidebar-info-val hdp-sidebar-info-val--price">{homeDetails.price} DT</span>
+                                    </li>
+                                    <li className="hdp-sidebar-info-item">
+                                        <span className={`hdp-sidebar-info-icon ${homeDetails.availability === 'available' ? 'hdp-fi--green' : 'hdp-fi--amber'}`}>
+                                            <i className={`bi ${homeDetails.availability === 'available' ? 'bi-check-circle-fill' : 'bi-lock-fill'}`}></i>
+                                        </span>
+                                        <span className="hdp-sidebar-info-label">Disponibilité</span>
+                                        <span className={`hdp-sidebar-info-val ${homeDetails.availability === 'available' ? 'hdp-available' : 'hdp-reserved'}`}>
+                                            {homeDetails.availability === 'available' ? 'Disponible'
+                                                : reservedDateStr ? `Dès le ${reservedDateStr}` : 'Réservé'}
+                                        </span>
+                                    </li>
+                                    {(homeDetails.images?.length ?? 0) > 0 && (
+                                        <li className="hdp-sidebar-info-item">
+                                            <span className="hdp-sidebar-info-icon hdp-fi--purple">
+                                                <i className="bi bi-images"></i>
+                                            </span>
+                                            <span className="hdp-sidebar-info-label">Photos</span>
+                                            <span className="hdp-sidebar-info-val">{homeDetails.images.length} photo{homeDetails.images.length > 1 ? 's' : ''}</span>
+                                        </li>
+                                    )}
+                                    <li className="hdp-sidebar-info-item">
+                                        <span className="hdp-sidebar-info-icon hdp-fi--slate">
+                                            <i className="bi bi-hash"></i>
+                                        </span>
+                                        <span className="hdp-sidebar-info-label">Référence</span>
+                                        <span className="hdp-sidebar-info-val">TL-{String(homeDetails.id || '').padStart(4, '0')}</span>
+                                    </li>
+                                </ul>
+                            </div>
+
                         </div>
+                        {/* end sidebar */}
 
                     </div>
                 </div>
+
             </div>
+            {/* end hdp-page */}
 
             {/* Lightbox */}
             {lightbox.open && (() => {
@@ -800,16 +744,12 @@ const HomeDetails = () => {
                         {total > 1 && (
                             <div className="hdp-lb-thumbs" onClick={e => e.stopPropagation()}>
                                 {imgs.map((img, i) => (
-                                    <div
-                                        key={img.id}
+                                    <div key={img.id}
                                         className={`hdp-lb-thumb${i === lightbox.index ? ' hdp-lb-thumb--active' : ''}`}
                                         onClick={() => setLightbox(lb => ({ ...lb, index: i }))}
                                     >
-                                        <img
-                                            src={`${fileUrl}uploads/services/small/${img.name}`}
-                                            alt={`Miniature ${i + 1}`}
-                                            onError={e => { e.target.src = 'https://placehold.co/100x70/0A3D62/ffffff?text=P'; }}
-                                        />
+                                        <img src={`${fileUrl}uploads/services/small/${img.name}`} alt={`Miniature ${i + 1}`}
+                                            onError={e => { e.target.src = 'https://placehold.co/100x70/0A3D62/ffffff?text=P'; }} />
                                     </div>
                                 ))}
                             </div>
@@ -817,12 +757,12 @@ const HomeDetails = () => {
                     </div>
                 );
             })()}
+            <SuggestedProperties serviceId={params.id} currentPath="/home" />
 
             {/* ── Reservation Wizard Modal ── */}
             {showReservation && (
                 <div className="hdp-modal-overlay" onClick={handleOverlayClick}>
                     <div className="hdp-modal" ref={modalRef}>
-                        {/* Header */}
                         <div className="hdp-modal-header">
                             <div className="hdp-modal-header-left">
                                 <i className="bi bi-calendar-check-fill"></i>
@@ -832,8 +772,6 @@ const HomeDetails = () => {
                                 <i className="bi bi-x-lg"></i>
                             </button>
                         </div>
-
-                        {/* Steps indicator */}
                         <div className="hdp-modal-steps">
                             <div className={`hdp-modal-step ${reservationStep >= 1 ? 'hdp-modal-step--active' : ''}`}>
                                 <div className="hdp-modal-step-dot">1</div>
@@ -845,100 +783,57 @@ const HomeDetails = () => {
                                 <span>Date &amp; Durée</span>
                             </div>
                         </div>
-
-                        {/* Body */}
                         <div className="hdp-modal-body">
                             {reservationStep === 1 && (
                                 <div className="hdp-modal-step-content">
-                                    <p className="hdp-modal-step-desc">
-                                        Vérifiez ou complétez vos informations de contact.
-                                    </p>
+                                    <p className="hdp-modal-step-desc">Vérifiez ou complétez vos informations de contact.</p>
                                     <div className="hdp-modal-field">
-                                        <label className="hdp-modal-label">
-                                            <i className="bi bi-person-fill"></i> Nom complet
-                                        </label>
-                                        <input
-                                            type="text"
-                                            className={`hdp-modal-input ${formErrors.nom ? 'hdp-modal-input--error' : ''}`}
-                                            placeholder="Votre nom complet"
-                                            value={reservationData.nom}
-                                            onChange={e => setReservationData(d => ({ ...d, nom: e.target.value }))}
-                                        />
+                                        <label className="hdp-modal-label"><i className="bi bi-person-fill"></i> Nom complet</label>
+                                        <input type="text" className={`hdp-modal-input ${formErrors.nom ? 'hdp-modal-input--error' : ''}`}
+                                            placeholder="Votre nom complet" value={reservationData.nom}
+                                            onChange={e => setReservationData(d => ({ ...d, nom: e.target.value }))} />
                                         {formErrors.nom && <span className="hdp-modal-error">{formErrors.nom}</span>}
                                     </div>
                                     <div className="hdp-modal-field">
-                                        <label className="hdp-modal-label">
-                                            <i className="bi bi-envelope-fill"></i> Adresse email
-                                        </label>
-                                        <input
-                                            type="email"
-                                            className={`hdp-modal-input ${formErrors.email ? 'hdp-modal-input--error' : ''}`}
-                                            placeholder="votre@email.com"
-                                            value={reservationData.email}
-                                            onChange={e => setReservationData(d => ({ ...d, email: e.target.value }))}
-                                        />
+                                        <label className="hdp-modal-label"><i className="bi bi-envelope-fill"></i> Adresse email</label>
+                                        <input type="email" className={`hdp-modal-input ${formErrors.email ? 'hdp-modal-input--error' : ''}`}
+                                            placeholder="votre@email.com" value={reservationData.email}
+                                            onChange={e => setReservationData(d => ({ ...d, email: e.target.value }))} />
                                         {formErrors.email && <span className="hdp-modal-error">{formErrors.email}</span>}
                                     </div>
                                     <div className="hdp-modal-field">
-                                        <label className="hdp-modal-label">
-                                            <i className="bi bi-telephone-fill"></i> Numéro de téléphone
-                                        </label>
-                                        <input
-                                            type="tel"
-                                            className={`hdp-modal-input ${formErrors.telephone ? 'hdp-modal-input--error' : ''}`}
-                                            placeholder="+216 XX XXX XXX"
-                                            value={reservationData.telephone}
-                                            onChange={e => setReservationData(d => ({ ...d, telephone: e.target.value }))}
-                                        />
+                                        <label className="hdp-modal-label"><i className="bi bi-telephone-fill"></i> Numéro de téléphone</label>
+                                        <input type="tel" className={`hdp-modal-input ${formErrors.telephone ? 'hdp-modal-input--error' : ''}`}
+                                            placeholder="+216 XX XXX XXX" value={reservationData.telephone}
+                                            onChange={e => setReservationData(d => ({ ...d, telephone: e.target.value }))} />
                                         {formErrors.telephone && <span className="hdp-modal-error">{formErrors.telephone}</span>}
                                     </div>
                                 </div>
                             )}
-
                             {reservationStep === 2 && (
                                 <div className="hdp-modal-step-content">
-                                    <p className="hdp-modal-step-desc">
-                                        Choisissez la date de début et la durée de votre location.
-                                    </p>
+                                    <p className="hdp-modal-step-desc">Choisissez la date de début et la durée de votre location.</p>
                                     <div className="hdp-modal-field">
-                                        <label className="hdp-modal-label">
-                                            <i className="bi bi-calendar-event-fill"></i> Date de début
-                                        </label>
-                                        <input
-                                            type="date"
-                                            className="hdp-modal-input"
-                                            min={todayStr()}
-                                            value={reservationData.startDate}
-                                            onChange={e => setReservationData(d => ({ ...d, startDate: e.target.value }))}
-                                        />
+                                        <label className="hdp-modal-label"><i className="bi bi-calendar-event-fill"></i> Date de début</label>
+                                        <input type="date" className="hdp-modal-input" min={todayStr()} value={reservationData.startDate}
+                                            onChange={e => setReservationData(d => ({ ...d, startDate: e.target.value }))} />
                                     </div>
                                     <div className="hdp-modal-field">
-                                        <label className="hdp-modal-label">
-                                            <i className="bi bi-clock-fill"></i> Durée de location
-                                        </label>
+                                        <label className="hdp-modal-label"><i className="bi bi-clock-fill"></i> Durée de location</label>
                                         <div className="hdp-months-selector">
-                                            <button
-                                                type="button"
-                                                className="hdp-months-btn"
+                                            <button type="button" className="hdp-months-btn"
                                                 onClick={() => setReservationData(d => ({ ...d, months: Math.max(1, d.months - 1) }))}
-                                                disabled={reservationData.months <= 1}
-                                            >
+                                                disabled={reservationData.months <= 1}>
                                                 <i className="bi bi-dash-lg"></i>
                                             </button>
-                                            <span className="hdp-months-val">
-                                                {reservationData.months} mois
-                                            </span>
-                                            <button
-                                                type="button"
-                                                className="hdp-months-btn"
+                                            <span className="hdp-months-val">{reservationData.months} mois</span>
+                                            <button type="button" className="hdp-months-btn"
                                                 onClick={() => setReservationData(d => ({ ...d, months: Math.min(12, d.months + 1) }))}
-                                                disabled={reservationData.months >= 12}
-                                            >
+                                                disabled={reservationData.months >= 12}>
                                                 <i className="bi bi-plus-lg"></i>
                                             </button>
                                         </div>
                                     </div>
-                                    {/* Price recap */}
                                     <div className="hdp-modal-recap">
                                         <div className="hdp-modal-recap-row">
                                             <span>{homeDetails.price} DT × {reservationData.months} mois</span>
@@ -954,37 +849,25 @@ const HomeDetails = () => {
                                 </div>
                             )}
                         </div>
-
-                        {/* Footer buttons */}
                         <div className="hdp-modal-footer">
                             {reservationStep === 1 ? (
                                 <>
-                                    <button className="hdp-modal-btn hdp-modal-btn--ghost" onClick={closeReservation}>
-                                        Annuler
-                                    </button>
+                                    <button className="hdp-modal-btn hdp-modal-btn--ghost" onClick={closeReservation}>Annuler</button>
                                     <button className="hdp-modal-btn hdp-modal-btn--primary" onClick={handleStep1Continue}>
                                         Continuer <i className="bi bi-arrow-right"></i>
                                     </button>
                                 </>
                             ) : (
                                 <>
-                                    <button
-                                        className="hdp-modal-btn hdp-modal-btn--ghost"
-                                        onClick={() => setReservationStep(1)}
-                                        disabled={submittingReservation}
-                                    >
+                                    <button className="hdp-modal-btn hdp-modal-btn--ghost"
+                                        onClick={() => setReservationStep(1)} disabled={submittingReservation}>
                                         <i className="bi bi-arrow-left"></i> Retour
                                     </button>
-                                    <button
-                                        className="hdp-modal-btn hdp-modal-btn--primary"
-                                        onClick={handleConfirmReservation}
-                                        disabled={submittingReservation}
-                                    >
-                                        {submittingReservation ? (
-                                            <><i className="bi bi-arrow-repeat hdp-spin"></i> En cours…</>
-                                        ) : (
-                                            <><i className="bi bi-calendar-check-fill"></i> Confirmer la réservation</>
-                                        )}
+                                    <button className="hdp-modal-btn hdp-modal-btn--primary"
+                                        onClick={handleConfirmReservation} disabled={submittingReservation}>
+                                        {submittingReservation
+                                            ? <><i className="bi bi-arrow-repeat hdp-spin"></i> En cours…</>
+                                            : <><i className="bi bi-calendar-check-fill"></i> Confirmer la réservation</>}
                                     </button>
                                 </>
                             )}
@@ -994,6 +877,7 @@ const HomeDetails = () => {
             )}
 
             <SponsorsBar />
+            
             <Footer />
         </>
     );

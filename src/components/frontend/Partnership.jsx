@@ -9,7 +9,7 @@ import React, {
     useState
 } from 'react';
 import gsap from 'gsap';
-import React, { useEffect, useRef, useState } from 'react';
+import '../../css/Partnership.css';
 import Footer from '../common/footer';
 import SponsorsBar from '../common/SponsorsBar';
 import Header from '../common/Header';
@@ -188,7 +188,7 @@ const CardSwap = ({
 };
 
 
-function Partnership() {
+function PartnershipLegacy() {
     const { t } = useLanguage();
 
     const heroHighlights = [
@@ -550,6 +550,8 @@ function Partnership() {
             <Footer />
         </>
     );
+  }
+
 /* ── Partner dashboard card content ─────────────────────── */
 function DashOverview() {
   return (

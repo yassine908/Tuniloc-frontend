@@ -1,0 +1,256 @@
+.sp-wrap {
+  padding: 50px 0;
+  background: #f9fafb;
+}
+
+.sp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.sp-title {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0;
+}
+
+.sp-subtitle {
+  color: #64748b;
+  margin: 0.25rem 0 0;
+  font-size: 1rem;
+}
+
+.sp-more-btn,
+.sp-view-more-btn {
+  background: #3b82f6;
+  color: white;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 50px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.25s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sp-more-btn:hover,
+.sp-view-more-btn:hover {
+  background: #2563eb;
+  transform: translateY(-2px);
+}
+
+.sp-track {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+/* Cas spécial : exactement 2 cartes → centrées */
+.sp-track.sp-track--centered {
+  grid-template-columns: repeat(2, minmax(280px, 420px));
+  justify-content: center;
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.sp-card {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  transition: all 0.22s ease;
+  text-decoration: none;
+  color: inherit;
+}
+
+.sp-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 24px rgba(0,0,0,0.12);
+}
+
+.sp-image-wrap {
+  position: relative;
+  height: 180px;
+  overflow: hidden;
+}
+
+.sp-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s;
+}
+
+.sp-card:hover .sp-image {
+  transform: scale(1.07);
+}
+
+.sp-badge {
+  position: absolute;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.sp-badge--status {
+  top: 12px;
+  right: 12px;
+}
+
+.sp-badge--best {
+  top: 12px;
+  left: 12px;
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+}
+
+.sp-badge--best i {
+  font-size: 0.7rem;
+}
+
+.sp-badge--ok {
+  background: #10b981;
+  color: white;
+}
+
+.sp-badge--ko {
+  background: #ef4444;
+  color: white;
+}
+
+.sp-body {
+  padding: 1.1rem;
+}
+
+.sp-card-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0 0 0.5rem;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.sp-location {
+  color: #64748b;
+  font-size: 0.9rem;
+  margin: 0 0 0.8rem;
+}
+
+.sp-location i {
+  margin-right: 6px;
+}
+
+.sp-price {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #0ea5e9;
+}
+
+.sp-price span {
+  font-weight: 400;
+  font-size: 0.9rem;
+  color: #64748b;
+}
+
+/* Skeleton */
+.sp-skeleton {
+  background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%);
+  background-size: 200% 100%;
+  animation: loading 1.5s infinite;
+}
+
+.sp-skeleton--image {
+  height: 180px;
+}
+
+.sp-skeleton--title {
+  height: 20px;
+  width: 80%;
+  margin-bottom: 10px;
+  border-radius: 6px;
+}
+
+.sp-skeleton--text {
+  height: 14px;
+  width: 60%;
+  margin-bottom: 12px;
+  border-radius: 6px;
+}
+
+.sp-skeleton--price {
+  height: 24px;
+  width: 50%;
+  border-radius: 6px;
+}
+
+.sp-view-more {
+  text-align: center;
+  margin-top: 2.5rem;
+}
+
+.sp-view-more-btn {
+  margin: 0 auto;
+  justify-content: center;
+  min-width: 250px;
+  border: 1px solid #bfdbfe;
+  background: linear-gradient(135deg, #2564ebc0, #1d68d8);
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.25);
+}
+
+.sp-view-more-btn:hover {
+  background: linear-gradient(135deg, #1d4ed8, #1e40af);
+  box-shadow: 0 14px 28px rgba(29, 78, 216, 0.32);
+}
+
+.sp-view-more-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 8px 18px rgba(29, 78, 216, 0.25);
+}
+
+.sp-view-more-btn i {
+  transition: transform 0.25s ease;
+}
+
+.sp-view-more-btn:hover i {
+  transform: translateY(2px);
+}
+
+.sp-view-more-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.75;
+  box-shadow: none;
+}
+
+@keyframes loading {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .sp-track,
+  .sp-track.sp-track--centered {
+    grid-template-columns: 1fr;
+  }
+
+  .sp-view-more-btn {
+    width: 100%;
+    min-width: 0;
+    max-width: 340px;
+  }
+}

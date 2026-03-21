@@ -51,7 +51,6 @@ const AdminNavbar = ({ onSearchChange, searchQuery = "" }) => {
               <Search style={styles.searchIcon} />
               <input
                 type="text"
-                placeholder="Rechercher par nom, localisation, type..."
                 placeholder={t("Rechercher par nom, localisation, type...", "Search by name, location, type...", "ابحث بالاسم أو الموقع أو النوع...")}
                 value={searchQuery}
                 onChange={handleSearchChange}

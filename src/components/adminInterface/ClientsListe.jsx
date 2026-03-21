@@ -4,6 +4,29 @@ import { apiUrl, token } from '../common/http';
 import { toast } from 'react-toastify';
 import { Users, Search, RefreshCw, Eye, Trash2, UserCheck, UserPlus } from 'lucide-react';
 import { useLanguage } from '../common/LanguageContext';
+import { resolveAvatarUrl } from '../common/profileUtils';
+
+const UserAvatar = ({ user, fallbackText }) => {
+  const [imageError, setImageError] = useState(false);
+
+  const profileImage = user.profileImageUrl || user.profile_image_url || '';
+  const avatarUrl = !imageError
+    ? (profileImage || resolveAvatarUrl(user))
+    : '';
+
+  if (avatarUrl) {
+    return (
+      <img
+        src={avatarUrl}
+        alt={user.name || fallbackText}
+        className="client-avatar-image"
+        onError={() => setImageError(true)}
+      />
+    );
+  }
+
+  return <span>{fallbackText}</span>;
+};
 
 const ClientList = () => {
   const { language, t } = useLanguage();
@@ -181,7 +204,10 @@ const ClientList = () => {
                   <td>
                     <div className="client-info">
                       <div className="client-avatar">
-                        {client.name ? client.name.charAt(0).toUpperCase() : 'U'}
+                        <UserAvatar
+                          user={client}
+                          fallbackText={client.name ? client.name.charAt(0).toUpperCase() : 'U'}
+                        />
                       </div>
                       <span className="client-name">{client.name || t('Non defini', 'Not set', 'غير محدد')}</span>
                     </div>

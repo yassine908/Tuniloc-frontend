@@ -8,6 +8,7 @@ import { Authcontext } from "../authentication/Auth";
 import LanguageDropdown from "../common/LanguageDropdown";
 import { useTheme } from "../common/ThemeContext";
 import { useLanguage } from "../common/LanguageContext";
+import { getInitials, resolveAvatarUrl } from "../common/profileUtils";
 import "../../css/ClientInterface/ClientNavbar.css";
 import "../../css/ClientInterface/PartnerNavbar.css";
 
@@ -25,8 +26,9 @@ const PartnerNavbar = () => {
   const profileRef = useRef(null);
 
   const getName    = () => (user?.name || user?.username || "Partenaire").split(" ")[0];
-  const getInitials = () => (user?.name || user?.username || "P").slice(0, 2).toUpperCase();
   const getEmail   = () => user?.email || "";
+  const avatarUrl = resolveAvatarUrl(user);
+  const initials = getInitials(user?.name || user?.username || "P", "P");
 
   const isActive = (path) =>
     location.pathname === path || location.pathname.startsWith(path + "/");
@@ -167,7 +169,9 @@ const PartnerNavbar = () => {
                 className="tl-profile-btn"
                 onClick={() => { setProfileOpen((v) => !v); setNotifOpen(false); }}
               >
-                <div className="tl-avatar tl-avatar--sm">{getInitials()}</div>
+                <div className="tl-avatar tl-avatar--sm">
+                  {avatarUrl ? <img src={avatarUrl} alt={getName()} className="tl-avatar__img" /> : initials}
+                </div>
                 <span className="tl-profile-btn__name">{getName()}</span>
                 <ChevronDown
                   size={14}
@@ -181,7 +185,9 @@ const PartnerNavbar = () => {
               {profileOpen && (
                 <div className="tl-dropdown tl-profile-dropdown">
                   <div className="tl-profile-dropdown__head">
-                    <div className="tl-avatar tl-avatar--md">{getInitials()}</div>
+                    <div className="tl-avatar tl-avatar--md">
+                      {avatarUrl ? <img src={avatarUrl} alt={getName()} className="tl-avatar__img" /> : initials}
+                    </div>
                     <div>
                       <p className="tl-profile-dropdown__name">{getName()}</p>
                       <p className="tl-profile-dropdown__email">{getEmail()}</p>
@@ -235,7 +241,9 @@ const PartnerNavbar = () => {
           <div className="tl-mobile-overlay" onClick={() => setMobileOpen(false)} />
           <div className="tl-mobile-menu">
             <div className="tl-mobile-menu__head">
-              <div className="tl-avatar tl-avatar--md">{getInitials()}</div>
+              <div className="tl-avatar tl-avatar--md">
+                {avatarUrl ? <img src={avatarUrl} alt={getName()} className="tl-avatar__img" /> : initials}
+              </div>
               <div>
                 <p className="tl-mobile-menu__name">{getName()}</p>
                 <p className="tl-mobile-menu__email">{getEmail()}</p>

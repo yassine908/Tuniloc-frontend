@@ -4,6 +4,29 @@ import '../../css/adminInetrface/ListePartnerRequest.scss';
 import { apiUrl, token } from '../common/http';
 import { toast } from 'react-toastify';
 import { useLanguage } from '../common/LanguageContext';
+import { resolveAvatarUrl } from '../common/profileUtils';
+
+const UserAvatar = ({ user, fallbackText }) => {
+  const [imageError, setImageError] = useState(false);
+
+  const profileImage = user?.profileImageUrl || user?.profile_image_url || '';
+  const avatarUrl = !imageError
+    ? (profileImage || resolveAvatarUrl(user || {}))
+    : '';
+
+  if (avatarUrl) {
+    return (
+      <img
+        src={avatarUrl}
+        alt={user?.name || fallbackText}
+        className="user-avatar-image"
+        onError={() => setImageError(true)}
+      />
+    );
+  }
+
+  return <span>{fallbackText}</span>;
+};
 
 const ListePartnerRequest = () => {
   const { language, t } = useLanguage();
@@ -370,7 +393,10 @@ const ListePartnerRequest = () => {
                   <td className="td-user">
                     <div className="user-info">
                       <div className="user-avatar">
-                        {request.user?.name?.charAt(0).toUpperCase()}
+                        <UserAvatar
+                          user={request.user}
+                          fallbackText={request.user?.name?.charAt(0).toUpperCase() || 'U'}
+                        />
                       </div>
                       <div className="user-details">
                         <strong>{request.user?.name}</strong>

@@ -15,13 +15,20 @@ import {
   Mail,
 } from "lucide-react";
 import { useLanguage } from "../common/LanguageContext";
+import { getInitials, readStoredUser, resolveAvatarUrl } from "../common/profileUtils";
 
 const AdminSidebar = ({ currentPath }) => {
   const navigate = useNavigate();
-  const { logout } = useContext(Authcontext);
+  const { user, logout } = useContext(Authcontext);
   const { t } = useLanguage();
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [activeLink, setActiveLink] = useState("dashboard");
+  const storedUser = readStoredUser();
+  const currentUser = user || storedUser || {};
+  const displayName = currentUser.name || "Admin User";
+  const displayRole = currentUser.role || t("Administrateur", "Administrator", "مدير");
+  const avatarUrl = resolveAvatarUrl(currentUser);
+  const initials = getInitials(displayName, "AD");
 
   const menuItems = [
     {
@@ -196,13 +203,13 @@ const AdminSidebar = ({ currentPath }) => {
         <div style={styles.userInfo} className="user-info">
           <div style={styles.userAvatarContainer}>
             <div style={styles.userAvatar}>
-              <span>AD</span>
+              {avatarUrl ? <img src={avatarUrl} alt={displayName} style={styles.userAvatarImage} /> : <span>{initials}</span>}
             </div>
             <div style={styles.statusIndicator} />
           </div>
           <div style={styles.userDetails}>
-            <p style={styles.userName}>Admin User</p>
-            <p style={styles.userRole}>{t("Administrateur", "Administrator", "مدير")}</p>
+            <p style={styles.userName}>{displayName}</p>
+            <p style={styles.userRole}>{displayRole}</p>
           </div>
         </div>
       )}
@@ -211,7 +218,7 @@ const AdminSidebar = ({ currentPath }) => {
         <div style={styles.userInfoCollapsed} className="user-info-collapsed">
           <div style={styles.userAvatarContainer}>
             <div style={styles.userAvatar}>
-              <span>AD</span>
+              {avatarUrl ? <img src={avatarUrl} alt={displayName} style={styles.userAvatarImage} /> : <span>{initials}</span>}
             </div>
             <div style={styles.statusIndicator} />
           </div>
@@ -396,6 +403,12 @@ const styles = {
     fontSize: "0.875rem",
     letterSpacing: "0.5px",
     boxShadow: "0 4px 12px rgba(59, 130, 246, 0.3)",
+  },
+  userAvatarImage: {
+    width: "100%",
+    height: "100%",
+    objectFit: "cover",
+    borderRadius: "inherit",
   },
   statusIndicator: {
     position: "absolute",

@@ -1,8 +1,6 @@
 // utils/generateInvoicePDF.js
 import pdfMake from "pdfmake/build/pdfmake";
-import pdfFonts from "pdfmake/build/vfs_fonts";
-
-pdfMake.vfs = pdfFonts.pdfMake ? pdfFonts.pdfMake.vfs : pdfFonts;
+import "pdfmake/build/vfs_fonts";
 
 const PRIMARY = "#0A3D62";
 const ACCENT = "#82CCDD";

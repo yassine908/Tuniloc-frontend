@@ -1,18 +1,32 @@
-import React, { useState, useContext } from "react";
+import React, { useState, useContext, useEffect } from "react";
 import { Search, User, Settings, LogOut, Menu, X, Bell } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Authcontext } from "../authentication/Auth";
 import LanguageDropdown from "../common/LanguageDropdown";
 import { useTheme } from "../common/ThemeContext";
 import { useLanguage } from "../common/LanguageContext";
+import { getInitials, readStoredUser, resolveAvatarUrl } from "../common/profileUtils";
 
 const AdminNavbar = ({ onSearchChange, searchQuery = "" }) => {
   const navigate = useNavigate();
-  const { logout } = useContext(Authcontext);
+  const { user, logout } = useContext(Authcontext);
   const { darkMode, toggleDarkMode } = useTheme();
   const { t } = useLanguage();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [avatarLoadFailed, setAvatarLoadFailed] = useState(false);
+  const storedUser = readStoredUser();
+  const currentUser = user || storedUser || {};
+  const displayName = currentUser.name || "Admin User";
+  const displayEmail = currentUser.email || "admin@tuniloc.com";
+  const displayRole = currentUser.role || "Admin";
+  const avatarUrl = resolveAvatarUrl(currentUser);
+  const showAvatarImage = Boolean(avatarUrl) && !avatarLoadFailed;
+  const initials = getInitials(displayName, "AD");
+
+  useEffect(() => {
+    setAvatarLoadFailed(false);
+  }, [avatarUrl]);
 
   const handleSearchChange = (e) => {
     const value = e.target.value;
@@ -51,7 +65,6 @@ const AdminNavbar = ({ onSearchChange, searchQuery = "" }) => {
               <Search style={styles.searchIcon} />
               <input
                 type="text"
-                placeholder="Rechercher par nom, localisation, type..."
                 placeholder={t("Rechercher par nom, localisation, type...", "Search by name, location, type...", "ابحث بالاسم أو الموقع أو النوع...")}
                 value={searchQuery}
                 onChange={handleSearchChange}
@@ -103,11 +116,11 @@ const AdminNavbar = ({ onSearchChange, searchQuery = "" }) => {
                 className="profile-btn"
               >
                 <div style={styles.profileAvatar}>
-                  <span>YB</span>
+                  {showAvatarImage ? <img src={avatarUrl} alt={displayName} style={styles.avatarImage} onError={() => setAvatarLoadFailed(true)} /> : <span>{initials}</span>}
                 </div>
                 <div style={styles.profileInfo}>
-                  <span style={styles.profileName}>Yassine B.</span>
-                  <span style={styles.profileRole}>Admin</span>
+                  <span style={styles.profileName}>{displayName}</span>
+                  <span style={styles.profileRole}>{displayRole}</span>
                 </div>
               </button>
 
@@ -120,10 +133,12 @@ const AdminNavbar = ({ onSearchChange, searchQuery = "" }) => {
                   />
                   <div style={styles.dropdownMenu} className="dropdown-animate">
                     <div style={styles.dropdownHeader}>
-                      <div style={styles.dropdownAvatar}>YB</div>
+                      <div style={styles.dropdownAvatar}>
+                        {showAvatarImage ? <img src={avatarUrl} alt={displayName} style={styles.avatarImage} onError={() => setAvatarLoadFailed(true)} /> : initials}
+                      </div>
                       <div>
-                        <p style={styles.userName}>Yassine Ben Ahmed</p>
-                        <p style={styles.userEmail}>admin@tuniloc.com</p>
+                        <p style={styles.userName}>{displayName}</p>
+                        <p style={styles.userEmail}>{displayEmail}</p>
                       </div>
                     </div>
 
@@ -194,10 +209,12 @@ const AdminNavbar = ({ onSearchChange, searchQuery = "" }) => {
           <div style={styles.mobileMenu} className="mobile-menu-animate">
             <div style={styles.mobileMenuContent}>
               <div style={styles.mobileProfile}>
-                <div style={styles.mobileAvatar}>YB</div>
+                <div style={styles.mobileAvatar}>
+                  {showAvatarImage ? <img src={avatarUrl} alt={displayName} style={styles.avatarImage} onError={() => setAvatarLoadFailed(true)} /> : initials}
+                </div>
                 <div>
-                  <p style={styles.mobileName}>Yassine Ben Ahmed</p>
-                  <p style={styles.mobileEmail}>admin@tuniloc.com</p>
+                  <p style={styles.mobileName}>{displayName}</p>
+                  <p style={styles.mobileEmail}>{displayEmail}</p>
                 </div>
               </div>
 
@@ -569,6 +586,12 @@ const styles = {
     fontWeight: "700",
     fontSize: "1rem",
     color: "white",
+  },
+  avatarImage: {
+    width: "100%",
+    height: "100%",
+    objectFit: "cover",
+    borderRadius: "inherit",
   },
   mobileName: {
     fontSize: "1rem",

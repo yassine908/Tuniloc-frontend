@@ -231,6 +231,13 @@ select {
   flex-shrink: 0;
   user-select: none;
 }
+.tl-avatar__img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+  display: block;
+}
 .tl-avatar--sm {
   width: 32px;
   height: 32px;

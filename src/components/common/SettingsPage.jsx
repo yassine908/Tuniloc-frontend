@@ -1,6 +1,8 @@
-﻿import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect, useContext } from 'react';
 import axios from 'axios';
-import { apiUrl, token, fileUrl } from './http';
+import { apiUrl, token } from './http';
+import { Authcontext } from '../authentication/Auth';
+import { extractAvatarValue, resolveAvatarUrlFromValue, readStoredUser } from './profileUtils';
 import {
   Settings, User, Shield, Camera, Mail, Lock,
   Eye, EyeOff, X, Check, AlertCircle, RefreshCw, Save, Info,
@@ -10,6 +12,7 @@ import '../../css/adminInetrface/AdminSettings.css';
 
 const SettingsPage = () => {
   const { t } = useLanguage();
+  const { user: authUser, login } = useContext(Authcontext);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -20,11 +23,30 @@ const SettingsPage = () => {
   });
   const [avatarPreview, setAvatarPreview] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [avatarUploading, setAvatarUploading] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
   const [activeTab, setActiveTab] = useState('profile');
   const [showPass, setShowPass] = useState({ current: false, new: false, confirm: false });
 
   useEffect(() => { fetchUserData(); }, []);
+
+  const syncUserSession = (profileData = {}) => {
+    const storedUser = readStoredUser() || {};
+    const merged = {
+      ...storedUser,
+      ...(authUser || {}),
+      ...profileData,
+    };
+
+    const mergedAvatar = extractAvatarValue(profileData) ?? extractAvatarValue(storedUser) ?? extractAvatarValue(authUser);
+    if (mergedAvatar) {
+      merged.avatar = mergedAvatar;
+    }
+
+    if (merged.token) {
+      login(merged);
+    }
+  };
 
   const fetchUserData = async () => {
     try {
@@ -33,9 +55,9 @@ const SettingsPage = () => {
       });
       const userData = response.data.data || response.data;
       setFormData(prev => ({ ...prev, name: userData.name || '', email: userData.email || '' }));
-      if (userData.avatar) {
-        setAvatarPreview(`${fileUrl}storage/${userData.avatar}`);
-      }
+      const avatarUrl = resolveAvatarUrlFromValue(extractAvatarValue(userData));
+      setAvatarPreview(avatarUrl || null);
+      syncUserSession(userData);
     } catch (error) {
       if (error.response?.status === 401) {
         setMessage({ type: 'danger', text: t('Session expiree. Veuillez vous reconnecter.', 'Session expired. Please sign in again.', 'انتهت الجلسة. يرجى تسجيل الدخول مجددا.') });
@@ -48,13 +70,101 @@ const SettingsPage = () => {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleAvatarChange = (e) => {
-    const file = e.target.files[0];
+  const uploadAvatar = async (file) => {
+    const headers = {
+      Authorization: `Bearer ${token()}`,
+      Accept: 'application/json',
+      'Content-Type': 'multipart/form-data',
+    };
+
+    const imageForm = new FormData();
+    imageForm.append('profileImage', file);
+
+    try {
+      return await axios.post(apiUrl + 'profile-image', imageForm, { headers });
+    } catch (uploadError) {
+      if (![404, 405].includes(uploadError?.response?.status)) {
+        throw uploadError;
+      }
+
+      const fallbackForm = new FormData();
+      fallbackForm.append('name', formData.name || authUser?.name || '');
+      fallbackForm.append('email', formData.email || authUser?.email || '');
+      fallbackForm.append('avatar', file);
+
+      const fallbackEndpoints = ['update-profile', 'admin/update-profile'];
+      let fallbackResponse = null;
+      let fallbackError = uploadError;
+
+      for (const endpoint of fallbackEndpoints) {
+        try {
+          fallbackResponse = await axios.post(apiUrl + endpoint, fallbackForm, { headers });
+          break;
+        } catch (endpointError) {
+          fallbackError = endpointError;
+          if (![404, 405].includes(endpointError?.response?.status)) {
+            throw endpointError;
+          }
+        }
+      }
+
+      if (!fallbackResponse) {
+        throw fallbackError;
+      }
+
+      return fallbackResponse;
+    }
+  };
+
+  const handleAvatarChange = async (e) => {
+    const file = e.target.files?.[0];
     if (!file) return;
-    setFormData(prev => ({ ...prev, avatar: file }));
-    const reader = new FileReader();
-    reader.onloadend = () => setAvatarPreview(reader.result);
-    reader.readAsDataURL(file);
+
+    if (!file.type.startsWith('image/')) {
+      setMessage({ type: 'danger', text: t('Veuillez choisir un fichier image valide.', 'Please choose a valid image file.', 'يرجى اختيار ملف صورة صالح.') });
+      return;
+    }
+
+    if (file.size > 4 * 1024 * 1024) {
+      setMessage({ type: 'danger', text: t('La taille maximale autorisee est 4 Mo.', 'Maximum allowed size is 4 MB.', 'الحد الاقصى المسموح هو 4 ميغابايت.') });
+      return;
+    }
+
+    const tempPreviewUrl = URL.createObjectURL(file);
+    setAvatarPreview(tempPreviewUrl);
+    setAvatarUploading(true);
+    setMessage({ type: '', text: '' });
+
+    try {
+      const response = await uploadAvatar(file);
+      const updatedUser = response.data?.data || response.data?.user || {};
+      const finalAvatar = resolveAvatarUrlFromValue(extractAvatarValue(updatedUser));
+
+      if (updatedUser && Object.keys(updatedUser).length > 0) {
+        syncUserSession(updatedUser);
+      }
+
+      setAvatarPreview(finalAvatar || tempPreviewUrl);
+      setFormData(prev => ({ ...prev, avatar: null }));
+      setMessage({
+        type: 'success',
+        text: response.data?.message || t('Photo de profil mise a jour.', 'Profile photo updated.', 'تم تحديث صورة الملف الشخصي.'),
+      });
+    } catch (error) {
+      setMessage({
+        type: 'danger',
+        text:
+          error.response?.data?.message ||
+          error.response?.data?.errors?.profileImage?.[0] ||
+          error.response?.data?.errors?.avatar?.[0] ||
+          t('Erreur lors de la mise a jour de la photo.', 'Error while updating photo.', 'حدث خطا اثناء تحديث الصورة.'),
+      });
+      fetchUserData();
+    } finally {
+      URL.revokeObjectURL(tempPreviewUrl);
+      e.target.value = '';
+      setAvatarUploading(false);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -80,15 +190,39 @@ const SettingsPage = () => {
       }
       if (formData.avatar) fd.append('avatar', formData.avatar);
 
-      const response = await axios.post(apiUrl + 'admin/update-profile', fd, {
-        headers: {
-          Authorization: `Bearer ${token()}`,
-          Accept: 'application/json',
-          'Content-Type': 'multipart/form-data',
-        },
-      });
+      const headers = {
+        Authorization: `Bearer ${token()}`,
+        Accept: 'application/json',
+        'Content-Type': 'multipart/form-data',
+      };
+
+      const endpoints = ['update-profile', 'admin/update-profile'];
+      let response = null;
+      let lastError = null;
+
+      for (const endpoint of endpoints) {
+        try {
+          response = await axios.post(apiUrl + endpoint, fd, { headers });
+          break;
+        } catch (endpointError) {
+          lastError = endpointError;
+          if (![404, 405].includes(endpointError?.response?.status)) {
+            throw endpointError;
+          }
+        }
+      }
+
+      if (!response) {
+        throw lastError || new Error('Profile update endpoint not found');
+      }
+
+      const updatedUser = response.data?.data || response.data?.user || null;
+      if (updatedUser) {
+        syncUserSession(updatedUser);
+      }
+
       setMessage({ type: 'success', text: response.data.message });
-      setFormData(prev => ({ ...prev, current_password: '', password: '', password_confirmation: '' }));
+      setFormData(prev => ({ ...prev, current_password: '', password: '', password_confirmation: '', avatar: null }));
       fetchUserData();
     } catch (error) {
       const errorMsg =
@@ -185,11 +319,16 @@ const SettingsPage = () => {
               id="avatar-upload"
               accept="image/*"
               onChange={handleAvatarChange}
+              disabled={avatarUploading}
               style={{ display: 'none' }}
             />
             <p className="st-avatar-name">{formData.name || t('Votre nom', 'Your name', 'اسمك')}</p>
             <p className="st-avatar-email">{formData.email || 'email@example.com'}</p>
-            <p className="st-avatar-hint">{t('JPG, PNG ou GIF - Max 2 Mo', 'JPG, PNG or GIF - Max 2 MB', 'JPG او PNG او GIF - الحد الاقصى 2MB')}</p>
+            <p className="st-avatar-hint">
+              {avatarUploading
+                ? t('Upload de la photo en cours...', 'Uploading photo...', 'جار رفع الصورة...')
+                : t('JPG, PNG ou GIF - Max 4 Mo', 'JPG, PNG or GIF - Max 4 MB', 'JPG او PNG او GIF - الحد الاقصى 4MB')}
+            </p>
           </div>
 
           {/* Form column */}

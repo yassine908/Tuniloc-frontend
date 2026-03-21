@@ -14,6 +14,7 @@ import {
   FileText,
 } from "lucide-react";
 import { useLanguage } from "../common/LanguageContext";
+import { getInitials, resolveAvatarUrl } from "../common/profileUtils";
 import "../../css/ClientInterface/Clientsidebar.css";
 
 const PartnerSidebar = () => {
@@ -27,7 +28,8 @@ const PartnerSidebar = () => {
     loc.pathname === path || loc.pathname.startsWith(path + "/");
 
   const getName    = () => (user?.name || user?.username || t("Partenaire", "Partner", "شريك")).split(" ")[0];
-  const getInitials = () => (user?.name || user?.username || "P").slice(0, 2).toUpperCase();
+  const initials = getInitials(user?.name || user?.username || "P", "P");
+  const avatarUrl = resolveAvatarUrl(user);
 
   const navGroups = [
     {
@@ -49,7 +51,7 @@ const PartnerSidebar = () => {
     {
       label: t("Compte", "Account", "الحساب"),
       items: [
-        { label: t("Parametres", "Settings", "الاعدادات"), icon: Settings, path: "/Partner/settings" },
+        { label: t("Parametres", "Settings", "الاعدادات"), icon: Settings, path: "/partner/settings" },
       ],
     },
   ];
@@ -120,7 +122,7 @@ const PartnerSidebar = () => {
       <div className="tl-sidebar__footer">
         <div className="tl-sidebar__user">
           <div className="tl-avatar tl-avatar--sm" style={{ border: "2px solid var(--c-border2)" }}>
-            {getInitials()}
+            {avatarUrl ? <img src={avatarUrl} alt={getName()} className="tl-avatar__img" /> : initials}
           </div>
           {!collapsed && (
             <div className="tl-sidebar__user-info">

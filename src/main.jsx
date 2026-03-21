@@ -11,6 +11,8 @@ import ContactPage from './components/frontend/contactPage.jsx';
 import LoginPage from './components/frontend/LoginPage.jsx';
 import Signin from './components/authentication/signin.jsx';
 import Signup from './components/authentication/signup.jsx';
+import ForgotPassword from './components/authentication/ForgotPassword.jsx';
+import ResetPassword from './components/authentication/ResetPassword.jsx';
 
 
 import AdminLayout from './components/adminInterface/adminLayout.jsx'; // ⚠️ Import Layout
@@ -41,6 +43,7 @@ import PartnerListings from './components/partnerInterface/PartnerListings.jsx';
 import PartnerReservations from './components/partnerInterface/PartnerReservations.jsx';
 import ClientFavoris from './components/clientInterface/ClientFavoris.jsx';
 import GoogleCallback from './components/authentication/GoogleCallback.jsx';
+import FacebookCallback from './components/authentication/FacebookCallback.jsx';
 import PartnerList from './components/adminInterface/PartnersListe.jsx';
 import SettingsPage from './components/common/SettingsPage.jsx';
 
@@ -49,6 +52,8 @@ import AdminContactMessages from './components/adminInterface/ContactTable.jsx';
 import AdminSchedule from './components/adminInterface/AdminSchedule.jsx';
 import { LanguageProvider } from './components/common/LanguageContext.jsx';
 import { ThemeProvider } from './components/common/ThemeContext.jsx';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 
 
@@ -86,6 +91,8 @@ const router = createBrowserRouter([
     children: [
       { path: 'signin', element: <Signin /> },
       { path: 'signup', element: <Signup /> },
+      { path: 'forgot-password', element: <ForgotPassword /> },
+      { path: 'reset-password', element: <ResetPassword /> },
     ],
   },
 
@@ -95,6 +102,14 @@ const router = createBrowserRouter([
   {
     path: '/auth/google/callback',
     element: <GoogleCallback />
+  },
+
+  // ------------------------------
+  //  Facebook OAuth Callback
+  // ------------------------------
+  {
+    path: '/auth/facebook/callback',
+    element: <FacebookCallback />
   },
 
   // ------------------------------
@@ -255,6 +270,18 @@ createRoot(document.getElementById('root')).render(
     <ThemeProvider>
       <LanguageProvider>
         <RouterProvider router={router} />
+        <ToastContainer
+          position="top-right"
+          autoClose={5000}
+          hideProgressBar={false}
+          newestOnTop={false}
+          closeOnClick
+          rtl={false}
+          pauseOnFocusLoss
+          draggable
+          pauseOnHover
+          theme="light"
+        />
       </LanguageProvider>
     </ThemeProvider>
   </AuthProvider>

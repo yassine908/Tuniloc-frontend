@@ -13,8 +13,13 @@ import '../../css/Partnership.css';
 import Footer from '../common/footer';
 import SponsorsBar from '../common/SponsorsBar';
 import Header from '../common/Header';
-import { apiUrl, token } from '../common/http';
+import { apiUrl } from '../common/http';
 import { useLanguage } from '../common/LanguageContext';
+import { resolveAvatarUrl } from '../common/profileUtils';
+import dashPartner1 from '../../assets/dashPartner1.png';
+import dashPartner2 from '../../assets/dashPartner2.png';
+import dashPartner3 from '../../assets/dashParnter3.png';
+import dashPartner4 from '../../assets/dashPartner4.png';
 
 const Card = forwardRef(({ customClass, ...rest }, ref) => (
     <div
@@ -230,50 +235,26 @@ function PartnershipLegacy() {
         }
     ];
 
-    const dashboardFeatures = [
+    const dashboardVisualCards = [
         {
             id: 1,
-            title: t('Centre de reservation', 'Booking Center', 'مركز الحجوزات'),
-            stat: '92%',
-            detail: t('Demandes traitees en moins de 2h', 'Requests answered in less than 2h', 'الطلبات تتم معالجتها في اقل من ساعتين'),
-            items: [
-                t('Boite de reservation unifiee', 'Unified booking inbox', 'صندوق حجوزات موحد'),
-                t('Synchronisation auto des disponibilites', 'Automatic availability sync', 'مزامنة تلقائية للتوفر'),
-                t('Controle des annulations', 'Cancellation controls', 'التحكم في الالغاء')
-            ]
+            image: dashPartner1,
+            alt: t('Capture dashboard partenaire 1', 'Partner dashboard screenshot 1', 'لقطة لوحة الشريك 1')
         },
         {
             id: 2,
-            title: t('Analyse des revenus', 'Revenue Analytics', 'تحليلات الارباح'),
-            stat: '+31%',
-            detail: t('Progression moyenne des revenus apres 60 jours', 'Average revenue lift after 60 days', 'متوسط زيادة الارباح بعد 60 يوما'),
-            items: [
-                t('Recommandations de prix', 'Price recommendations', 'توصيات التسعير'),
-                t('Tendance du taux d occupation', 'Occupancy trend charts', 'اتجاه نسب الاشغال'),
-                t('Prevision des paiements', 'Payout forecasting', 'توقعات الدفعات')
-            ]
+            image: dashPartner2,
+            alt: t('Capture dashboard partenaire 2', 'Partner dashboard screenshot 2', 'لقطة لوحة الشريك 2')
         },
         {
             id: 3,
-            title: t('Experience client', 'Guest Experience', 'تجربة الضيف'),
-            stat: '4.8/5',
-            detail: t('Note moyenne des partenaires sur TuniLoc', 'Average partner rating on TuniLoc', 'متوسط تقييم الشركاء على توني لوك'),
-            items: [
-                t('Guide check-in intelligent', 'Smart check-in guide', 'دليل دخول ذكي'),
-                t('Messagerie instantanee', 'Instant messaging', 'مراسلة فورية'),
-                t('Gestion des avis', 'Review management', 'ادارة التقييمات')
-            ]
+            image: dashPartner3,
+            alt: t('Capture dashboard partenaire 3', 'Partner dashboard screenshot 3', 'لقطة لوحة الشريك 3')
         },
         {
             id: 4,
-            title: t('Gestionnaire de biens', 'Property Manager', 'ادارة العقارات'),
-            stat: '100%',
-            detail: t('Controle total de vos annonces', 'Full control over your listings', 'تحكم كامل في اعلاناتك'),
-            items: [
-                t('Tableau de bord multi-biens', 'Multi-property dashboard', 'لوحة متعددة العقارات'),
-                t('Gestion des photos', 'Photo management', 'ادارة الصور'),
-                t('Notifications instantanees', 'Instant notifications', 'اشعارات فورية')
-            ]
+            image: dashPartner4,
+            alt: t('Capture dashboard partenaire 4', 'Partner dashboard screenshot 4', 'لقطة لوحة الشريك 4')
         }
     ];
 
@@ -298,17 +279,10 @@ function PartnershipLegacy() {
         }
     ];
 
-    const fallbackPartners = [
-        { id: 1, name: 'Nour Résidence', property: 'Studios meublés', service: 'Check-in digital' },
-        { id: 2, name: 'Carthage Suites', property: 'Appartements premium', service: 'Ménage hebdomadaire' },
-        { id: 3, name: 'Sfax Student Hub', property: 'Logements étudiants', service: 'Assistance 24/7' },
-        { id: 4, name: 'Medina Homes', property: 'Maisons traditionnelles', service: 'Conciergerie' },
-        { id: 5, name: 'Blue Coast Stays', property: 'Villas bord de mer', service: 'Gestion des réservations' },
-        { id: 6, name: 'Tunis City Flats', property: 'Studios urbains', service: 'Maintenance express' }
-    ];
-
     const [activeStep, setActiveStep] = useState(0);
     const [partners, setPartners] = useState([]);
+    const [partnersLoading, setPartnersLoading] = useState(true);
+    const [partnerStartIndex, setPartnerStartIndex] = useState(0);
 
     useEffect(() => {
         const stepInterval = window.setInterval(() => {
@@ -321,21 +295,15 @@ function PartnershipLegacy() {
     useEffect(() => {
         const fetchPartners = async () => {
             try {
-                const authToken = token();
-                const headers = {
-                    Accept: 'application/json'
-                };
-
-                if (authToken) {
-                    headers.Authorization = `Bearer ${authToken}`;
-                }
-
-                const response = await fetch(`${apiUrl}getPartners`, {
+                const response = await fetch(`${apiUrl}partners-public`, {
                     method: 'GET',
-                    headers
+                    headers: {
+                        Accept: 'application/json'
+                    }
                 });
 
                 if (!response.ok) {
+                    setPartners([]);
                     return;
                 }
 
@@ -347,51 +315,95 @@ function PartnershipLegacy() {
                         : [];
 
                 if (!rawPartners.length) {
+                    setPartners([]);
                     return;
                 }
 
+                const getNameParts = (value) => {
+                    const clean = String(value || '').trim().replace(/\s+/g, ' ');
+                    if (!clean) {
+                        return {
+                            firstName: t('Partenaire', 'Partner', 'شريك'),
+                            lastName: 'TuniLoc'
+                        };
+                    }
+
+                    const parts = clean.split(' ');
+                    return {
+                        firstName: parts[0] || t('Partenaire', 'Partner', 'شريك'),
+                        lastName: parts.slice(1).join(' ') || 'TuniLoc'
+                    };
+                };
+
                 const normalizedPartners = rawPartners.map((partner, index) => ({
                     id: partner.id ?? `partner-${index}`,
-                    name: partner.name || partner.full_name || partner.firstname || 'TuniLoc Partner',
-                    property: partner.business_name || partner.company_name || partner.city || partner.email || '',
-                    service: partner.phone || partner.phone_number || partner.address || ''
+                    ...getNameParts(partner.name || partner.full_name || partner.firstname || ''),
+                    email: partner.email || t('Email non renseigne', 'Email unavailable', 'البريد غير متوفر'),
+                    photo: resolveAvatarUrl(partner)
                 }));
 
                 setPartners(normalizedPartners);
             } catch (error) {
-                // Keep fallback partners when API is unavailable.
+                setPartners([]);
+            } finally {
+                setPartnersLoading(false);
             }
         };
 
         fetchPartners();
-    }, []);
+    }, [t]);
 
-    const partnersToDisplay = partners.length ? partners : fallbackPartners;
+    const orderedPartners = partners.length
+        ? [...partners.slice(partnerStartIndex), ...partners.slice(0, partnerStartIndex)]
+        : [];
 
-    const partnerLoop = [...partnersToDisplay, ...partnersToDisplay].map((partner, index) => (
-        <article
-            key={`${partner.id}-${index}`}
-            className="partner-pill"
-            aria-label={`${partner.name} - ${partner.property || t('Partenaire TuniLoc', 'TuniLoc partner', 'شريك توني لوك')} - ${partner.service || t('Partenaire verifie', 'Verified partner', 'شريك موثق')}`}
-        >
-            <h3>{partner.name}</h3>
-            <p>{partner.property || t('Partenaire TuniLoc', 'TuniLoc partner', 'شريك توني لوك')}</p>
-            <span>{partner.service || t('Partenaire verifie', 'Verified partner', 'شريك موثق')}</span>
-        </article>
-    ));
+    const partnerCards = orderedPartners.map((partner) => {
+        const initials = `${partner.firstName?.[0] || ''}${partner.lastName?.[0] || ''}`.toUpperCase() || 'TL';
+        const partnerLabel = `${partner.firstName} ${partner.lastName}`.trim();
 
-    const dashboardCards = dashboardFeatures.map((feature) => (
-        <Card key={feature.id} className="dashboard-swap-card">
-            <div className="dashboard-swap-head">
-                <p>{feature.title}</p>
-                <strong>{feature.stat}</strong>
-            </div>
-            <span>{feature.detail}</span>
-            <ul>
-                {feature.items.map((item) => (
-                    <li key={item}>{item}</li>
-                ))}
-            </ul>
+        return (
+            <article key={partner.id} className="partner-profile-card" aria-label={partnerLabel}>
+                <div className="partner-profile-meta">
+                    <p className="partner-first-name">{partner.firstName}</p>
+                    <h3 className="partner-last-name">{partner.lastName}</h3>
+                    <span className="partner-email">{partner.email}</span>
+                </div>
+
+                <div className="partner-profile-photo-wrap">
+                    {partner.photo ? (
+                        <img src={partner.photo} alt={partnerLabel} className="partner-profile-photo" loading="lazy" />
+                    ) : (
+                        <div className="partner-profile-fallback" aria-hidden="true">{initials}</div>
+                    )}
+                </div>
+            </article>
+        );
+    });
+
+    const partnerLoop = [...partnerCards, ...partnerCards].map((card, index) =>
+        cloneElement(card, { key: `partner-loop-${index}` })
+    );
+
+    const canNavigatePartners = partners.length > 1;
+
+    const showPreviousPartner = () => {
+        if (!canNavigatePartners) return;
+        setPartnerStartIndex((prev) => (prev - 1 + partners.length) % partners.length);
+    };
+
+    const showNextPartner = () => {
+        if (!canNavigatePartners) return;
+        setPartnerStartIndex((prev) => (prev + 1) % partners.length);
+    };
+
+    const dashboardCards = dashboardVisualCards.map((card) => (
+        <Card key={card.id} className="dashboard-swap-card dashboard-swap-card--visual">
+            <img
+                src={card.image}
+                alt={card.alt}
+                className="dashboard-swap-image"
+                loading="lazy"
+            />
         </Card>
     ));
 
@@ -522,10 +534,40 @@ function PartnershipLegacy() {
                             <h2 className="section-title">{t('Ils nous font confiance', 'Trusted by active partners', 'شركاء يثقون بنا')}</h2>
                             <p className="section-subtitle">{t('Partenaires reels recuperes depuis votre base de donnees.', 'Real partners fetched from your database.', 'شركاء حقيقيون تم جلبهم من قاعدة البيانات.')}</p>
                         </div>
-                    </div>
-                    <div className="partners-marquee-full">
-                        <div className="partners-marquee" role="presentation">
-                            <div className="partners-track">{partnerLoop}</div>
+                        {!partnersLoading && partnerCards.length > 0 && (
+                            <div className="partners-controls" aria-label={t('Navigation partenaires', 'Partners navigation', 'التنقل بين الشركاء')}>
+                                <button
+                                    type="button"
+                                    className="partners-nav-btn"
+                                    onClick={showPreviousPartner}
+                                    disabled={!canNavigatePartners}
+                                    aria-label={t('Partenaire precedent', 'Previous partner', 'الشريك السابق')}
+                                >
+                                    ←
+                                </button>
+                                <button
+                                    type="button"
+                                    className="partners-nav-btn"
+                                    onClick={showNextPartner}
+                                    disabled={!canNavigatePartners}
+                                    aria-label={t('Partenaire suivant', 'Next partner', 'الشريك التالي')}
+                                >
+                                    →
+                                </button>
+                            </div>
+                        )}
+                        <div className="partners-grid-wrap partners-marquee-shell">
+                            {partnersLoading ? (
+                                <p className="partners-empty-state">{t('Chargement des partenaires...', 'Loading partners...', 'جاري تحميل الشركاء...')}</p>
+                            ) : partnerCards.length ? (
+                                <div className="partners-marquee-full">
+                                    <div className="partners-marquee" role="presentation">
+                                        <div className="partners-track">{partnerLoop}</div>
+                                    </div>
+                                </div>
+                            ) : (
+                                <p className="partners-empty-state">{t('Aucun partenaire disponible pour le moment.', 'No partners available for now.', 'لا يوجد شركاء متاحون حاليا.')}</p>
+                            )}
                         </div>
                     </div>
                 </section>

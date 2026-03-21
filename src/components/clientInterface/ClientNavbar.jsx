@@ -4,6 +4,7 @@ import { Authcontext } from "../authentication/Auth";
 import LanguageDropdown from "../common/LanguageDropdown";
 import { useTheme } from "../common/ThemeContext";
 import { useLanguage } from "../common/LanguageContext";
+import { getInitials, readStoredUser, resolveAvatarUrl } from "../common/profileUtils";
 
 
 import "../../css/ClientInterface/ClientNavbar.css";
@@ -17,9 +18,8 @@ const ClientNavbar = ({ darkMode, toggleDarkMode }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { logout } = useContext(Authcontext);
+  const { user: authUser, logout } = useContext(Authcontext);
 
-  const [user, setUser] = useState({ name: "", email: "" });
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -28,14 +28,13 @@ const ClientNavbar = ({ darkMode, toggleDarkMode }) => {
   const profileRef = useRef(null);
   const notifRef = useRef(null);
 
+  const storedUser = readStoredUser();
+  const user = authUser || storedUser || {};
+  const userName = user.name || "Utilisateur";
+  const userEmail = user.email || "";
+  const avatarUrl = resolveAvatarUrl(user);
+
   useEffect(() => {
-    const userInfo = localStorage.getItem("userInfo");
-    if (userInfo) {
-      try {
-        const data = JSON.parse(userInfo);
-        setUser({ name: data.name || "Utilisateur", email: data.email || "" });
-      } catch {}
-    }
     const handleClickOutside = (e) => {
       if (profileRef.current && !profileRef.current.contains(e.target)) setIsProfileOpen(false);
       if (notifRef.current && !notifRef.current.contains(e.target)) setNotifOpen(false);
@@ -62,9 +61,6 @@ const ClientNavbar = ({ darkMode, toggleDarkMode }) => {
       navigate("/auth/signin");
     }
   };
-
-  const getInitials = (name) =>
-    name.split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 2) || "?";
 
   const NOTIFS = [
     { emoji: "✅", text: t("Réservation confirmée — Villa Azur Hammamet", "Booking confirmed — Villa Azur Hammamet", "تم تاكيد الحجز — فيلا آزور الحمامات"), time: t("Il y a 2h", "2h ago", "منذ ساعتين"), unread: true },
@@ -168,8 +164,10 @@ const ClientNavbar = ({ darkMode, toggleDarkMode }) => {
             {/* Profil */}
             <div className="tl-profile-wrap" ref={profileRef}>
               <button className="tl-profile-btn" onClick={() => setIsProfileOpen(!isProfileOpen)}>
-                <div className="tl-avatar tl-avatar--sm">{getInitials(user.name)}</div>
-                <span className="tl-profile-btn__name">{user.name.split(" ")[0] || "Moi"}</span>
+                <div className="tl-avatar tl-avatar--sm">
+                  {avatarUrl ? <img src={avatarUrl} alt={userName} className="tl-avatar__img" /> : getInitials(userName)}
+                </div>
+                <span className="tl-profile-btn__name">{userName.split(" ")[0] || "Moi"}</span>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="12" height="12"
                   style={{ color: "rgba(255,255,255,.85)", transition: "transform .2s", transform: isProfileOpen ? "rotate(180deg)" : "none" }}>
                   <polyline points="6 9 12 15 18 9" />
@@ -179,10 +177,12 @@ const ClientNavbar = ({ darkMode, toggleDarkMode }) => {
               {isProfileOpen && (
                 <div className="tl-dropdown tl-profile-dropdown">
                   <div className="tl-profile-dropdown__head">
-                    <div className="tl-avatar tl-avatar--lg">{getInitials(user.name)}</div>
+                    <div className="tl-avatar tl-avatar--lg">
+                      {avatarUrl ? <img src={avatarUrl} alt={userName} className="tl-avatar__img" /> : getInitials(userName)}
+                    </div>
                     <div>
-                      <p className="tl-profile-dropdown__name">{user.name}</p>
-                      <p className="tl-profile-dropdown__email">{user.email}</p>
+                      <p className="tl-profile-dropdown__name">{userName}</p>
+                      <p className="tl-profile-dropdown__email">{userEmail}</p>
                     </div>
                   </div>
                   <div className="tl-dropdown__divider" />
@@ -237,10 +237,12 @@ const ClientNavbar = ({ darkMode, toggleDarkMode }) => {
         <div className="tl-mobile-overlay" onClick={() => setIsMobileMenuOpen(false)}>
           <div className="tl-mobile-menu" onClick={(e) => e.stopPropagation()}>
             <div className="tl-mobile-menu__head">
-              <div className="tl-avatar tl-avatar--xl">{getInitials(user.name)}</div>
+              <div className="tl-avatar tl-avatar--xl">
+                {avatarUrl ? <img src={avatarUrl} alt={userName} className="tl-avatar__img" /> : getInitials(userName)}
+              </div>
               <div>
-                <p className="tl-mobile-menu__name">{user.name}</p>
-                <p className="tl-mobile-menu__email">{user.email}</p>
+                <p className="tl-mobile-menu__name">{userName}</p>
+                <p className="tl-mobile-menu__email">{userEmail}</p>
               </div>
             </div>
             <div className="tl-mobile-menu__body">

@@ -2,29 +2,21 @@ import React, { useState, useEffect, useContext } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Authcontext } from "../authentication/Auth";
 import { useLanguage } from "../common/LanguageContext";
+import { getInitials, readStoredUser, resolveAvatarUrl } from "../common/profileUtils";
 import "../../css/ClientInterface/Clientsidebar.css";
 
 const ClientSidebar = ({ darkMode }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { logout } = useContext(Authcontext);
+  const { user: authUser, logout } = useContext(Authcontext);
   const { t } = useLanguage();
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [user, setUser] = useState({ name: "", email: "", role: t("Client", "Client", "عميل") });
 
-  useEffect(() => {
-    const userInfo = localStorage.getItem("userInfo");
-    if (userInfo) {
-      try {
-        const data = JSON.parse(userInfo);
-        setUser({
-          name: data.name || t("Utilisateur", "User", "مستخدم"),
-          email: data.email || "",
-          role: data.role || t("Client", "Client", "عميل")
-        });
-      } catch {}
-    }
-  }, [t]);
+  const storedUser = readStoredUser();
+  const user = authUser || storedUser || {};
+  const userName = user.name || t("Utilisateur", "User", "مستخدم");
+  const userRole = user.role || t("Client", "Client", "عميل");
+  const avatarUrl = resolveAvatarUrl(user);
 
   const handleLogout = () => {
     if (window.confirm(t("Etes-vous sur de vouloir vous deconnecter ?", "Are you sure you want to sign out?", "هل انت متاكد من تسجيل الخروج؟"))) {
@@ -32,9 +24,6 @@ const ClientSidebar = ({ darkMode }) => {
       navigate("/");
     }
   };
-
-  const getInitials = (name) =>
-    name.split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 2) || "?";
 
   const isActive = (path) => location.pathname === path;
 
@@ -153,11 +142,13 @@ const ClientSidebar = ({ darkMode }) => {
         )}
 
         <div className="tl-sidebar__user">
-          <div className="tl-avatar tl-avatar--md">{getInitials(user.name)}</div>
+          <div className="tl-avatar tl-avatar--md">
+            {avatarUrl ? <img src={avatarUrl} alt={userName} className="tl-avatar__img" /> : getInitials(userName)}
+          </div>
           {!isCollapsed && (
             <div className="tl-sidebar__user-info">
-              <p className="tl-sidebar__user-name">{user.name || t("Utilisateur", "User", "مستخدم")}</p>
-              <p className="tl-sidebar__user-role">{user.role}</p>
+              <p className="tl-sidebar__user-name">{userName}</p>
+              <p className="tl-sidebar__user-role">{userRole}</p>
             </div>
           )}
           {!isCollapsed && (

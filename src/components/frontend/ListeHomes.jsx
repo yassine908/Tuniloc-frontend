@@ -313,7 +313,7 @@ const ListeHomes = () => {
           ) : (
             <div className="lh-grid">
               {filtered.map((s, i) => {
-                const isReserved = s.status === "reserved" || s.availability === "reserved";
+                const isReserved = s.availability === "reserved";
                 const isAvailable = s.availability === "available" && !isReserved;
                 const availableFrom = s.end_date || s.reserved_until || null;
 
@@ -377,10 +377,35 @@ const ListeHomes = () => {
 
                       <div className="lh-card__footer">
                         <div className="lh-card__price">
-                          <span className="lh-card__price-amount">
-                            {parseFloat(s.price || 0).toFixed(0)} DT
-                          </span>
-                          <span className="lh-card__price-unit">/mois</span>
+                          {s.rental_type === 'daily' ? (
+                            <>
+                              <span className="lh-card__price-amount">
+                                {parseFloat(s.price_per_day || 0).toFixed(0)} DT
+                              </span>
+                              <span className="lh-card__price-unit">/jour</span>
+                            </>
+                          ) : s.rental_type === 'monthly' ? (
+                            <>
+                              <span className="lh-card__price-amount">
+                                {parseFloat(s.price_per_month || 0).toFixed(0)} DT
+                              </span>
+                              <span className="lh-card__price-unit">/mois</span>
+                            </>
+                          ) : s.rental_type === 'both' ? (
+                            <>
+                              <span className="lh-card__price-amount">
+                                {parseFloat(s.price_per_day || 0).toFixed(0)} DT
+                              </span>
+                              <span className="lh-card__price-unit">/jour</span>
+                            </>
+                          ) : (
+                            <>
+                              <span className="lh-card__price-amount">
+                                {parseFloat(s.price_per_month || s.price_per_day || 0).toFixed(0)} DT
+                              </span>
+                              <span className="lh-card__price-unit">/mois</span>
+                            </>
+                          )}
                         </div>
                         <Link to={`/service/${s.id}`} className="lh-card__cta">
                           Voir détails

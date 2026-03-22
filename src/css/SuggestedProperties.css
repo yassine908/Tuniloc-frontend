@@ -167,6 +167,68 @@
   color: #64748b;
 }
 
+/* Dual price for 'both' rental type */
+.sp-price-dual {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sp-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #0ea5e9;
+}
+
+.sp-price-row span {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: #64748b;
+}
+
+.sp-price-row--secondary {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #0A3D62;
+  opacity: 0.85;
+}
+
+.sp-price-separator {
+  color: #cbd5e1;
+  font-weight: 300;
+  font-size: 0.9rem;
+}
+
+/* Error message */
+.sp-wrap--error {
+  padding: 30px 0;
+}
+
+.sp-error-msg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 24px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  color: #dc2626;
+  font-size: 0.95rem;
+  margin: 0;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.sp-error-msg i {
+  color: #f59e0b;
+  font-size: 1.1rem;
+}
+
 /* Skeleton */
 .sp-skeleton {
   background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%);

@@ -93,7 +93,7 @@ const LatestServices = () => {
                 service.short_description && service.short_description !== "NULL"
                   ? service.short_description
                   : service.content || t("Belle propriete disponible a la location.", "Beautiful property available for rent.", "عقار جميل متاح للإيجار.");
-              const isReserved   = service.status === 'reserved';
+              const isReserved   = service.availability === 'reserved';
               const availableFrom = service.end_date || service.reserved_until || null;
 
               return (
@@ -138,9 +138,19 @@ const LatestServices = () => {
                       <div className="property-footer">
                         <div className="property-price-block">
                           <span className="property-price-amount">
-                            {parseFloat(service.price || 0).toFixed(0)} DT
+                            {service.rental_type === 'daily'
+                              ? parseFloat(service.price_per_day || 0).toFixed(0)
+                              : service.rental_type === 'monthly'
+                              ? parseFloat(service.price_per_month || 0).toFixed(0)
+                              : service.rental_type === 'both'
+                              ? parseFloat(service.price_per_day || 0).toFixed(0)
+                              : parseFloat(service.price_per_month || service.price_per_day || 0).toFixed(0)} DT
                           </span>
-                          <span className="property-price-unit">{t('/mois', '/month', '/شهر')}</span>
+                          <span className="property-price-unit">
+                            {(service.rental_type === 'daily' || service.rental_type === 'both')
+                              ? t('/jour', '/day', '/يوم')
+                              : t('/mois', '/month', '/شهر')}
+                          </span>
                         </div>
                         <Link to="/homes" className="btn-reserve">
                           {t('Voir', 'View', 'عرض')} <i className="bi bi-arrow-right"></i>

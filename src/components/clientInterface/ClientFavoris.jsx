@@ -166,8 +166,27 @@ const ClientFavoritesPage = () => {
 
                   <div className="tl-property-card__footer">
                     <div>
-                      <span className="tl-property-card__price-amount">{parseFloat(s.price || 0).toFixed(0)} DT</span>
-                      <span className="tl-property-card__price-unit"> / mois</span>
+                      {s.rental_type === 'daily' ? (
+                        <>
+                          <span className="tl-property-card__price-amount">{parseFloat(s.price_per_day || 0).toFixed(0)} DT</span>
+                          <span className="tl-property-card__price-unit"> / jour</span>
+                        </>
+                      ) : s.rental_type === 'monthly' ? (
+                        <>
+                          <span className="tl-property-card__price-amount">{parseFloat(s.price_per_month || 0).toFixed(0)} DT</span>
+                          <span className="tl-property-card__price-unit"> / mois</span>
+                        </>
+                      ) : s.rental_type === 'both' ? (
+                        <>
+                          <span className="tl-property-card__price-amount">{parseFloat(s.price_per_day || 0).toFixed(0)} DT</span>
+                          <span className="tl-property-card__price-unit"> / jour</span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="tl-property-card__price-amount">{parseFloat(s.price_per_month || s.price_per_day || 0).toFixed(0)} DT</span>
+                          <span className="tl-property-card__price-unit"> / mois</span>
+                        </>
+                      )}
                     </div>
                     <button
                       className="tl-btn tl-btn--primary tl-btn--sm"

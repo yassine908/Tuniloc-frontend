@@ -97,10 +97,10 @@ const PartnerListings = () => {
             <tr>
               <th>ID</th>
               <th>Propriété</th>
-              <th>Availabilty</th>
-              <th>Price/month</th>
+              <th>Disponibilité</th>
+              <th>Tarif</th>
               <th>Type</th>
-              <th>Status</th>
+              <th>Location</th>
               <th>Action</th>
             </tr>
           </thead>
@@ -111,19 +111,34 @@ const PartnerListings = () => {
                 <td>{service.id}</td>
                 <td>{service.title}</td>
                 <td>{service.availability}</td>
-                <td>{service.price} DT</td>
+                <td>
+                  {service.rental_type === 'daily' && (
+                    <span>{service.price_per_day} DT/jour</span>
+                  )}
+                  {service.rental_type === 'monthly' && (
+                    <span>{service.price_per_month} DT/mois</span>
+                  )}
+                  {service.rental_type === 'both' && (
+                    <span>{service.price_per_day} DT/jour | {service.price_per_month} DT/mois</span>
+                  )}
+                  {!service.rental_type && (
+                    <span>{service.price_per_month || service.price_per_day || 0} DT</span>
+                  )}
+                </td>
                 <td>{service.type}</td>
-                <td>{service.status === 1 ? "Actif" : "Inactif"}</td>
+                <td>
+                  {service.rental_type === 'daily' ? 'Journalière' : service.rental_type === 'monthly' ? 'Mensuelle' : service.rental_type === 'both' ? 'Jour + Mois' : '—'}
+                </td>
                 <td className="td-actions">
                     <div className="action-buttons">
                       <Link
-                        to={`/partner/listings/edit/${service.id}`} 
+                        to={`/partner/listings/edit/${service.id}`}
                         className="btn-action btn-edit"
                         title="Modifier"
                       >
                         EDIT
                       </Link>
-                      <button 
+                      <button
                         className="btn-action btn-delete"
                         title="Supprimer"
                         onClick={() => deleteService(service.id)}

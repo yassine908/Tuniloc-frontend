@@ -381,6 +381,19 @@
 .hdp-qs-val--green { color: var(--hdp-success) !important; }
 .hdp-qs-val--amber { color: #D97706 !important; }
 
+/* Price stack for dual pricing in quick stats */
+.hdp-qs-price-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.hdp-qs-price-stack .hdp-qs-val--secondary {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #0A3D62;
+    opacity: 0.85;
+}
+
 .hdp-qs-divider {
     width: 1px;
     background: var(--hdp-border);
@@ -857,9 +870,39 @@
     background: var(--hdp-primary);
     padding: 24px 26px 20px;
 }
-.hdp-res-price { display: flex; align-items: baseline; gap: 8px; }
+.hdp-res-price { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .hdp-res-price-val { font-size: 2.2rem; font-weight: 800; color: #fff; line-height: 1; }
 .hdp-res-price-period { font-size: 0.88rem; color: rgba(255,255,255,0.7); }
+
+/* Dual price display for both daily and monthly */
+.hdp-res-price-dual {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.hdp-res-price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+}
+.hdp-res-price-divider {
+    width: 1px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.3);
+}
+.hdp-res-price-val--secondary {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+/* Quick stats separator for dual price */
+.hdp-qs-sep {
+    color: rgba(10, 61, 98, 0.4);
+    font-weight: 400;
+    margin: 0 2px;
+}
 
 .hdp-res-body { padding: 22px 24px; }
 
@@ -1500,6 +1543,9 @@
     .hdp-bc-current { display: none; }
     .hdp-features-grid { grid-template-columns: 1fr; }
     .hdp-res-price-val { font-size: 1.8rem; }
+    .hdp-res-price-val--secondary { font-size: 1.5rem; }
+    .hdp-res-price-dual { gap: 12px; }
+    .hdp-res-price-divider { height: 32px; }
     .hdp-property-title { font-size: 1.4rem; }
     .hdp-info-card { padding: 18px 16px; }
     .hdp-reviews-card { padding: 18px 16px; }

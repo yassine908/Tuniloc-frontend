@@ -162,14 +162,51 @@ const SuggestedProperties = ({ serviceId, currentPath = "/home" }) => {
             {property.localisation || "Tunisie"}
           </p>
           <div className="sp-price">
-            {property.price} <span>TND / mois</span>
+            {property.rental_type === 'daily' ? (
+              <>
+                {parseFloat(property.price_per_day || 0).toFixed(0)} <span>DT / jour</span>
+              </>
+            ) : property.rental_type === 'monthly' ? (
+              <>
+                {parseFloat(property.price_per_month || 0).toFixed(0)} <span>DT / mois</span>
+              </>
+            ) : property.rental_type === 'both' ? (
+              <div className="sp-price-dual">
+                <div className="sp-price-row">
+                  {parseFloat(property.price_per_day || 0).toFixed(0)} <span>DT/j</span>
+                </div>
+                <div className="sp-price-separator">•</div>
+                <div className="sp-price-row sp-price-row--secondary">
+                  {parseFloat(property.price_per_month || 0).toFixed(0)} <span>DT/m</span>
+                </div>
+              </div>
+            ) : (
+              <>
+                {parseFloat(property.price_per_month || property.price_per_day || property.price || 0).toFixed(0)} <span>DT / mois</span>
+              </>
+            )}
           </div>
         </div>
       </Link>
     );
   };
 
-  if (!serviceId || (error && properties.length === 0)) return null;
+  if (!serviceId) return null;
+
+  // Afficher un message d'erreur discret si échec du chargement
+  if (error && !loading && properties.length === 0) {
+    return (
+      <section className="sp-wrap sp-wrap--error">
+        <div className="container">
+          <p className="sp-error-msg">
+            <i className="fas fa-exclamation-triangle"></i>
+            Les suggestions ne sont pas disponibles pour le moment.
+          </p>
+        </div>
+      </section>
+    );
+  }
+
   if (!loading && properties.length === 0) return null;
 
   return (

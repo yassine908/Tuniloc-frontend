@@ -26,7 +26,7 @@ const ClientDetailsPage = () => {
   const [showReservation, setShowReservation] = useState(false);
   const [reservationStep, setReservationStep] = useState(1);
   const [reservationData, setReservationData] = useState({
-    nom: "", email: "", telephone: "", startDate: "", months: 1,
+    nom: "", email: "", telephone: "", startDate: "", months: 1, days: 1, rentalMode: "monthly",
   });
   const [formErrors, setFormErrors] = useState({});
   const [submittingReservation, setSubmittingReservation] = useState(false);
@@ -48,7 +48,13 @@ const ClientDetailsPage = () => {
   const reservedDateStr = serviceAvailableFrom
     ? new Date(serviceAvailableFrom).toLocaleDateString("fr-TN", { day: "2-digit", month: "long", year: "numeric" })
     : null;
-  const pricePerMonth = parseFloat(service?.price || 0);
+
+  // Price calculations based on rental_type
+  const rentalType = service?.rental_type || 'monthly';
+  const pricePerDay = parseFloat(service?.price_per_day || 0);
+  const pricePerMonth = parseFloat(service?.price_per_month || 0);
+  const canRentDaily = rentalType === 'daily' || rentalType === 'both';
+  const canRentMonthly = rentalType === 'monthly' || rentalType === 'both';
 
   useEffect(() => {
     const load = async () => {
@@ -128,7 +134,8 @@ const ClientDetailsPage = () => {
   const handleReserveClick = () => {
     if (!user?.id) { toast.error("Vous devez être connecté pour réserver."); return; }
     if (!isAvailable) { toast.warning("Ce logement n'est pas disponible."); return; }
-    setReservationData({ nom: user?.name || "", email: user?.email || "", telephone: user?.telephone || "", startDate: todayStr(), months: 1 });
+    const defaultMode = canRentMonthly ? "monthly" : "daily";
+    setReservationData({ nom: user?.name || "", email: user?.email || "", telephone: user?.telephone || "", startDate: todayStr(), months: 1, days: 1, rentalMode: defaultMode });
     setFormErrors({});
     setReservationStep(1);
     setShowReservation(true);
@@ -160,12 +167,15 @@ const ClientDetailsPage = () => {
     if (!user?.id) { toast.error("Vous devez être connecté."); return; }
     setSubmittingReservation(true);
     try {
+      const isDaily = reservationData.rentalMode === "daily";
       const res = await fetch(`${apiUrl}reserve/${id}`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json", Authorization: "Bearer " + token() },
         body: JSON.stringify({
           user_id: user.id,
-          nb_mois: reservationData.months,
+          rental_type: reservationData.rentalMode,
+          nb_mois: isDaily ? null : reservationData.months,
+          nb_jours: isDaily ? reservationData.days : null,
           start_date: reservationData.startDate,
           nom: reservationData.nom,
           email: reservationData.email,
@@ -223,7 +233,10 @@ const ClientDetailsPage = () => {
   }
 
   const imgs = service.images ?? [];
-  const totalPrice = (pricePerMonth * reservationData.months).toFixed(2);
+  const isDaily = reservationData.rentalMode === "daily";
+  const totalPrice = isDaily
+    ? (pricePerDay * reservationData.days).toFixed(2)
+    : (pricePerMonth * reservationData.months).toFixed(2);
 
   const availBadge = service.availability === 'available'
     ? <span className="hdp-badge hdp-badge-available"><i className="bi bi-check-circle-fill"></i> Disponible</span>
@@ -343,8 +356,25 @@ const ClientDetailsPage = () => {
             <div className="hdp-qs-item">
               <span className="hdp-qs-icon hdp-qs-icon--price"><i className="bi bi-cash-coin"></i></span>
               <div>
-                <span className="hdp-qs-label">Loyer mensuel</span>
-                <span className="hdp-qs-val hdp-qs-val--price">{pricePerMonth.toFixed(0)} DT<span className="hdp-qs-period">/mois</span></span>
+                <span className="hdp-qs-label">Tarif</span>
+                {rentalType === 'both' ? (
+                  <div className="hdp-qs-price-stack">
+                    <span className="hdp-qs-val hdp-qs-val--price">
+                      {pricePerDay.toFixed(0)} DT<span className="hdp-qs-period">/jour</span>
+                    </span>
+                    <span className="hdp-qs-val hdp-qs-val--price hdp-qs-val--secondary">
+                      {pricePerMonth.toFixed(0)} DT<span className="hdp-qs-period">/mois</span>
+                    </span>
+                  </div>
+                ) : (
+                  <span className="hdp-qs-val hdp-qs-val--price">
+                    {rentalType === 'daily' ? (
+                      <>{pricePerDay.toFixed(0)} DT<span className="hdp-qs-period">/jour</span></>
+                    ) : (
+                      <>{(pricePerMonth || pricePerDay).toFixed(0)} DT<span className="hdp-qs-period">/mois</span></>
+                    )}
+                  </span>
+                )}
               </div>
             </div>
             <div className="hdp-qs-divider" />
@@ -566,10 +596,33 @@ const ClientDetailsPage = () => {
             {/* Carte réservation principale */}
             <div className="hdp-reservation-card">
               <div className="hdp-res-header">
-                <div className="hdp-res-price">
-                  <span className="hdp-res-price-val">{pricePerMonth.toFixed(0)} DT</span>
-                  <span className="hdp-res-price-period">par mois</span>
-                </div>
+                {rentalType === 'both' ? (
+                  <div className="hdp-res-price-dual">
+                    <div className="hdp-res-price-row">
+                      <span className="hdp-res-price-val">{pricePerDay.toFixed(0)} DT</span>
+                      <span className="hdp-res-price-period">/ jour</span>
+                    </div>
+                    <div className="hdp-res-price-divider"></div>
+                    <div className="hdp-res-price-row">
+                      <span className="hdp-res-price-val hdp-res-price-val--secondary">{pricePerMonth.toFixed(0)} DT</span>
+                      <span className="hdp-res-price-period">/ mois</span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="hdp-res-price">
+                    {rentalType === 'daily' ? (
+                      <>
+                        <span className="hdp-res-price-val">{pricePerDay.toFixed(0)} DT</span>
+                        <span className="hdp-res-price-period">/ jour</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="hdp-res-price-val">{(pricePerMonth || pricePerDay).toFixed(0)} DT</span>
+                        <span className="hdp-res-price-period">/ mois</span>
+                      </>
+                    )}
+                  </div>
+                )}
               </div>
               <div className="hdp-res-body">
                 {isAvailable ? (
@@ -637,7 +690,7 @@ const ClientDetailsPage = () => {
               </div>
             </div>
 
-            {/* ✅ 2ÈME CARTE SIDEBAR — Infos rapides sur le bien */}
+            {/* 2ÈME CARTE SIDEBAR — Infos rapides sur le bien */}
             <div className="hdp-sidebar-info-card">
               <h4 className="hdp-sidebar-info-title">
                 <i className="bi bi-info-circle-fill"></i>
@@ -654,11 +707,29 @@ const ClientDetailsPage = () => {
                   <span className="hdp-sidebar-info-label">Localisation</span>
                   <span className="hdp-sidebar-info-val">{service.localisation}</span>
                 </li>
-                <li className="hdp-sidebar-info-item">
-                  <span className="hdp-sidebar-info-icon hdp-fi--gold"><i className="bi bi-cash-coin"></i></span>
-                  <span className="hdp-sidebar-info-label">Loyer / mois</span>
-                  <span className="hdp-sidebar-info-val hdp-sidebar-info-val--price">{pricePerMonth.toFixed(0)} DT</span>
-                </li>
+                {/* Tarif avec affichage jour ET mois si applicable */}
+                {rentalType === 'both' ? (
+                  <>
+                    <li className="hdp-sidebar-info-item">
+                      <span className="hdp-sidebar-info-icon hdp-fi--gold"><i className="bi bi-sun-fill"></i></span>
+                      <span className="hdp-sidebar-info-label">Tarif / jour</span>
+                      <span className="hdp-sidebar-info-val hdp-sidebar-info-val--price">{pricePerDay.toFixed(0)} DT</span>
+                    </li>
+                    <li className="hdp-sidebar-info-item">
+                      <span className="hdp-sidebar-info-icon hdp-fi--teal"><i className="bi bi-calendar-month-fill"></i></span>
+                      <span className="hdp-sidebar-info-label">Tarif / mois</span>
+                      <span className="hdp-sidebar-info-val hdp-sidebar-info-val--price">{pricePerMonth.toFixed(0)} DT</span>
+                    </li>
+                  </>
+                ) : (
+                  <li className="hdp-sidebar-info-item">
+                    <span className="hdp-sidebar-info-icon hdp-fi--gold"><i className="bi bi-cash-coin"></i></span>
+                    <span className="hdp-sidebar-info-label">Tarif</span>
+                    <span className="hdp-sidebar-info-val hdp-sidebar-info-val--price">
+                      {rentalType === 'daily' ? `${pricePerDay.toFixed(0)} DT/jour` : `${(pricePerMonth || pricePerDay).toFixed(0)} DT/mois`}
+                    </span>
+                  </li>
+                )}
                 <li className="hdp-sidebar-info-item">
                   <span className={`hdp-sidebar-info-icon ${isAvailable ? 'hdp-fi--green' : 'hdp-fi--amber'}`}>
                     <i className={`bi ${isAvailable ? 'bi-check-circle-fill' : 'bi-lock-fill'}`}></i>
@@ -677,9 +748,23 @@ const ClientDetailsPage = () => {
                 )}
                 {service.surface && (
                   <li className="hdp-sidebar-info-item">
-                    <span className="hdp-sidebar-info-icon hdp-fi--gold"><i className="bi bi-arrows-angle-expand"></i></span>
+                    <span className="hdp-sidebar-info-icon hdp-fi--teal"><i className="bi bi-arrows-angle-expand"></i></span>
                     <span className="hdp-sidebar-info-label">Superficie</span>
                     <span className="hdp-sidebar-info-val">{service.surface} m²</span>
+                  </li>
+                )}
+                {service.bathrooms && (
+                  <li className="hdp-sidebar-info-item">
+                    <span className="hdp-sidebar-info-icon hdp-fi--blue"><i className="bi bi-droplet-fill"></i></span>
+                    <span className="hdp-sidebar-info-label">Salles de bain</span>
+                    <span className="hdp-sidebar-info-val">{service.bathrooms}</span>
+                  </li>
+                )}
+                {service.capacity && (
+                  <li className="hdp-sidebar-info-item">
+                    <span className="hdp-sidebar-info-icon hdp-fi--purple"><i className="bi bi-people-fill"></i></span>
+                    <span className="hdp-sidebar-info-label">Capacité</span>
+                    <span className="hdp-sidebar-info-val">{service.capacity} pers.</span>
                   </li>
                 )}
                 {imgs.length > 0 && (
@@ -780,26 +865,70 @@ const ClientDetailsPage = () => {
               {reservationStep === 2 && (
                 <div className="hdp-modal-step-content">
                   <p className="hdp-modal-step-desc">Choisissez la date de début et la durée de votre location.</p>
+
+                  {/* Mode selector for 'both' rental type */}
+                  {rentalType === 'both' && (
+                    <div className="hdp-modal-field">
+                      <label className="hdp-modal-label"><i className="bi bi-toggles"></i> Type de location</label>
+                      <div style={{ display: 'flex', gap: '10px', marginTop: '8px' }}>
+                        <button
+                          type="button"
+                          className={`hdp-modal-btn ${reservationData.rentalMode === 'daily' ? 'hdp-modal-btn--primary' : 'hdp-modal-btn--ghost'}`}
+                          onClick={() => setReservationData((d) => ({ ...d, rentalMode: 'daily' }))}
+                          style={{ flex: 1 }}
+                        >
+                          <i className="bi bi-calendar-day"></i> Journalière
+                        </button>
+                        <button
+                          type="button"
+                          className={`hdp-modal-btn ${reservationData.rentalMode === 'monthly' ? 'hdp-modal-btn--primary' : 'hdp-modal-btn--ghost'}`}
+                          onClick={() => setReservationData((d) => ({ ...d, rentalMode: 'monthly' }))}
+                          style={{ flex: 1 }}
+                        >
+                          <i className="bi bi-calendar-month"></i> Mensuelle
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
                   <div className="hdp-modal-field">
                     <label className="hdp-modal-label"><i className="bi bi-calendar-event-fill"></i> Date de début</label>
                     <input type="date" className="hdp-modal-input" min={todayStr()} value={reservationData.startDate}
                       onChange={(e) => setReservationData((d) => ({ ...d, startDate: e.target.value }))} />
                   </div>
+
                   <div className="hdp-modal-field">
                     <label className="hdp-modal-label"><i className="bi bi-clock-fill"></i> Durée de location</label>
-                    <div className="hdp-months-selector">
-                      <button type="button" className="hdp-months-btn"
-                        onClick={() => setReservationData((d) => ({ ...d, months: Math.max(1, d.months - 1) }))}
-                        disabled={reservationData.months <= 1}><i className="bi bi-dash-lg"></i></button>
-                      <span className="hdp-months-val">{reservationData.months} mois</span>
-                      <button type="button" className="hdp-months-btn"
-                        onClick={() => setReservationData((d) => ({ ...d, months: Math.min(12, d.months + 1) }))}
-                        disabled={reservationData.months >= 12}><i className="bi bi-plus-lg"></i></button>
-                    </div>
+                    {reservationData.rentalMode === 'daily' ? (
+                      <div className="hdp-months-selector">
+                        <button type="button" className="hdp-months-btn"
+                          onClick={() => setReservationData((d) => ({ ...d, days: Math.max(1, d.days - 1) }))}
+                          disabled={reservationData.days <= 1}><i className="bi bi-dash-lg"></i></button>
+                        <span className="hdp-months-val">{reservationData.days} jour{reservationData.days > 1 ? 's' : ''}</span>
+                        <button type="button" className="hdp-months-btn"
+                          onClick={() => setReservationData((d) => ({ ...d, days: Math.min(30, d.days + 1) }))}
+                          disabled={reservationData.days >= 30}><i className="bi bi-plus-lg"></i></button>
+                      </div>
+                    ) : (
+                      <div className="hdp-months-selector">
+                        <button type="button" className="hdp-months-btn"
+                          onClick={() => setReservationData((d) => ({ ...d, months: Math.max(1, d.months - 1) }))}
+                          disabled={reservationData.months <= 1}><i className="bi bi-dash-lg"></i></button>
+                        <span className="hdp-months-val">{reservationData.months} mois</span>
+                        <button type="button" className="hdp-months-btn"
+                          onClick={() => setReservationData((d) => ({ ...d, months: Math.min(12, d.months + 1) }))}
+                          disabled={reservationData.months >= 12}><i className="bi bi-plus-lg"></i></button>
+                      </div>
+                    )}
                   </div>
+
                   <div className="hdp-modal-recap">
                     <div className="hdp-modal-recap-row">
-                      <span>{pricePerMonth.toFixed(0)} DT × {reservationData.months} mois</span>
+                      {reservationData.rentalMode === 'daily' ? (
+                        <span>{pricePerDay.toFixed(0)} DT × {reservationData.days} jour{reservationData.days > 1 ? 's' : ''}</span>
+                      ) : (
+                        <span>{pricePerMonth.toFixed(0)} DT × {reservationData.months} mois</span>
+                      )}
                       <span className="hdp-modal-recap-total">{totalPrice} DT</span>
                     </div>
                     <p className="hdp-modal-recap-note">

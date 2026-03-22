@@ -940,10 +940,18 @@ function Partnership() {
                   pauseOnHover={true}
                   skewAmount={5}
                 >
-                  <Card><DashOverview /></Card>
-                  <Card><DashListings /></Card>
-                  <Card><DashRevenue /></Card>
-                  <Card><DashReviews /></Card>
+                  <Card className="dashboard-swap-card dashboard-swap-card--visual">
+                    <img src={dashPartner1} alt="Dashboard partenaire 1" className="dashboard-swap-image" loading="lazy" />
+                  </Card>
+                  <Card className="dashboard-swap-card dashboard-swap-card--visual">
+                    <img src={dashPartner2} alt="Dashboard partenaire 2" className="dashboard-swap-image" loading="lazy" />
+                  </Card>
+                  <Card className="dashboard-swap-card dashboard-swap-card--visual">
+                    <img src={dashPartner3} alt="Dashboard partenaire 3" className="dashboard-swap-image" loading="lazy" />
+                  </Card>
+                  <Card className="dashboard-swap-card dashboard-swap-card--visual">
+                    <img src={dashPartner4} alt="Dashboard partenaire 4" className="dashboard-swap-image" loading="lazy" />
+                  </Card>
                 </CardSwap>
               </div>
             </div>

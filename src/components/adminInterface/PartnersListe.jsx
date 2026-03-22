@@ -28,6 +28,14 @@ const UserAvatar = ({ user, fallbackText }) => {
   return <span>{fallbackText}</span>;
 };
 
+const formatEmail = (email, t) => {
+  if (!email) return { isFacebook: false, display: t('Non defini', 'Not set', 'غير محدد') };
+  if (email.includes('@facebook.placeholder')) {
+    return { isFacebook: true, display: t('Connecte via Facebook', 'Connected via Facebook', 'متصل عبر فيسبوك') };
+  }
+  return { isFacebook: false, display: email };
+};
+
 const PartnerList = () => {
   const { language, t } = useLanguage();
   const [Partners, setPartners] = useState([]);
@@ -212,7 +220,13 @@ const PartnerList = () => {
                       </div>
                     </td>
                     <td>
-                      <a href={`mailto:${partner.email}`} className="client-email">{partner.email}</a>
+                      {(() => {
+                        const emailInfo = formatEmail(partner.email, t);
+                        if (emailInfo.isFacebook) {
+                          return <span className="client-email facebook-email" title="Facebook"><i className="bi bi-facebook" style={{ marginRight: 6, color: '#1877F2' }}></i>{emailInfo.display}</span>;
+                        }
+                        return <a href={`mailto:${partner.email}`} className="client-email">{emailInfo.display}</a>;
+                      })()}
                     </td>
                     <td>
                       <span className="client-date">

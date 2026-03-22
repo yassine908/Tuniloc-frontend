@@ -31,7 +31,9 @@ const ClientNavbar = ({ darkMode, toggleDarkMode }) => {
   const storedUser = readStoredUser();
   const user = authUser || storedUser || {};
   const userName = user.name || "Utilisateur";
-  const userEmail = user.email || "";
+  const rawEmail = user.email || "";
+  const isFacebookPlaceholder = rawEmail.includes("@facebook.placeholder");
+  const userEmail = isFacebookPlaceholder ? t("Connecte via Facebook", "Connected via Facebook", "متصل عبر فيسبوك") : rawEmail;
   const avatarUrl = resolveAvatarUrl(user);
 
   useEffect(() => {

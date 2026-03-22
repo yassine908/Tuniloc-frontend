@@ -27,6 +27,10 @@ const SettingsPage = () => {
   const [message, setMessage] = useState({ type: '', text: '' });
   const [activeTab, setActiveTab] = useState('profile');
   const [showPass, setShowPass] = useState({ current: false, new: false, confirm: false });
+  const [originalFacebookEmail, setOriginalFacebookEmail] = useState(null);
+
+  const isFacebookUser = originalFacebookEmail !== null;
+  const displayEmail = isFacebookUser && formData.email === originalFacebookEmail ? '' : formData.email;
 
   useEffect(() => { fetchUserData(); }, []);
 
@@ -54,7 +58,16 @@ const SettingsPage = () => {
         headers: { Authorization: `Bearer ${token()}`, Accept: 'application/json' },
       });
       const userData = response.data.data || response.data;
-      setFormData(prev => ({ ...prev, name: userData.name || '', email: userData.email || '' }));
+      const userEmail = userData.email || '';
+
+      // Track if user originally had a Facebook placeholder email
+      if (userEmail.includes('@facebook.placeholder')) {
+        setOriginalFacebookEmail(userEmail);
+      } else {
+        setOriginalFacebookEmail(null);
+      }
+
+      setFormData(prev => ({ ...prev, name: userData.name || '', email: userEmail }));
       const avatarUrl = resolveAvatarUrlFromValue(extractAvatarValue(userData));
       setAvatarPreview(avatarUrl || null);
       syncUserSession(userData);
@@ -169,6 +182,13 @@ const SettingsPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // Validate Facebook user has updated their email
+    if (isFacebookUser && (formData.email === originalFacebookEmail || formData.email.includes('@facebook.placeholder'))) {
+      setMessage({ type: 'danger', text: t('Veuillez entrer une adresse e-mail valide.', 'Please enter a valid email address.', 'يرجى ادخال بريد الكتروني صالح.') });
+      return;
+    }
+
     if (formData.password && formData.password !== formData.password_confirmation) {
       setMessage({ type: 'danger', text: t('Les mots de passe ne correspondent pas.', 'Passwords do not match.', 'كلمتا المرور غير متطابقتين.') });
       return;
@@ -323,7 +343,12 @@ const SettingsPage = () => {
               style={{ display: 'none' }}
             />
             <p className="st-avatar-name">{formData.name || t('Votre nom', 'Your name', 'اسمك')}</p>
-            <p className="st-avatar-email">{formData.email || 'email@example.com'}</p>
+            <p className="st-avatar-email">
+              {isFacebookUser
+                ? <><svg width="14" height="14" viewBox="0 0 24 24" fill="#1877F2" style={{ marginRight: 4, verticalAlign: 'middle' }}><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>{t('Connecte via Facebook', 'Connected via Facebook', 'متصل عبر فيسبوك')}</>
+                : (formData.email || 'email@example.com')
+              }
+            </p>
             <p className="st-avatar-hint">
               {avatarUploading
                 ? t('Upload de la photo en cours...', 'Uploading photo...', 'جار رفع الصورة...')
@@ -358,15 +383,23 @@ const SettingsPage = () => {
                   </div>
                   <div className="st-field">
                     <label htmlFor="email"><Mail size={13} /> {t('Adresse e-mail', 'Email address', 'البريد الالكتروني')}</label>
+                    {isFacebookUser && (
+                      <div className="st-info-box" style={{ marginBottom: 12, background: 'rgba(24, 119, 242, 0.08)', borderColor: 'rgba(24, 119, 242, 0.2)' }}>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="#1877F2" style={{ flexShrink: 0 }}>
+                          <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                        </svg>
+                        <span>{t('Vous etes connecte via Facebook. Veuillez ajouter une adresse e-mail pour recevoir les notifications.', 'You are connected via Facebook. Please add an email address to receive notifications.', 'انت متصل عبر فيسبوك. يرجى اضافة بريد الكتروني لتلقي الاشعارات.')}</span>
+                      </div>
+                    )}
                     <input
                       type="email"
                       className="st-input"
                       id="email"
                       name="email"
-                      value={formData.email}
+                      value={displayEmail}
                       onChange={handleInputChange}
                       required
-                      placeholder="email@example.com"
+                      placeholder={isFacebookUser ? t('Entrez votre adresse e-mail', 'Enter your email address', 'ادخل بريدك الالكتروني') : 'email@example.com'}
                     />
                   </div>
                 </div>

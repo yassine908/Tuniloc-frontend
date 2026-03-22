@@ -7,6 +7,9 @@ import About from './components/frontend/About.jsx';
 import NotfoundPage from './components/frontend/notfoundpage.jsx';
 import Partnership from './components/frontend/Partnership.jsx';
 import ContactPage from './components/frontend/contactPage.jsx';
+import PrivacyPolicy from './components/frontend/PrivacyPolicy.jsx';
+import TermsOfService from './components/frontend/TermsOfService.jsx';
+import DataDeletion from './components/frontend/DataDeletion.jsx';
 
 import LoginPage from './components/frontend/LoginPage.jsx';
 import Signin from './components/authentication/signin.jsx';
@@ -74,6 +77,9 @@ const router = createBrowserRouter([
   { path: '/about', element: <About /> },
   { path: '/partnership', element: <Partnership /> },
   { path: '/contactPage', element: <ContactPage /> },
+  { path: '/privacy-policy', element: <PrivacyPolicy /> },
+  { path: '/terms-of-service', element: <TermsOfService /> },
+  { path: '/data-deletion', element: <DataDeletion /> },
   { path: '/homes', element: <ListeHomes /> },
   { path: "/service/:id", element: <HomeDetails /> },
 

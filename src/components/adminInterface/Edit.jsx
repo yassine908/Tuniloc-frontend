@@ -703,7 +703,7 @@ const Edit = ({ placeholder }) => {
                     {totalImages}/{MAX_IMAGES}
                   </span>
                 </div>
-                <p className="image-help-text">Formats JPG, PNG, GIF - Max 5 MB par image</p>
+                <p className="image-help-text">Formats JPG , PNG , GIF - Max 5 MB par image</p>
 
                 {/* Images existantes */}
                 {existingImages.length > 0 && (

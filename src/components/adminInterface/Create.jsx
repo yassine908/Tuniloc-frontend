@@ -678,7 +678,7 @@ const Create = ({ placeholder }) => {
               {isDisabled ? (
                 <>
                   <Loader2 className="loading-spinner" style={{ width: 20, height: 20 }} />
-                  Création en cours...
+                  Création en cours..
                 </>
               ) : (
                 <>

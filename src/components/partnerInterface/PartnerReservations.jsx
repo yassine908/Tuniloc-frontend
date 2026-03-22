@@ -264,9 +264,15 @@ const PartnerReservations = () => {
                   </span>
                 </div>
                 <div style={styles.detailRow}>
-                  <span style={styles.detailLabel}>{t('Prix/mois', 'Price/month', 'السعر/الشهر')}</span>
+                  <span style={styles.detailLabel}>{t('Tarif', 'Rate', 'السعر')}</span>
                   <span style={styles.detailValue}>
-                    {formatPrice(reservation.service?.price || 0)}
+                    {reservation.service?.rental_type === 'daily'
+                      ? `${formatPrice(reservation.service?.price_per_day || 0)}/jour`
+                      : reservation.service?.rental_type === 'monthly'
+                      ? `${formatPrice(reservation.service?.price_per_month || 0)}/mois`
+                      : reservation.service?.rental_type === 'both'
+                      ? `${formatPrice(reservation.service?.price_per_day || 0)}/jour`
+                      : formatPrice(reservation.service?.price_per_month || reservation.service?.price_per_day || 0)}
                   </span>
                 </div>
                 <div style={styles.detailRow}>

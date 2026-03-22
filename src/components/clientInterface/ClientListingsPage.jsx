@@ -308,7 +308,7 @@ const ClientListingsPage = () => {
             <div className="tl-lc-grid">
               {filtered.map((s, i) => {
                 const isFav = favorites.includes(s.id);
-                const isReserved = s.status === "reserved" || s.availability === "reserved";
+                const isReserved = s.availability === "reserved";
                 const isAvailable = s.availability === "available" && !isReserved;
                 const availableFrom = s.end_date || s.reserved_until || null;
                 return (
@@ -369,8 +369,27 @@ const ClientListingsPage = () => {
 
                       <div className="tl-lc-card__footer">
                         <div className="tl-lc-card__price">
-                          <span className="tl-lc-card__price-amount">{parseFloat(s.price || 0).toFixed(0)} DT</span>
-                          <span className="tl-lc-card__price-unit">/mois</span>
+                          {s.rental_type === 'daily' ? (
+                            <>
+                              <span className="tl-lc-card__price-amount">{parseFloat(s.price_per_day || 0).toFixed(0)} DT</span>
+                              <span className="tl-lc-card__price-unit">/jour</span>
+                            </>
+                          ) : s.rental_type === 'monthly' ? (
+                            <>
+                              <span className="tl-lc-card__price-amount">{parseFloat(s.price_per_month || 0).toFixed(0)} DT</span>
+                              <span className="tl-lc-card__price-unit">/mois</span>
+                            </>
+                          ) : s.rental_type === 'both' ? (
+                            <>
+                              <span className="tl-lc-card__price-amount">{parseFloat(s.price_per_day || 0).toFixed(0)} DT</span>
+                              <span className="tl-lc-card__price-unit">/jour</span>
+                            </>
+                          ) : (
+                            <>
+                              <span className="tl-lc-card__price-amount">{parseFloat(s.price_per_month || s.price_per_day || 0).toFixed(0)} DT</span>
+                              <span className="tl-lc-card__price-unit">/mois</span>
+                            </>
+                          )}
                         </div>
                         <button
                           className="tl-btn tl-btn--primary tl-btn--sm"

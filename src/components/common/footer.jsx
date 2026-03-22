@@ -90,8 +90,8 @@ function Footer() {
                     <div className="footer-bottom-inner">
                         <p>&copy; {new Date().getFullYear()} TuniLoc. {t("Tous droits reserves.", "All rights reserved.", "جميع الحقوق محفوظة.")}</p>
                         <div className="footer-bottom-links">
-                            <Link to="/about">{t("Politique de confidentialite", "Privacy Policy", "سياسة الخصوصية")}</Link>
-                            <Link to="/about">{t("Conditions d'utilisation", "Terms of Service", "شروط الاستخدام")}</Link>
+                            <Link to="/privacy-policy">{t("Politique de confidentialite", "Privacy Policy", "سياسة الخصوصية")}</Link>
+                            <Link to="/terms-of-service">{t("Conditions d'utilisation", "Terms of Service", "شروط الاستخدام")}</Link>
                         </div>
                     </div>
                 </div>

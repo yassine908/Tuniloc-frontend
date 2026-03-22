@@ -3399,3 +3399,115 @@ iframe.goog-te-banner-frame,
 body {
     top: 0 !important;
 }
+
+// ===========================
+// PRIVACY POLICY PAGE
+// ===========================
+.privacy-policy-page {
+    background: linear-gradient(180deg, #f5f8fb 0%, #ffffff 100%);
+    min-height: 60vh;
+    padding-top: 120px;
+
+    .policy-content {
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: $prim_color;
+
+            i {
+                color: $accent_color;
+            }
+        }
+
+        h2 {
+            color: $prim_color;
+            font-weight: 700;
+            padding-bottom: 8px;
+            border-bottom: 2px solid rgba($accent_color, 0.3);
+        }
+
+        p, li {
+            color: $font_secondary_color;
+            line-height: 1.8;
+            font-size: 0.95rem;
+        }
+
+        ul {
+            padding-left: 20px;
+
+            li {
+                margin-bottom: 8px;
+
+                strong {
+                    color: $prim_color;
+                }
+            }
+        }
+
+        .contact-info {
+            border-left: 4px solid $accent_color;
+
+            p {
+                color: $font_primary_color;
+
+                i {
+                    color: $prim_color;
+                }
+            }
+        }
+    }
+}
+
+body.theme-dark .privacy-policy-page {
+    background: linear-gradient(180deg, #0f172a 0%, #0b1220 100%);
+
+    .policy-content {
+        background: #111827 !important;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+
+        h1, h2 {
+            color: #e5e7eb;
+        }
+
+        h2 {
+            border-bottom-color: rgba($accent_color, 0.4);
+        }
+
+        p, li {
+            color: #d1d5db;
+        }
+
+        ul li strong {
+            color: $accent_color;
+        }
+
+        .contact-info {
+            background: rgba(255, 255, 255, 0.05) !important;
+            border-left-color: $accent_color;
+
+            p {
+                color: #e5e7eb;
+
+                i {
+                    color: $accent_color;
+                }
+            }
+        }
+    }
+}
+
+@media (max-width: 768px) {
+    .privacy-policy-page {
+        padding-top: 100px;
+
+        .policy-content {
+            h1 {
+                font-size: 1.6rem;
+            }
+
+            h2 {
+                font-size: 1.1rem;
+            }
+        }
+    }
+}

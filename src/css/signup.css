@@ -136,7 +136,7 @@
   border-radius: 8px;
   background: #fff;
   color: #111827;
-  padding: 0 2.8rem 0 1rem;
+  padding: 0 1rem;
   font-family: 'Inter', sans-serif;
   font-size: 0.9rem;
   outline: none;
@@ -151,26 +151,6 @@
 
 .signup-input::placeholder {
   color: #9ca3af;
-}
-
-.signup-toggle-btn {
-  position: absolute;
-  right: 0.75rem;
-  top: 50%;
-  transform: translateY(-50%);
-  border: none;
-  background: transparent;
-  color: #9ca3af;
-  cursor: pointer;
-  font-size: 0.95rem;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  transition: color 0.15s;
-}
-
-.signup-toggle-btn:hover {
-  color: #374151;
 }
 
 /* ── Password strength ── */

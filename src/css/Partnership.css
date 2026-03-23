@@ -1166,3 +1166,142 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* ============================================================
+   DARK MODE SUPPORT (.tl-dark class)
+   ============================================================ */
+
+/* Page wrapper */
+.tl-dark .partnership-page {
+  color: #e2eaf5;
+}
+
+/* Benefits section */
+.tl-dark .benefits-section {
+  background: #0f1828;
+}
+
+.tl-dark .section-title {
+  color: #f1f5f9;
+}
+
+.tl-dark .section-subtitle {
+  color: #94a3b8;
+}
+
+.tl-dark .benefit-card {
+  background: #1e2d47;
+  border-color: #334155;
+}
+
+.tl-dark .benefit-card:hover {
+  border-color: rgba(13, 148, 136, 0.4);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+
+.tl-dark .benefit-title {
+  color: #f1f5f9;
+}
+
+.tl-dark .benefit-description {
+  color: #94a3b8;
+}
+
+/* Dashboard section */
+.tl-dark .dashboard-section {
+  background: #162035;
+}
+
+.tl-dark .dashboard-features-list li {
+  color: #cbd5e1;
+}
+
+/* Earn section */
+.tl-dark .earn-section {
+  background: #0f1828;
+}
+
+.tl-dark .earn-card {
+  background: #1e2d47;
+  border-color: #334155;
+}
+
+.tl-dark .earn-headline {
+  color: #f1f5f9;
+}
+
+.tl-dark .earn-subtext {
+  color: #94a3b8;
+}
+
+.tl-dark .earn-tier {
+  border-color: #334155;
+}
+
+.tl-dark .earn-tier.tier-starter {
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05));
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+.tl-dark .earn-tier.tier-growth {
+  background: linear-gradient(145deg, rgba(59, 130, 246, 0.1), rgba(59, 130, 246, 0.05));
+  border-color: rgba(59, 130, 246, 0.3);
+}
+
+.tl-dark .earn-tier.tier-pro {
+  background: linear-gradient(145deg, rgba(139, 92, 246, 0.1), rgba(139, 92, 246, 0.05));
+  border-color: rgba(139, 92, 246, 0.3);
+}
+
+.tl-dark .earn-tier.tier-elite {
+  background: linear-gradient(145deg, rgba(245, 158, 11, 0.1), rgba(245, 158, 11, 0.05));
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+.tl-dark .earn-tier-label {
+  color: #94a3b8;
+}
+
+.tl-dark .earn-tier-amount {
+  color: #f1f5f9;
+}
+
+.tl-dark .earn-tier-period {
+  color: #64748b;
+}
+
+.tl-dark .earn-cta-note {
+  color: #64748b;
+}
+
+/* Partners section */
+.tl-dark .partners-section {
+  background: #162035;
+}
+
+.tl-dark .partner-logo-card {
+  background: #1e2d47;
+  border-color: #334155;
+}
+
+.tl-dark .partner-logo-card:hover {
+  background: linear-gradient(145deg, rgba(13, 148, 136, 0.1), rgba(37, 99, 235, 0.1));
+  border-color: rgba(13, 148, 136, 0.4);
+}
+
+.tl-dark .partner-card-info .partner-name {
+  color: #f1f5f9;
+}
+
+.tl-dark .partner-card-info .partner-type {
+  color: #64748b;
+}
+
+/* Marquee gradients */
+.tl-dark .marquee-wrapper::before {
+  background: linear-gradient(to right, #162035, transparent);
+}
+
+.tl-dark .marquee-wrapper::after {
+  background: linear-gradient(to left, #162035, transparent);
+}

@@ -39,8 +39,6 @@ export default function Signup() {
   const navigate = useNavigate();
 
   const [bannerError,           setBannerError]           = useState(false);
-  const [showPw,                setShowPw]                = useState(false);
-  const [showPw2,               setShowPw2]               = useState(false);
   const [fullName,              setFullName]              = useState('');
   const [email,                 setEmail]                 = useState('');
   const [password,              setPassword]              = useState('');
@@ -181,16 +179,13 @@ export default function Signup() {
                 <div className="signup-input-wrap">
                   <input
                     className="signup-input"
-                    type={showPw ? 'text' : 'password'}
+                    type="password"
                     placeholder="Minimum 8 caractères"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     autoComplete="new-password"
                     required
                   />
-                  <button className="signup-toggle-btn" type="button" onClick={() => setShowPw(!showPw)}>
-                    <i className={`fas ${showPw ? 'fa-eye-slash' : 'fa-eye'}`} />
-                  </button>
                 </div>
 
                 {password && (
@@ -217,16 +212,13 @@ export default function Signup() {
               <div className="signup-input-wrap">
                 <input
                   className="signup-input"
-                  type={showPw2 ? 'text' : 'password'}
+                  type="password"
                   placeholder="Répétez votre mot de passe"
                   value={passwordConfirmation}
                   onChange={(e) => setPasswordConfirmation(e.target.value)}
                   autoComplete="new-password"
                   required
                 />
-                <button className="signup-toggle-btn" type="button" onClick={() => setShowPw2(!showPw2)}>
-                  <i className={`fas ${showPw2 ? 'fa-eye-slash' : 'fa-eye'}`} />
-                </button>
               </div>
             </div>
 

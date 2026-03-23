@@ -6,7 +6,7 @@ import SponsorsBar from "../common/SponsorsBar";
 import Features_Section from "./feature_section";
 import AboutComponent from "../common/AboutComponent";
 import Testimonials from "./testimonials";
-import LatestServices from "../clientInterface/latestService";
+import LatestServices from "./latestService";
 import { useLanguage } from "../common/LanguageContext";
 
 const Home = () => {

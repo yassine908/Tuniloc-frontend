@@ -1,0 +1,418 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   AmenitiesSection & AmenitiesModal - Modern & Responsive Styles
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ─── Section Container ────────────────────────────────────────────────────── */
+.amenities-section {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 1.5rem;
+    border: 1px solid #e2e8f0;
+    margin-top: 1.5rem;
+}
+
+.amenities-section__title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0 0 1.25rem 0;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid #f1f5f9;
+}
+
+.amenities-section__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, #0A3D62 0%, #1e5a85 100%);
+    border-radius: 10px;
+    color: #ffffff;
+    font-size: 1rem;
+}
+
+/* ─── Grid Layout (2 columns) ──────────────────────────────────────────────── */
+.amenities-section__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.875rem;
+}
+
+/* ─── Individual Amenity Item ──────────────────────────────────────────────── */
+.amenities-section__item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+}
+
+.amenities-section__item:hover {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    transform: translateY(-1px);
+}
+
+.amenities-section__item i {
+    color: #0A3D62;
+    flex-shrink: 0;
+}
+
+.amenities-section__name {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #334155;
+    line-height: 1.3;
+}
+
+/* ─── Inactive Amenity Style (like Airbnb) ─────────────────────────────────── */
+.amenities-section__item--inactive {
+    opacity: 0.4;
+}
+
+.amenities-section__item--inactive .amenities-section__name {
+    text-decoration: line-through;
+    color: #64748b;
+}
+
+/* ─── Show All Button ──────────────────────────────────────────────────────── */
+.amenities-section__show-all {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    margin-top: 1.25rem;
+    padding: 0.875rem 1.5rem;
+    background: transparent;
+    border: 2px solid #0A3D62;
+    border-radius: 10px;
+    color: #0A3D62;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.amenities-section__show-all:hover {
+    background: #0A3D62;
+    color: #ffffff;
+}
+
+.amenities-section__show-all i {
+    font-size: 1rem;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Modal Styles
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.amenities-modal .modal-content {
+    border: none;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+.amenities-modal__header {
+    background: linear-gradient(135deg, #0A3D62 0%, #1e5a85 100%);
+    padding: 1.25rem 1.5rem;
+    border-bottom: none;
+}
+
+.amenities-modal__header .btn-close {
+    filter: brightness(0) invert(1);
+    opacity: 0.8;
+}
+
+.amenities-modal__header .btn-close:hover {
+    opacity: 1;
+}
+
+.amenities-modal__title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #ffffff;
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.amenities-modal__title i {
+    font-size: 1.3rem;
+}
+
+/* ─── Modal Body ───────────────────────────────────────────────────────────── */
+.amenities-modal__body {
+    padding: 1.5rem;
+    max-height: 60vh;
+    background: #f8fafc;
+}
+
+.amenities-modal__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 3rem;
+    color: #64748b;
+}
+
+.amenities-modal__empty i {
+    font-size: 3rem;
+    opacity: 0.5;
+}
+
+/* ─── Category Sections ────────────────────────────────────────────────────── */
+.amenities-modal__categories {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.amenities-modal__category {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1.25rem;
+}
+
+.amenities-modal__category-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0 0 1rem 0;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid #f1f5f9;
+}
+
+.amenities-modal__category-title::before {
+    content: '';
+    width: 4px;
+    height: 18px;
+    background: linear-gradient(135deg, #0A3D62 0%, #1e5a85 100%);
+    border-radius: 2px;
+}
+
+/* ─── Modal Grid ───────────────────────────────────────────────────────────── */
+.amenities-modal__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+}
+
+.amenities-modal__item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.amenities-modal__item:hover {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+}
+
+.amenities-modal__item i {
+    color: #0A3D62;
+    flex-shrink: 0;
+}
+
+.amenities-modal__name {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #334155;
+    line-height: 1.3;
+    flex: 1;
+}
+
+/* ─── Inactive Style in Modal ──────────────────────────────────────────────── */
+.amenities-modal__item--inactive {
+    opacity: 0.4;
+}
+
+.amenities-modal__item--inactive .amenities-modal__name {
+    text-decoration: line-through;
+    color: #64748b;
+}
+
+.amenities-modal__unavailable-badge {
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #dc2626;
+    background: #fef2f2;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    white-space: nowrap;
+}
+
+/* ─── Modal Footer ─────────────────────────────────────────────────────────── */
+.amenities-modal__footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid #e2e8f0;
+    background: #ffffff;
+}
+
+.amenities-modal__close-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 2rem;
+    background: #0A3D62;
+    border: none;
+    border-radius: 10px;
+    color: #ffffff;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-left: auto;
+}
+
+.amenities-modal__close-btn:hover {
+    background: #083352;
+    transform: translateY(-1px);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Responsive Design
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 768px) {
+    .amenities-section {
+        padding: 1.25rem;
+    }
+
+    .amenities-section__grid {
+        grid-template-columns: 1fr;
+        gap: 0.625rem;
+    }
+
+    .amenities-section__item {
+        padding: 0.75rem;
+    }
+
+    .amenities-section__name {
+        font-size: 0.85rem;
+    }
+
+    .amenities-section__show-all {
+        padding: 0.75rem 1rem;
+        font-size: 0.85rem;
+    }
+
+    /* Modal Responsive */
+    .amenities-modal .modal-dialog {
+        margin: 0.5rem;
+    }
+
+    .amenities-modal__header {
+        padding: 1rem 1.25rem;
+    }
+
+    .amenities-modal__title {
+        font-size: 1.1rem;
+    }
+
+    .amenities-modal__body {
+        padding: 1rem;
+    }
+
+    .amenities-modal__grid {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+    }
+
+    .amenities-modal__category {
+        padding: 1rem;
+    }
+
+    .amenities-modal__item {
+        padding: 0.75rem;
+    }
+
+    .amenities-modal__name {
+        font-size: 0.8rem;
+    }
+
+    .amenities-modal__unavailable-badge {
+        font-size: 0.6rem;
+        padding: 0.15rem 0.35rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .amenities-section__title {
+        font-size: 1rem;
+    }
+
+    .amenities-section__icon {
+        width: 32px;
+        height: 32px;
+        font-size: 0.9rem;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Dark Mode Support (optional)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media (prefers-color-scheme: dark) {
+    .amenities-section {
+        background: #1e293b;
+        border-color: #334155;
+    }
+
+    .amenities-section__title {
+        color: #f1f5f9;
+        border-bottom-color: #334155;
+    }
+
+    .amenities-section__item {
+        background: #0f172a;
+        border-color: #334155;
+    }
+
+    .amenities-section__item:hover {
+        background: #1e293b;
+        border-color: #475569;
+    }
+
+    .amenities-section__item i {
+        color: #82CCDD;
+    }
+
+    .amenities-section__name {
+        color: #e2e8f0;
+    }
+
+    .amenities-section__show-all {
+        border-color: #82CCDD;
+        color: #82CCDD;
+    }
+
+    .amenities-section__show-all:hover {
+        background: #82CCDD;
+        color: #0f172a;
+    }
+}

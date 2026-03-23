@@ -6,6 +6,7 @@ import Header from "./Header";
 import Footer from "./footer";
 import SponsorsBar from "./SponsorsBar";
 import SuggestedProperties from "./SuggestedProperties";
+import AmenitiesSection from "./AmenitiesSection";
 
 import "../../css/HomeDetails.css";
 
@@ -444,6 +445,11 @@ const HomeDetails = () => {
                                 )}
 
                                 {/* ✅ SECTION CARACTÉRISTIQUES SUPPRIMÉE */}
+
+                                {/* ── Amenities Section ── */}
+                                {homeDetails.amenities && homeDetails.amenities.length > 0 && (
+                                    <AmenitiesSection amenities={homeDetails.amenities} />
+                                )}
                             </div>
 
                             {/* ── Host / Publisher section ── */}

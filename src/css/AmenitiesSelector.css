@@ -1,0 +1,557 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   AmenitiesSelector - Modern & Responsive Styles
+   With Collapsible Categories and Grid Layout
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.amenities-selector {
+  width: 100%;
+}
+
+.amenities-selector__loading,
+.amenities-selector__error,
+.amenities-selector__empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 2rem;
+  background: #f8fafc;
+  border-radius: 12px;
+  border: 1px dashed #e2e8f0;
+  color: #64748b;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.amenities-selector__loading svg {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.amenities-selector__error {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #dc2626;
+}
+
+.amenities-selector__retry-btn {
+  padding: 0.5rem 1rem;
+  background: #dc2626;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.amenities-selector__retry-btn:hover {
+  background: #b91c1c;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Toolbar
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.amenities-selector__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  margin-bottom: 1rem;
+}
+
+.amenities-selector__toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.amenities-selector__category-count {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+.amenities-selector__toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.amenities-selector__layout-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: white;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 8px;
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.amenities-selector__layout-btn:hover {
+  border-color: #3b82f6;
+  color: #3b82f6;
+}
+
+.amenities-selector__layout-btn.active {
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  border-color: #1d4ed8;
+  color: white;
+}
+
+.amenities-selector__toggle-all-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0.875rem;
+  background: white;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.amenities-selector__toggle-all-btn:hover {
+  border-color: #3b82f6;
+  color: #3b82f6;
+  background: #eff6ff;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Categories Container
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.amenities-selector__categories {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Grid layout for many categories */
+.amenities-selector__categories--grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Category Section - Collapsible
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.amenity-category {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  overflow: hidden;
+  transition: all 0.25s ease;
+}
+
+.amenity-category:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+}
+
+/* Category Header - Clickable */
+.amenity-category__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 1rem 1.25rem;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+}
+
+.amenity-category__header:hover {
+  background: #f8fafc;
+}
+
+.amenity-category__header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.amenity-category__header h6 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #1e293b;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.amenity-category__header h6::before {
+  content: '';
+  width: 4px;
+  height: 18px;
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.amenity-category__badge {
+  padding: 0.25rem 0.625rem;
+  background: #f1f5f9;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.amenity-category__selected-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.625rem;
+  background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #166534;
+}
+
+.amenity-category__header-right {
+  display: flex;
+  align-items: center;
+  color: #94a3b8;
+  transition: all 0.2s;
+}
+
+.amenity-category__header:hover .amenity-category__header-right {
+  color: #3b82f6;
+}
+
+/* Collapsed state indicator */
+.amenity-category--collapsed {
+  background: #fafbfc;
+}
+
+.amenity-category--collapsed .amenity-category__header {
+  border-bottom: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Category Content - Collapsible Animation
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.amenity-category__content {
+  padding: 0 1.25rem 1.25rem 1.25rem;
+  border-top: 1px solid #f1f5f9;
+  max-height: 1000px;
+  opacity: 1;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.amenity-category__content--hidden {
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-top: none;
+  opacity: 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Amenity Grid
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.amenity-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 0.625rem;
+  padding-top: 1rem;
+}
+
+/* In grid layout, make amenity items more compact */
+.amenities-selector__categories--grid .amenity-grid {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.5rem;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Amenity Item
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.amenity-grid label {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.75rem 0.875rem;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.amenity-grid label:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  transform: translateY(-1px);
+}
+
+.amenity-grid label:has(input:checked),
+.amenity-grid label.checked {
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Custom Checkbox
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.amenity-grid input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  border: 2px solid #cbd5e1;
+  border-radius: 5px;
+  background: white;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.amenity-grid input[type="checkbox"]:hover {
+  border-color: #3b82f6;
+}
+
+.amenity-grid input[type="checkbox"]:checked {
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  border-color: #1d4ed8;
+}
+
+.amenity-grid input[type="checkbox"]:checked::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 5px;
+  width: 4px;
+  height: 8px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Icon
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.amenity-grid label i {
+  font-size: 1.125rem;
+  color: #64748b;
+  transition: color 0.2s;
+  min-width: 20px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.amenity-grid label:has(input:checked) i,
+.amenity-grid label.checked i {
+  color: #1d4ed8;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Amenity Name
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.amenity-grid label span {
+  font-size: 0.825rem;
+  font-weight: 500;
+  color: #475569;
+  line-height: 1.3;
+  transition: color 0.2s;
+}
+
+.amenity-grid label:has(input:checked) span,
+.amenity-grid label.checked span {
+  color: #1e40af;
+  font-weight: 600;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Selected Counter
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.amenities-selector__counter {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #166534;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.amenities-selector__counter.empty {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  color: #94a3b8;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Responsive Design
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 1200px) {
+  .amenities-selector__categories--grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 992px) {
+  .amenities-selector__categories--grid {
+    grid-template-columns: 1fr;
+  }
+
+  .amenity-grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  }
+
+  .amenities-selector__categories--grid .amenity-grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .amenities-selector__toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.625rem;
+  }
+
+  .amenities-selector__toolbar-left,
+  .amenities-selector__toolbar-right {
+    justify-content: center;
+  }
+
+  .amenity-category {
+    border-radius: 12px;
+  }
+
+  .amenity-category__header {
+    padding: 0.875rem 1rem;
+  }
+
+  .amenity-category__header h6 {
+    font-size: 0.875rem;
+  }
+
+  .amenity-category__content {
+    padding: 0 1rem 1rem 1rem;
+  }
+
+  .amenity-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+  }
+
+  .amenity-grid label {
+    padding: 0.625rem 0.75rem;
+    gap: 0.5rem;
+  }
+
+  .amenity-grid label i {
+    font-size: 1rem;
+    min-width: 18px;
+  }
+
+  .amenity-grid label span {
+    font-size: 0.775rem;
+  }
+
+  .amenity-grid input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+  }
+
+  .amenity-grid input[type="checkbox"]:checked::after {
+    top: 1px;
+    left: 4px;
+    width: 4px;
+    height: 7px;
+  }
+}
+
+@media (max-width: 480px) {
+  .amenity-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .amenity-grid label {
+    padding: 0.75rem 1rem;
+  }
+
+  .amenity-category__header-left {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .amenity-category__badge,
+  .amenity-category__selected-badge {
+    font-size: 0.7rem;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Smooth Animations
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.amenity-category {
+  animation: fadeIn 0.3s ease forwards;
+}
+
+.amenity-category:nth-child(1) { animation-delay: 0ms; }
+.amenity-category:nth-child(2) { animation-delay: 50ms; }
+.amenity-category:nth-child(3) { animation-delay: 100ms; }
+.amenity-category:nth-child(4) { animation-delay: 150ms; }
+.amenity-category:nth-child(5) { animation-delay: 200ms; }
+.amenity-category:nth-child(6) { animation-delay: 250ms; }

@@ -1,0 +1,286 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   AmenitiesAdmin.css - Responsive styles & animations
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ─── Hover Effects ─────────────────────────────────────────────────── */
+.amenities-table tbody tr:hover {
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+}
+
+.amenities-btn-refresh:hover {
+  background: #e0e7ff !important;
+  border-color: #c7d2fe !important;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(79, 125, 255, 0.15);
+}
+
+.amenities-btn-create:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(79, 125, 255, 0.4) !important;
+}
+
+.amenities-btn-edit:hover {
+  background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%) !important;
+  transform: translateY(-2px);
+}
+
+.amenities-btn-toggle:hover {
+  background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%) !important;
+  transform: translateY(-2px);
+}
+
+.amenities-btn-deactivate:hover {
+  background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%) !important;
+  transform: translateY(-2px);
+}
+
+.amenities-input:focus,
+.amenities-select:focus {
+  border-color: #3b82f6 !important;
+  background: #fff !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12) !important;
+}
+
+.amenities-modal-close:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: #1e293b;
+}
+
+.amenities-clear-btn:hover {
+  color: #1e293b;
+}
+
+/* ─── Animations ────────────────────────────────────────────────────── */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.amenities-modal-overlay {
+  animation: fadeIn 0.2s ease-out;
+}
+
+.amenities-modal {
+  animation: scaleIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ─── Responsive Design ─────────────────────────────────────────────── */
+
+/* Tablets (max-width: 1024px) */
+@media (max-width: 1024px) {
+  .amenities-header {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 1.25rem !important;
+  }
+
+  .amenities-header-right {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .amenities-btn-create,
+  .amenities-btn-refresh {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
+/* Mobile Large (max-width: 768px) */
+@media (max-width: 768px) {
+  .amenities-wrap {
+    padding: 1.25rem !important;
+  }
+
+  .amenities-header {
+    padding: 1rem 1.25rem !important;
+    border-radius: 16px !important;
+  }
+
+  .amenities-header-title {
+    font-size: 1.15rem !important;
+  }
+
+  .amenities-header-sub {
+    font-size: 0.8rem !important;
+  }
+
+  .amenities-header-icon {
+    width: 40px !important;
+    height: 40px !important;
+  }
+
+  .amenities-table-card {
+    border-radius: 16px !important;
+    overflow-x: auto;
+  }
+
+  .amenities-table {
+    min-width: 700px;
+  }
+
+  .amenities-th,
+  .amenities-td {
+    padding: 0.75rem 0.85rem !important;
+    font-size: 0.85rem !important;
+  }
+
+  .amenities-modal {
+    max-width: 95% !important;
+    margin: 0 auto;
+  }
+
+  .amenities-modal-header,
+  .amenities-modal-body,
+  .amenities-modal-footer {
+    padding: 1.25rem !important;
+  }
+
+  .amenities-modal-title {
+    font-size: 1.1rem !important;
+  }
+
+  .amenities-action-btns {
+    flex-direction: column;
+    gap: 0.5rem !important;
+    width: 100%;
+  }
+
+  .amenities-btn-edit,
+  .amenities-btn-toggle,
+  .amenities-btn-deactivate {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Mobile Small (max-width: 480px) */
+@media (max-width: 480px) {
+  .amenities-wrap {
+    padding: 1rem !important;
+  }
+
+  .amenities-header {
+    padding: 0.875rem 1rem !important;
+  }
+
+  .amenities-header-left {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 0.75rem !important;
+  }
+
+  .amenities-count-badge {
+    align-self: flex-start;
+  }
+
+  .amenities-search-box {
+    padding: 0.6rem 1rem !important;
+    border-radius: 10px !important;
+  }
+
+  .amenities-btn-create,
+  .amenities-btn-refresh {
+    width: 100%;
+    padding: 0.65rem 1rem !important;
+    font-size: 0.8rem !important;
+  }
+
+  .amenities-modal {
+    max-width: 100% !important;
+    max-height: 100vh !important;
+    border-radius: 0 !important;
+  }
+
+  .amenities-modal-footer {
+    flex-direction: column;
+  }
+
+  .amenities-btn-cancel,
+  .amenities-btn-save {
+    width: 100%;
+  }
+}
+
+/* ─── Print Styles ──────────────────────────────────────────────────── */
+@media print {
+  .amenities-header-right,
+  .amenities-search-box,
+  .amenities-action-btns {
+    display: none !important;
+  }
+
+  .amenities-wrap {
+    background: #fff !important;
+  }
+
+  .amenities-table-card {
+    box-shadow: none !important;
+    border: 1px solid #e2e8f0 !important;
+  }
+}
+
+/* ─── Dark Mode Support (Optional) ──────────────────────────────────── */
+@media (prefers-color-scheme: dark) {
+  /* Add dark mode styles if needed in the future */
+}
+
+/* ─── Accessibility ─────────────────────────────────────────────────── */
+.amenities-btn-edit:focus,
+.amenities-btn-toggle:focus,
+.amenities-btn-deactivate:focus,
+.amenities-btn-create:focus,
+.amenities-btn-refresh:focus {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+.amenities-input:focus,
+.amenities-select:focus {
+  outline: none;
+}
+
+/* ─── Loading State ─────────────────────────────────────────────────── */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.amenities-loader::after {
+  content: '';
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  margin-left: 0.5rem;
+  border: 3px solid #e2e8f0;
+  border-top-color: #3b82f6;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}

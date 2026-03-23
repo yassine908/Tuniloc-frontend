@@ -1,106 +1,93 @@
 import React, { useMemo } from "react";
-import { Modal } from "react-bootstrap";
-import AmenityIcon from "./AmenityIcon";
 import "../../css/AmenitiesSection.css";
 
-/**
- * AmenitiesModal - Modal showing all amenities grouped by category
- *
- * @param {boolean} show - Whether modal is visible
- * @param {function} onHide - Callback to close modal
- * @param {Array} amenities - Array of amenity objects {id, name, icon, category, is_active}
- */
 const AmenitiesModal = ({ show, onHide, amenities = [] }) => {
-    // Group amenities by category, with active first in each group
-    const groupedAmenities = useMemo(() => {
-        if (!amenities || amenities.length === 0) return {};
-
+    const grouped = useMemo(() => {
+        if (!amenities?.length) return {};
         const groups = {};
-
-        amenities.forEach((amenity) => {
-            const category = amenity.category || "Autres";
-            if (!groups[category]) {
-                groups[category] = [];
-            }
-            groups[category].push(amenity);
+        amenities.forEach((a) => {
+            const cat = a.category || "Autres";
+            if (!groups[cat]) groups[cat] = [];
+            groups[cat].push(a);
         });
-
-        // Sort each category: active first, inactive last
-        Object.keys(groups).forEach((category) => {
-            groups[category].sort((a, b) => b.is_active - a.is_active);
+        // actifs d'abord dans chaque groupe
+        Object.keys(groups).forEach((cat) => {
+            groups[cat].sort((a, b) => b.is_active - a.is_active);
         });
-
         return groups;
     }, [amenities]);
 
-    const categories = Object.keys(groupedAmenities);
+    const categories = Object.keys(grouped);
+
+    if (!show) return null;
 
     return (
-        <Modal
-            show={show}
-            onHide={onHide}
-            centered
-            size="lg"
-            className="amenities-modal"
-            scrollable
-        >
-            <Modal.Header closeButton className="amenities-modal__header">
-                <Modal.Title className="amenities-modal__title">
-                    <i className="bi bi-check2-square"></i>
-                    Tous les équipements
-                </Modal.Title>
-            </Modal.Header>
+        <div className="ams-modal-backdrop" onClick={onHide}>
+            <div
+                className="ams-modal"
+                onClick={(e) => e.stopPropagation()}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Tous les équipements"
+            >
+                {/* Header */}
+                <div className="ams-modal__header">
+                    <h2 className="ams-modal__title">
+                        Ce que propose ce logement
+                    </h2>
+                    <button className="ams-modal__close" onClick={onHide} aria-label="Fermer">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                            <path d="M18 6L6 18M6 6l12 12"
+                                stroke="currentColor" strokeWidth="2"
+                                strokeLinecap="round"/>
+                        </svg>
+                    </button>
+                </div>
 
-            <Modal.Body className="amenities-modal__body">
-                {categories.length === 0 ? (
-                    <div className="amenities-modal__empty">
-                        <i className="bi bi-inbox"></i>
-                        <p>Aucun équipement disponible</p>
-                    </div>
-                ) : (
-                    <div className="amenities-modal__categories">
-                        {categories.map((category) => (
-                            <div key={category} className="amenities-modal__category">
-                                <h4 className="amenities-modal__category-title">
-                                    {category}
-                                </h4>
-                                <div className="amenities-modal__grid">
-                                    {groupedAmenities[category].map((amenity) => (
+                {/* Body */}
+                <div className="ams-modal__body">
+                    {categories.length === 0 ? (
+                        <p className="ams-modal__empty">Aucun équipement disponible.</p>
+                    ) : (
+                        categories.map((cat, ci) => (
+                            <div key={cat} className="ams-modal__cat">
+                                {/* Séparateur sauf premier */}
+                                {ci > 0 && <div className="ams-modal__sep" />}
+                                <h4 className="ams-modal__cat-title">{cat}</h4>
+                                <div className="ams-modal__grid">
+                                    {grouped[cat].map((amenity) => (
                                         <div
                                             key={amenity.id}
-                                            className={`amenities-modal__item ${
-                                                !amenity.is_active
-                                                    ? "amenities-modal__item--inactive"
-                                                    : ""
-                                            }`}
+                                            className={`ams-modal__item${!amenity.is_active ? " ams-modal__item--inactive" : ""}`}
                                         >
-                                            <AmenityIcon
-                                                iconName={amenity.icon || "bi-check-circle"}
-                                                isActive={amenity.is_active}
+                                            <i
+                                                className={`bi ${amenity.icon || "bi-check-circle"}`}
+                                                style={{
+                                                    fontSize: "24px",
+                                                    opacity: amenity.is_active ? 1 : 0.3,
+                                                    filter: amenity.is_active ? "none" : "grayscale(100%)",
+                                                    flexShrink: 0,
+                                                }}
                                             />
-                                            <span className="amenities-modal__name">
+                                            <span className="ams-modal__name">
                                                 {amenity.name}
                                             </span>
-                                            {!amenity.is_active && (
-                                                <span className="amenities-modal__unavailable-badge">
-                                                    Non disponible
-                                                </span>
-                                            )}
                                         </div>
                                     ))}
                                 </div>
                             </div>
-                        ))}
-                    </div>
-                )}
-            </Modal.Body>
+                        ))
+                    )}
+                </div>
 
-            <Modal.Footer className="amenities-modal__footer">
-                <button className="amenities-modal__close-btn" onClick={onHide}>
-                    Fermer
-                </button>
-            </Modal.Footer>
-        </Modal>
+                {/* Footer */}
+                <div className="ams-modal__footer">
+                    <button className="ams-modal__close-btn" onClick={onHide}>
+                        Fermer
+                    </button>
+                </div>
+            </div>
+        </div>
     );
 };
 

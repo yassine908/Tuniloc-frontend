@@ -1,418 +1,363 @@
-/* ═══════════════════════════════════════════════════════════════════════════
-   AmenitiesSection & AmenitiesModal - Modern & Responsive Styles
-   ═══════════════════════════════════════════════════════════════════════════ */
+/* ============================================================
+   AMENITIES SECTION  —  Style Airbnb × charte TuniLoc
+   Pétrole #0A3D62  |  Cyan #82CCDD  |  Saumon #FAD4C0
+   ============================================================ */
 
-/* ─── Section Container ────────────────────────────────────────────────────── */
-.amenities-section {
-    background: #ffffff;
-    border-radius: 16px;
-    padding: 1.5rem;
-    border: 1px solid #e2e8f0;
-    margin-top: 1.5rem;
+/* ── Section wrapper ──────────────────────────────────────── */
+.ams-section {
+  padding: 32px 0;
+  border-top: 1px solid #EBEBEB;
 }
 
-.amenities-section__title {
-    display: flex;
+.ams-title {
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: #1A1A1A;
+  margin: 0 0 24px;
+  letter-spacing: -0.2px;
+}
+
+/* ── Grid 2 colonnes ─────────────────────────────────────── */
+.ams-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+}
+
+@media (max-width: 560px) {
+  .ams-grid { grid-template-columns: 1fr; }
+}
+
+/* ── Item ────────────────────────────────────────────────── */
+.ams-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 12px 14px 0;
+  border-bottom: 1px solid #F0F0F0;
+  transition: background 0.15s ease;
+}
+
+/* Ligne de séparation verticale au milieu de la grille */
+.ams-grid > .ams-item:nth-child(odd) {
+  padding-right: 20px;
+  border-right: 1px solid #F0F0F0;
+}
+
+.ams-grid > .ams-item:nth-child(even) {
+  padding-left: 20px;
+}
+
+/* Retirer la bordure du bas sur les 2 derniers éléments */
+.ams-grid > .ams-item:nth-last-child(-n+2) {
+  border-bottom: none;
+}
+
+/* Icône */
+.ams-item__icon-wrap {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #1A1A1A;
+}
+
+/* Nom */
+.ams-item__name {
+  font-size: 15px;
+  font-weight: 400;
+  color: #1A1A1A;
+  line-height: 1.4;
+  flex: 1;
+}
+
+/* ── Item inactif — barré ────────────────────────────────── */
+.ams-item--inactive .ams-item__name {
+  text-decoration: line-through;
+  color: #717171;
+}
+
+.ams-item--inactive .ams-item__icon-wrap {
+  color: #BBBBBB;
+}
+
+/* Ligne de barrage sur l'item entier (décoratif) */
+.ams-item__strike-line {
+  display: none; /* géré via text-decoration sur le nom */
+}
+
+/* ── Bouton "Afficher tout" ──────────────────────────────── */
+.ams-show-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+  padding: 12px 22px;
+  background: transparent;
+  border: 1.5px solid #1A1A1A;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1A1A1A;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.ams-show-all:hover {
+  background: #F7F7F7;
+  border-color: #0A3D62;
+  color: #0A3D62;
+}
+
+.ams-show-all:hover svg {
+  transform: translateX(3px);
+}
+
+.ams-show-all svg {
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MODAL
+   ═══════════════════════════════════════════════════════════ */
+
+/* Backdrop */
+.ams-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 9999;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: ams-fade-in 0.2s ease;
+  padding: 0;
+}
+
+@media (min-width: 640px) {
+  .ams-modal-backdrop {
     align-items: center;
-    gap: 0.75rem;
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: #1e293b;
-    margin: 0 0 1.25rem 0;
-    padding-bottom: 0.75rem;
-    border-bottom: 2px solid #f1f5f9;
+    padding: 24px;
+  }
 }
 
-.amenities-section__icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    background: linear-gradient(135deg, #0A3D62 0%, #1e5a85 100%);
-    border-radius: 10px;
-    color: #ffffff;
-    font-size: 1rem;
+@keyframes ams-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
-/* ─── Grid Layout (2 columns) ──────────────────────────────────────────────── */
-.amenities-section__grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.875rem;
+/* Modal box */
+.ams-modal {
+  background: #ffffff;
+  width: 100%;
+  max-width: 680px;
+  max-height: 90vh;
+  border-radius: 20px 20px 0 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: ams-slide-up 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ─── Individual Amenity Item ──────────────────────────────────────────────── */
-.amenities-section__item {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.875rem 1rem;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    transition: all 0.2s ease;
+@media (min-width: 640px) {
+  .ams-modal {
+    border-radius: 20px;
+    animation: ams-scale-in 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    max-height: 85vh;
+  }
 }
 
-.amenities-section__item:hover {
-    background: #f1f5f9;
-    border-color: #cbd5e1;
-    transform: translateY(-1px);
+@keyframes ams-slide-up {
+  from { transform: translateY(100%); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
 }
 
-.amenities-section__item i {
-    color: #0A3D62;
-    flex-shrink: 0;
+@keyframes ams-scale-in {
+  from { transform: scale(0.95); opacity: 0; }
+  to   { transform: scale(1);    opacity: 1; }
 }
 
-.amenities-section__name {
-    font-size: 0.9rem;
-    font-weight: 500;
-    color: #334155;
-    line-height: 1.3;
+/* Header */
+.ams-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 28px 20px;
+  border-bottom: 1px solid #EBEBEB;
+  flex-shrink: 0;
 }
 
-/* ─── Inactive Amenity Style (like Airbnb) ─────────────────────────────────── */
-.amenities-section__item--inactive {
-    opacity: 0.4;
+.ams-modal__title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #1A1A1A;
+  margin: 0;
+  letter-spacing: -0.2px;
 }
 
-.amenities-section__item--inactive .amenities-section__name {
-    text-decoration: line-through;
-    color: #64748b;
+.ams-modal__close {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: #1A1A1A;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  flex-shrink: 0;
 }
 
-/* ─── Show All Button ──────────────────────────────────────────────────────── */
-.amenities-section__show-all {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    width: 100%;
-    margin-top: 1.25rem;
-    padding: 0.875rem 1.5rem;
-    background: transparent;
-    border: 2px solid #0A3D62;
-    border-radius: 10px;
-    color: #0A3D62;
-    font-size: 0.9rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
+.ams-modal__close:hover {
+  background: #F0F0F0;
 }
 
-.amenities-section__show-all:hover {
-    background: #0A3D62;
-    color: #ffffff;
+/* Body scrollable */
+.ams-modal__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 28px;
+  overscroll-behavior: contain;
 }
 
-.amenities-section__show-all i {
-    font-size: 1rem;
+/* Scrollbar discrète */
+.ams-modal__body::-webkit-scrollbar {
+  width: 4px;
+}
+.ams-modal__body::-webkit-scrollbar-track {
+  background: transparent;
+}
+.ams-modal__body::-webkit-scrollbar-thumb {
+  background: #DDDDDD;
+  border-radius: 2px;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   Modal Styles
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-.amenities-modal .modal-content {
-    border: none;
-    border-radius: 16px;
-    overflow: hidden;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+/* Catégorie */
+.ams-modal__cat {
+  padding: 28px 0;
 }
 
-.amenities-modal__header {
-    background: linear-gradient(135deg, #0A3D62 0%, #1e5a85 100%);
-    padding: 1.25rem 1.5rem;
-    border-bottom: none;
+.ams-modal__sep {
+  height: 1px;
+  background: #EBEBEB;
+  margin-bottom: 28px;
 }
 
-.amenities-modal__header .btn-close {
-    filter: brightness(0) invert(1);
-    opacity: 0.8;
+.ams-modal__cat-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #1A1A1A;
+  margin: 0 0 18px;
 }
 
-.amenities-modal__header .btn-close:hover {
-    opacity: 1;
-}
-
-.amenities-modal__title {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    color: #ffffff;
-    font-size: 1.25rem;
-    font-weight: 700;
-    margin: 0;
-}
-
-.amenities-modal__title i {
-    font-size: 1.3rem;
-}
-
-/* ─── Modal Body ───────────────────────────────────────────────────────────── */
-.amenities-modal__body {
-    padding: 1.5rem;
-    max-height: 60vh;
-    background: #f8fafc;
-}
-
-.amenities-modal__empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-    padding: 3rem;
-    color: #64748b;
-}
-
-.amenities-modal__empty i {
-    font-size: 3rem;
-    opacity: 0.5;
-}
-
-/* ─── Category Sections ────────────────────────────────────────────────────── */
-.amenities-modal__categories {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-}
-
-.amenities-modal__category {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 1.25rem;
-}
-
-.amenities-modal__category-title {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 1rem;
-    font-weight: 700;
-    color: #1e293b;
-    margin: 0 0 1rem 0;
-    padding-bottom: 0.75rem;
-    border-bottom: 2px solid #f1f5f9;
-}
-
-.amenities-modal__category-title::before {
-    content: '';
-    width: 4px;
-    height: 18px;
-    background: linear-gradient(135deg, #0A3D62 0%, #1e5a85 100%);
-    border-radius: 2px;
-}
-
-/* ─── Modal Grid ───────────────────────────────────────────────────────────── */
-.amenities-modal__grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.75rem;
-}
-
-.amenities-modal__item {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.875rem 1rem;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    transition: all 0.2s ease;
-    position: relative;
-}
-
-.amenities-modal__item:hover {
-    background: #f1f5f9;
-    border-color: #cbd5e1;
-}
-
-.amenities-modal__item i {
-    color: #0A3D62;
-    flex-shrink: 0;
-}
-
-.amenities-modal__name {
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: #334155;
-    line-height: 1.3;
-    flex: 1;
-}
-
-/* ─── Inactive Style in Modal ──────────────────────────────────────────────── */
-.amenities-modal__item--inactive {
-    opacity: 0.4;
-}
-
-.amenities-modal__item--inactive .amenities-modal__name {
-    text-decoration: line-through;
-    color: #64748b;
-}
-
-.amenities-modal__unavailable-badge {
-    font-size: 0.65rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: #dc2626;
-    background: #fef2f2;
-    padding: 0.2rem 0.5rem;
-    border-radius: 4px;
-    white-space: nowrap;
-}
-
-/* ─── Modal Footer ─────────────────────────────────────────────────────────── */
-.amenities-modal__footer {
-    padding: 1rem 1.5rem;
-    border-top: 1px solid #e2e8f0;
-    background: #ffffff;
-}
-
-.amenities-modal__close-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    padding: 0.75rem 2rem;
-    background: #0A3D62;
-    border: none;
-    border-radius: 10px;
-    color: #ffffff;
-    font-size: 0.9rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    margin-left: auto;
-}
-
-.amenities-modal__close-btn:hover {
-    background: #083352;
-    transform: translateY(-1px);
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   Responsive Design
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-@media (max-width: 768px) {
-    .amenities-section {
-        padding: 1.25rem;
-    }
-
-    .amenities-section__grid {
-        grid-template-columns: 1fr;
-        gap: 0.625rem;
-    }
-
-    .amenities-section__item {
-        padding: 0.75rem;
-    }
-
-    .amenities-section__name {
-        font-size: 0.85rem;
-    }
-
-    .amenities-section__show-all {
-        padding: 0.75rem 1rem;
-        font-size: 0.85rem;
-    }
-
-    /* Modal Responsive */
-    .amenities-modal .modal-dialog {
-        margin: 0.5rem;
-    }
-
-    .amenities-modal__header {
-        padding: 1rem 1.25rem;
-    }
-
-    .amenities-modal__title {
-        font-size: 1.1rem;
-    }
-
-    .amenities-modal__body {
-        padding: 1rem;
-    }
-
-    .amenities-modal__grid {
-        grid-template-columns: 1fr;
-        gap: 0.5rem;
-    }
-
-    .amenities-modal__category {
-        padding: 1rem;
-    }
-
-    .amenities-modal__item {
-        padding: 0.75rem;
-    }
-
-    .amenities-modal__name {
-        font-size: 0.8rem;
-    }
-
-    .amenities-modal__unavailable-badge {
-        font-size: 0.6rem;
-        padding: 0.15rem 0.35rem;
-    }
+/* Grille du modal — 2 colonnes */
+.ams-modal__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
 }
 
 @media (max-width: 480px) {
-    .amenities-section__title {
-        font-size: 1rem;
-    }
-
-    .amenities-section__icon {
-        width: 32px;
-        height: 32px;
-        font-size: 0.9rem;
-    }
+  .ams-modal__grid { grid-template-columns: 1fr; }
+  .ams-modal__item:nth-child(odd) {
+    border-right: none !important;
+    padding-right: 0 !important;
+  }
+  .ams-modal__item:nth-child(even) {
+    padding-left: 0 !important;
+  }
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   Dark Mode Support (optional)
-   ═══════════════════════════════════════════════════════════════════════════ */
+/* Item modal */
+.ams-modal__item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 12px 14px 0;
+  border-bottom: 1px solid #F0F0F0;
+  color: #1A1A1A;
+}
 
-@media (prefers-color-scheme: dark) {
-    .amenities-section {
-        background: #1e293b;
-        border-color: #334155;
-    }
+.ams-modal__grid > .ams-modal__item:nth-child(odd) {
+  padding-right: 20px;
+  border-right: 1px solid #F0F0F0;
+}
 
-    .amenities-section__title {
-        color: #f1f5f9;
-        border-bottom-color: #334155;
-    }
+.ams-modal__grid > .ams-modal__item:nth-child(even) {
+  padding-left: 20px;
+}
 
-    .amenities-section__item {
-        background: #0f172a;
-        border-color: #334155;
-    }
+/* Dernière paire sans bordure bas */
+.ams-modal__grid > .ams-modal__item:nth-last-child(-n+2) {
+  border-bottom: none;
+}
 
-    .amenities-section__item:hover {
-        background: #1e293b;
-        border-color: #475569;
-    }
+.ams-modal__name {
+  font-size: 15px;
+  font-weight: 400;
+  color: #1A1A1A;
+  line-height: 1.4;
+}
 
-    .amenities-section__item i {
-        color: #82CCDD;
-    }
+/* Item inactif */
+.ams-modal__item--inactive {
+  opacity: 0.55;
+}
 
-    .amenities-section__name {
-        color: #e2e8f0;
-    }
+.ams-modal__item--inactive .ams-modal__name {
+  text-decoration: line-through;
+  color: #717171;
+}
 
-    .amenities-section__show-all {
-        border-color: #82CCDD;
-        color: #82CCDD;
-    }
+/* Empty */
+.ams-modal__empty {
+  text-align: center;
+  padding: 40px 20px;
+  color: #717171;
+  font-size: 14px;
+}
 
-    .amenities-section__show-all:hover {
-        background: #82CCDD;
-        color: #0f172a;
-    }
+/* Footer */
+.ams-modal__footer {
+  padding: 16px 28px 24px;
+  border-top: 1px solid #EBEBEB;
+  flex-shrink: 0;
+}
+
+.ams-modal__close-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 12px 24px;
+  background: transparent;
+  border: 1.5px solid #1A1A1A;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1A1A1A;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.ams-modal__close-btn:hover {
+  background: #F7F7F7;
+  border-color: #0A3D62;
+  color: #0A3D62;
+}
+
+/* ── Reduced motion ──────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .ams-modal,
+  .ams-modal-backdrop,
+  .ams-show-all svg {
+    animation: none !important;
+    transition: none !important;
+  }
 }

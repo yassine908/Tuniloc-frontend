@@ -5,6 +5,23 @@ import { toast } from 'react-toastify';
 import { apiUrl } from '../common/http.jsx';
 import '../../css/reset-password.css';
 
+/* ── Strength helpers (same as signup) ── */
+function getStrengthClass(pw) {
+  if (!pw) return '';
+  const score = [
+    pw.length >= 8,
+    /[A-Z]/.test(pw),
+    /[a-z]/.test(pw),
+    /[0-9]/.test(pw),
+    /[^A-Za-z0-9]/.test(pw),
+  ].filter(Boolean).length;
+  return ['', 'strength-very-weak', 'strength-weak', 'strength-medium', 'strength-strong', 'strength-very-strong'][score] || '';
+}
+
+function getStrengthLabel(cls) {
+  return { 'strength-very-weak': 'Very weak', 'strength-weak': 'Weak', 'strength-medium': 'Medium', 'strength-strong': 'Strong', 'strength-very-strong': 'Very strong' }[cls] || '';
+}
+
 export default function ResetPassword() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -16,13 +33,9 @@ export default function ResetPassword() {
     password_confirmation: '',
   });
 
-  const [showPw, setShowPw] = useState(false);
-  const [showPw2, setShowPw2] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [strength, setStrength] = useState(0);
 
   useEffect(() => {
-    // Get token and email from URL params
     const token = searchParams.get('token');
     const email = searchParams.get('email');
 
@@ -35,24 +48,16 @@ export default function ResetPassword() {
     setFormData(prev => ({ ...prev, token, email }));
   }, [searchParams, navigate]);
 
-  const handlePasswordChange = (e) => {
-    const val = e.target.value;
-    setFormData(prev => ({ ...prev, password: val }));
-
-    // Calculate password strength
-    let score = 0;
-    if (val.length >= 8) score++;
-    if (val.length >= 12) score++;
-    if (/[A-Z]/.test(val) && /[a-z]/.test(val) && /[0-9]/.test(val)) score++;
-    setStrength(score);
+  const req = {
+    length:    formData.password.length >= 8,
+    uppercase: /[A-Z]/.test(formData.password),
+    lowercase: /[a-z]/.test(formData.password),
+    number:    /[0-9]/.test(formData.password),
+    special:   /[^A-Za-z0-9]/.test(formData.password),
   };
 
-  const getBarClass = (index) => {
-    if (strength === 0 || index >= strength) return 'reset-password-strength-bar';
-    if (strength === 1) return 'reset-password-strength-bar weak';
-    if (strength === 2) return 'reset-password-strength-bar fair';
-    return 'reset-password-strength-bar strong';
-  };
+  const strengthClass = getStrengthClass(formData.password);
+  const strengthLabel = getStrengthLabel(strengthClass);
 
   const validateForm = () => {
     if (!formData.password) {
@@ -60,13 +65,8 @@ export default function ResetPassword() {
       return false;
     }
 
-    if (formData.password.length < 8) {
-      toast.error('Le mot de passe doit contenir au moins 8 caractères');
-      return false;
-    }
-
-    if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(formData.password)) {
-      toast.error('Le mot de passe doit contenir au moins une majuscule, une minuscule et un chiffre');
+    if (!req.length || !req.uppercase || !req.lowercase || !req.number) {
+      toast.error('Le mot de passe ne répond pas aux exigences de sécurité.');
       return false;
     }
 
@@ -115,6 +115,14 @@ export default function ResetPassword() {
     }
   };
 
+  /* ── Requirement row ── */
+  const Req = ({ ok, label }) => (
+    <div className={`reset-password-requirement${ok ? ' valid' : ''}`}>
+      <i className={`fas ${ok ? 'fa-check-circle' : 'fa-circle'}`} />
+      {label}
+    </div>
+  );
+
   return (
     <div className="reset-password-page">
       <div className="reset-password-card">
@@ -132,7 +140,7 @@ export default function ResetPassword() {
 
         {/* Heading */}
         <div className="reset-password-heading">
-          <h1>Nouveau <em>mot de passe</em></h1>
+          <h1>Nouveau mot de passe</h1>
           <p>Créez un mot de passe sécurisé pour votre compte</p>
         </div>
 
@@ -142,10 +150,6 @@ export default function ResetPassword() {
           <div className="reset-password-field">
             <label className="reset-password-field-label">Email</label>
             <div className="reset-password-input-wrap">
-              <svg className="reset-password-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <rect x="2" y="4" width="20" height="16" rx="2" />
-                <path d="m2 7 10 7 10-7" />
-              </svg>
               <input
                 className="reset-password-input"
                 type="email"
@@ -156,84 +160,51 @@ export default function ResetPassword() {
             </div>
           </div>
 
-          {/* Password */}
+          {/* Password with strength meter */}
           <div className="reset-password-field">
             <label className="reset-password-field-label">Nouveau mot de passe</label>
-            <div className="reset-password-input-wrap">
-              <svg className="reset-password-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <rect x="3" y="11" width="18" height="11" rx="2" />
-                <path d="M7 11V7a5 5 0 0110 0v4" />
-              </svg>
-              <input
-                className="reset-password-input has-toggle"
-                type={showPw ? 'text' : 'password'}
-                placeholder="Minimum 8 caractères"
-                value={formData.password}
-                onChange={handlePasswordChange}
-                disabled={loading}
-              />
-              <button
-                className="reset-password-toggle-btn"
-                onClick={() => setShowPw(!showPw)}
-                type="button"
-                disabled={loading}
-              >
-                {showPw ? (
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24" />
-                    <line x1="1" y1="1" x2="23" y2="23" />
-                  </svg>
-                ) : (
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                    <circle cx="12" cy="12" r="3" />
-                  </svg>
-                )}
-              </button>
+            <div className={`reset-password-strength-container ${strengthClass}`}>
+              <div className="reset-password-input-wrap">
+                <input
+                  className="reset-password-input"
+                  type="password"
+                  placeholder="Minimum 8 caractères"
+                  value={formData.password}
+                  onChange={(e) => setFormData(prev => ({ ...prev, password: e.target.value }))}
+                  disabled={loading}
+                />
+              </div>
+
+              {formData.password && (
+                <>
+                  <div className="reset-password-strength-meter">
+                    <div className="reset-password-strength-meter-fill" />
+                  </div>
+                  <div className="reset-password-strength-text">{strengthLabel}</div>
+                  <div className="reset-password-requirements">
+                    <Req ok={req.length}    label="Au moins 8 caractères" />
+                    <Req ok={req.uppercase} label="1 lettre majuscule" />
+                    <Req ok={req.lowercase} label="1 lettre minuscule" />
+                    <Req ok={req.number}    label="1 chiffre" />
+                    <Req ok={req.special}   label="1 caractère spécial" />
+                  </div>
+                </>
+              )}
             </div>
-            <div className="reset-password-strength">
-              <div className={getBarClass(1)} />
-              <div className={getBarClass(2)} />
-              <div className={getBarClass(3)} />
-            </div>
-            <p className="reset-password-hint">
-              Min. 8 caractères, avec majuscule, minuscule et chiffre
-            </p>
           </div>
 
           {/* Confirm Password */}
           <div className="reset-password-field">
             <label className="reset-password-field-label">Confirmer le mot de passe</label>
             <div className="reset-password-input-wrap">
-              <svg className="reset-password-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-              </svg>
               <input
-                className="reset-password-input has-toggle"
-                type={showPw2 ? 'text' : 'password'}
+                className="reset-password-input"
+                type="password"
                 placeholder="Répétez votre mot de passe"
                 value={formData.password_confirmation}
                 onChange={(e) => setFormData(prev => ({ ...prev, password_confirmation: e.target.value }))}
                 disabled={loading}
               />
-              <button
-                className="reset-password-toggle-btn"
-                onClick={() => setShowPw2(!showPw2)}
-                type="button"
-                disabled={loading}
-              >
-                {showPw2 ? (
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24" />
-                    <line x1="1" y1="1" x2="23" y2="23" />
-                  </svg>
-                ) : (
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                    <circle cx="12" cy="12" r="3" />
-                  </svg>
-                )}
-              </button>
             </div>
           </div>
 

@@ -1,9 +1,10 @@
 import React, { useEffect, useState, useContext, useRef } from "react";
 import { useParams, useNavigate, useOutletContext, Link } from "react-router-dom";
 import { toast } from "react-toastify";
-import { apiUrl, fileUrl, token, reviewsFeatureEnabled } from "../../common/http";
+import { apiUrl, fileUrl, token } from "../../common/http";
 import { Authcontext } from "../../authentication/Auth";
 import SuggestedProperties from "../../common/SuggestedProperties";
+import { ReviewsSection } from "../../reviews";
 import "../../../css/HomeDetails.css";
 
 const ClientDetailsPage = () => {
@@ -17,11 +18,8 @@ const ClientDetailsPage = () => {
 
   const [lightbox, setLightbox] = useState({ open: false, index: 0 });
 
-  const [reviews, setReviews] = useState([]);
-  const [reviewsLoading, setReviewsLoading] = useState(true);
-  const [newReview, setNewReview] = useState({ rating: 0, comment: "" });
-  const [hoverRating, setHoverRating] = useState(0);
-  const [submittingReview, setSubmittingReview] = useState(false);
+  // Track completed reservation ID for review eligibility
+  const [reservationId, setReservationId] = useState(null);
 
   const [showReservation, setShowReservation] = useState(false);
   const [reservationStep, setReservationStep] = useState(1);
@@ -74,62 +72,27 @@ const ClientDetailsPage = () => {
     load();
   }, [id]);
 
-  const fetchReviews = async () => {
-    if (!reviewsFeatureEnabled) { setReviews([]); setReviewsLoading(false); return; }
-    try {
-      setReviewsLoading(true);
-      const endpoints = [`${apiUrl}services/${id}/reviews`, `${apiUrl}service/${id}/reviews`];
-      for (const endpoint of endpoints) {
-        const res = await fetch(endpoint);
-        if (res.status === 404) continue;
-        const data = await res.json();
-        setReviews(data.status === true ? data.data || [] : []);
-        return;
-      }
-      setReviews([]);
-    } catch {
-      setReviews([]);
-    } finally {
-      setReviewsLoading(false);
-    }
-  };
-
-  useEffect(() => { fetchReviews(); }, [id]);
-
-  const handleSubmitReview = async (e) => {
-    e.preventDefault();
-    if (newReview.rating === 0) { toast.warning("Veuillez sélectionner une note."); return; }
-    if (!newReview.comment.trim()) { toast.warning("Veuillez écrire un commentaire."); return; }
-    if (!reviewsFeatureEnabled) { toast.info("Les avis ne sont pas encore disponibles."); return; }
-    if (!user?.id) { toast.error("Vous devez être connecté."); return; }
-    setSubmittingReview(true);
-    try {
-      const endpoints = [`${apiUrl}services/${id}/reviews`, `${apiUrl}service/${id}/reviews`];
-      let publishOk = false;
-      let lastError = "Erreur lors de l'envoi";
-      for (const endpoint of endpoints) {
-        const res = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json", Authorization: "Bearer " + token() },
-          body: JSON.stringify({ user_id: user.id, rating: newReview.rating, comment: newReview.comment }),
+  // Fetch user's completed reservation for this service (for review eligibility)
+  useEffect(() => {
+    const fetchCompletedReservation = async () => {
+      if (!user?.id) return;
+      try {
+        const res = await fetch(`${apiUrl}user/reservations?service_id=${id}&status=completed`, {
+          headers: { Accept: "application/json", Authorization: "Bearer " + token() },
         });
-        let data = null;
-        try { data = await res.json(); } catch { data = null; }
-        if (res.ok) { publishOk = true; break; }
-        if (res.status === 404) continue;
-        lastError = data?.message || lastError;
-        break;
+        if (res.ok) {
+          const data = await res.json();
+          const reservations = data.data || data || [];
+          if (reservations.length > 0) {
+            setReservationId(reservations[0].id);
+          }
+        }
+      } catch {
+        // Silently fail - user just won't see review form
       }
-      if (!publishOk) throw new Error(lastError);
-      toast.success("Avis publié avec succès !");
-      setNewReview({ rating: 0, comment: "" });
-      fetchReviews();
-    } catch (err) {
-      toast.error(err.message || "Une erreur est survenue.");
-    } finally {
-      setSubmittingReview(false);
-    }
-  };
+    };
+    fetchCompletedReservation();
+  }, [id, user?.id]);
 
   const handleReserveClick = () => {
     if (!user?.id) { toast.error("Vous devez être connecté pour réserver."); return; }
@@ -168,15 +131,27 @@ const ClientDetailsPage = () => {
     setSubmittingReservation(true);
     try {
       const isDaily = reservationData.rentalMode === "daily";
+
+      // Calculate date_fin from start date + duration
+      const startDate = new Date(reservationData.startDate);
+      let endDate;
+      if (isDaily) {
+        endDate = new Date(startDate);
+        endDate.setDate(endDate.getDate() + reservationData.days);
+      } else {
+        endDate = new Date(startDate);
+        endDate.setMonth(endDate.getMonth() + reservationData.months);
+      }
+      const dateFinStr = endDate.toISOString().split("T")[0];
+
       const res = await fetch(`${apiUrl}reserve/${id}`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json", Authorization: "Bearer " + token() },
         body: JSON.stringify({
           user_id: user.id,
           rental_type: reservationData.rentalMode,
-          nb_mois: isDaily ? null : reservationData.months,
-          nb_jours: isDaily ? reservationData.days : null,
-          start_date: reservationData.startDate,
+          date_debut: reservationData.startDate,
+          date_fin: dateFinStr,
           nom: reservationData.nom,
           email: reservationData.email,
           telephone: reservationData.telephone,
@@ -249,9 +224,6 @@ const ClientDetailsPage = () => {
   const hostName = host?.name || 'TuniLoc';
   const hostRole = host?.role === 'partner' ? 'Partenaire certifié' : 'Équipe TuniLoc';
   const isPartner = !!host && host.role !== 'admin';
-  const avgRating = reviews.length > 0
-    ? (reviews.reduce((s, r) => s + (r.rating || 0), 0) / reviews.length).toFixed(1)
-    : null;
 
   return (
     <div className="hdp-page">
@@ -456,12 +428,6 @@ const ClientDetailsPage = () => {
                     {hostRole}
                   </p>
                 </div>
-                {avgRating && (
-                  <div className="hdp-host-rating">
-                    <span className="hdp-host-rating-val">⭐ {avgRating}</span>
-                    <span className="hdp-host-rating-label">{reviews.length} avis</span>
-                  </div>
-                )}
               </div>
               <div className="hdp-host-features">
                 <div className="hdp-host-feat"><i className="bi bi-shield-check"></i><span>Identité vérifiée</span></div>
@@ -485,108 +451,8 @@ const ClientDetailsPage = () => {
               <h3 className="hdp-section-title hdp-reviews-heading">
                 <span className="hdp-section-icon"><i className="bi bi-star-fill"></i></span>
                 Avis &amp; Commentaires
-                {!reviewsLoading && <span className="hdp-reviews-count">{reviews.length} avis</span>}
               </h3>
-
-              {!reviewsLoading && reviews.length > 0 && (() => {
-                const avg = reviews.reduce((s, r) => s + (r.rating || 0), 0) / reviews.length;
-                return (
-                  <div className="hdp-reviews-summary">
-                    <div className="hdp-reviews-avg-score">{avg.toFixed(1)}</div>
-                    <div className="hdp-reviews-avg-right">
-                      <div className="hdp-reviews-stars">
-                        {[1,2,3,4,5].map((s) => (
-                          <i key={s} className={`bi ${s <= Math.round(avg) ? "bi-star-fill" : "bi-star"}`}></i>
-                        ))}
-                      </div>
-                      <p className="hdp-reviews-avg-label">Note moyenne sur {reviews.length} avis</p>
-                    </div>
-                  </div>
-                );
-              })()}
-
-              {reviewsLoading ? (
-                <div className="hdp-reviews-loading">
-                  {[1, 2].map((i) => (
-                    <div key={i} className="hdp-review-skeleton">
-                      <div className="hdp-skeleton-block" style={{ width: 40, height: 40, borderRadius: "50%" }} />
-                      <div style={{ flex: 1 }}>
-                        <div className="hdp-skeleton-block" style={{ height: 14, width: "40%", marginBottom: 8 }} />
-                        <div className="hdp-skeleton-block" style={{ height: 12, width: "80%" }} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : reviews.length === 0 ? (
-                <div className="hdp-reviews-empty">
-                  <i className="bi bi-chat-square-text"></i>
-                  <p>Aucun avis pour le moment. Soyez le premier à donner votre avis !</p>
-                </div>
-              ) : (
-                <div className="hdp-reviews-list">
-                  {reviews.map((review, idx) => (
-                    <div key={review.id ?? idx} className="hdp-review-item">
-                      <div className="hdp-review-avatar">
-                        {(review.user_name || review.user?.name || "?")[0].toUpperCase()}
-                      </div>
-                      <div className="hdp-review-body">
-                        <div className="hdp-review-meta">
-                          <span className="hdp-review-name">{review.user_name || review.user?.name || "Utilisateur"}</span>
-                          <span className="hdp-review-date">
-                            {review.created_at
-                              ? new Date(review.created_at).toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" })
-                              : ""}
-                          </span>
-                        </div>
-                        <div className="hdp-review-stars">
-                          {[1,2,3,4,5].map((s) => (
-                            <i key={s} className={`bi ${s <= (review.rating || 0) ? "bi-star-fill" : "bi-star"}`}></i>
-                          ))}
-                        </div>
-                        <p className="hdp-review-text">{review.comment}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              <div className="hdp-reviews-form-wrap">
-                {user?.id ? (
-                  <form className="hdp-reviews-form" onSubmit={handleSubmitReview}>
-                    <h4 className="hdp-reviews-form-title">Laisser un avis</h4>
-                    <div className="hdp-star-picker">
-                      <span className="hdp-star-picker-label">Votre note :</span>
-                      <div className="hdp-star-picker-stars">
-                        {[1,2,3,4,5].map((s) => (
-                          <button key={s} type="button"
-                            className={`hdp-star-btn ${s <= (hoverRating || newReview.rating) ? "hdp-star-btn--active" : ""}`}
-                            onMouseEnter={() => setHoverRating(s)} onMouseLeave={() => setHoverRating(0)}
-                            onClick={() => setNewReview((r) => ({ ...r, rating: s }))}>
-                            <i className="bi bi-star-fill"></i>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                    <textarea className="hdp-reviews-textarea" rows={4}
-                      placeholder="Partagez votre expérience avec cet hébergement..."
-                      value={newReview.comment}
-                      onChange={(e) => setNewReview((r) => ({ ...r, comment: e.target.value }))} />
-                    <button type="submit" className="hdp-reviews-submit-btn" disabled={submittingReview}>
-                      {submittingReview
-                        ? <><i className="bi bi-arrow-repeat hdp-spin"></i> Envoi…</>
-                        : <><i className="bi bi-send-fill"></i> Publier l'avis</>}
-                    </button>
-                  </form>
-                ) : (
-                  <div className="hdp-reviews-login-prompt">
-                    <i className="bi bi-lock-fill"></i>
-                    <p>
-                      <Link to="/auth/signin" className="hdp-reviews-login-link">Connectez-vous</Link>
-                      {" "}pour laisser un avis.
-                    </p>
-                  </div>
-                )}
-              </div>
+              <ReviewsSection serviceId={id} reservationId={reservationId} />
             </div>
           </div>
 

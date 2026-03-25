@@ -1,0 +1,774 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   ClientReservations.css - TuniLoc Premium Reservations Page
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── CSS Variables ───────────────────────────────────────────────────────── */
+:root {
+    --cr-primary: #0A3D62;
+    --cr-primary-light: #e8f0fe;
+    --cr-success: #059669;
+    --cr-warning: #d97706;
+    --cr-danger: #dc2626;
+    --cr-info: #2563eb;
+    --cr-border: #e2e8f0;
+    --cr-bg: #f8fafc;
+    --cr-text: #1e293b;
+    --cr-text-muted: #64748b;
+    --cr-radius-card: 16px;
+    --cr-radius-img: 12px;
+    --cr-shadow: 0 4px 20px rgba(10, 61, 98, 0.10);
+    --cr-shadow-hover: 0 8px 30px rgba(10, 61, 98, 0.15);
+}
+
+/* ── Keyframes ───────────────────────────────────────────────────────────── */
+@keyframes cr-shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+@keyframes cr-fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes cr-scaleUp {
+    from {
+        opacity: 0;
+        transform: scale(0.95) translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes cr-slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes cr-spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ── Page Container ──────────────────────────────────────────────────────── */
+.cr-page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 24px;
+    min-height: 100vh;
+    background-color: var(--cr-bg);
+}
+
+/* ── Header ──────────────────────────────────────────────────────────────── */
+.cr-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.cr-header-left {
+    flex: 1;
+}
+
+.cr-header-right {
+    flex-shrink: 0;
+}
+
+.cr-title {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--cr-primary);
+    margin: 0 0 8px 0;
+    line-height: 1.2;
+}
+
+.cr-subtitle {
+    font-size: 15px;
+    color: var(--cr-text-muted);
+    margin: 0;
+}
+
+.cr-count-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 18px;
+    background: var(--cr-primary);
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 50px;
+    white-space: nowrap;
+}
+
+/* ── Tabs Bar ────────────────────────────────────────────────────────────── */
+.cr-tabs-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 28px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.cr-tabs-bar::-webkit-scrollbar {
+    display: none;
+}
+
+.cr-tab-pill {
+    flex-shrink: 0;
+    padding: 10px 20px;
+    background: #f1f5f9;
+    color: var(--cr-text-muted);
+    border: none;
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.cr-tab-pill:hover {
+    background: #e2e8f0;
+    color: var(--cr-text);
+}
+
+.cr-tab-pill--active {
+    background: var(--cr-primary);
+    color: white;
+    box-shadow: 0 2px 8px rgba(10, 61, 98, 0.25);
+}
+
+.cr-tab-pill--active:hover {
+    background: var(--cr-primary);
+    color: white;
+}
+
+/* ── List Container ──────────────────────────────────────────────────────── */
+.cr-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* ── Reservation Card ────────────────────────────────────────────────────── */
+.cr-card {
+    display: flex;
+    gap: 20px;
+    padding: 20px;
+    background: white;
+    border: 1px solid var(--cr-border);
+    border-radius: var(--cr-radius-card);
+    transition: all 0.25s ease;
+    animation: cr-slideUp 0.4s ease both;
+}
+
+.cr-card:hover {
+    box-shadow: var(--cr-shadow-hover);
+    transform: translateY(-2px);
+    border-color: transparent;
+}
+
+/* ── Card Image ──────────────────────────────────────────────────────────── */
+.cr-card-img-wrap {
+    flex-shrink: 0;
+    width: 90px;
+    height: 90px;
+    border-radius: var(--cr-radius-img);
+    overflow: hidden;
+    position: relative;
+}
+
+.cr-card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cr-card-img-placeholder {
+    width: 100%;
+    height: 100%;
+    background: var(--cr-primary-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--cr-primary);
+}
+
+/* ── Card Body ───────────────────────────────────────────────────────────── */
+.cr-card-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.cr-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.cr-card-title {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--cr-text);
+    margin: 0;
+    line-height: 1.3;
+}
+
+/* ── Status Badges ───────────────────────────────────────────────────────── */
+.cr-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 50px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.cr-status--pending {
+    background: #fef3c7;
+    color: #d97706;
+    border: 1px solid #fde68a;
+}
+
+.cr-status--confirmed {
+    background: #d1fae5;
+    color: #059669;
+    border: 1px solid #a7f3d0;
+}
+
+.cr-status--completed {
+    background: #dbeafe;
+    color: #2563eb;
+    border: 1px solid #bfdbfe;
+}
+
+.cr-status--cancelled {
+    background: #fee2e2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+}
+
+/* ── Card Meta Info ──────────────────────────────────────────────────────── */
+.cr-card-location,
+.cr-card-meta,
+.cr-card-dates {
+    font-size: 14px;
+    color: var(--cr-text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.cr-card-icon {
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.cr-meta-separator {
+    color: #cbd5e1;
+    margin: 0 2px;
+}
+
+.cr-card-divider {
+    height: 1px;
+    background: var(--cr-border);
+    margin: 8px 0;
+}
+
+/* ── Card Footer ─────────────────────────────────────────────────────────── */
+.cr-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.cr-price {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--cr-primary);
+}
+
+.cr-cancel-btn {
+    padding: 6px 16px;
+    background: transparent;
+    color: var(--cr-danger);
+    border: 1px solid var(--cr-danger);
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.cr-cancel-btn:hover {
+    background: #fef2f2;
+}
+
+/* ── Empty State ─────────────────────────────────────────────────────────── */
+.cr-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 60px 24px;
+    background: white;
+    border-radius: var(--cr-radius-card);
+    border: 1px solid var(--cr-border);
+    animation: cr-fadeIn 0.4s ease;
+}
+
+.cr-empty-icon {
+    width: 80px;
+    height: 80px;
+    background: #f1f5f9;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.cr-empty-icon svg {
+    width: 36px;
+    height: 36px;
+    color: var(--cr-text-muted);
+}
+
+.cr-empty-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--cr-text);
+    margin: 0 0 8px 0;
+}
+
+.cr-empty-text {
+    font-size: 14px;
+    color: var(--cr-text-muted);
+    margin: 0 0 24px 0;
+}
+
+.cr-empty-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 12px 24px;
+    background: transparent;
+    color: var(--cr-primary);
+    border: 2px solid var(--cr-primary);
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.cr-empty-btn:hover {
+    background: var(--cr-primary);
+    color: white;
+}
+
+/* ── Skeleton Loader ─────────────────────────────────────────────────────── */
+.cr-skeleton-card {
+    display: flex;
+    gap: 20px;
+    padding: 20px;
+    background: white;
+    border: 1px solid var(--cr-border);
+    border-radius: var(--cr-radius-card);
+}
+
+.cr-skeleton-img {
+    width: 90px;
+    height: 90px;
+    border-radius: var(--cr-radius-img);
+    flex-shrink: 0;
+}
+
+.cr-skeleton-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.cr-skeleton-line {
+    height: 16px;
+    border-radius: 8px;
+}
+
+.cr-skeleton-line--title {
+    width: 60%;
+    height: 20px;
+}
+
+.cr-skeleton-line--meta {
+    width: 80%;
+}
+
+.cr-skeleton-line--short {
+    width: 40%;
+}
+
+.cr-skeleton-badge {
+    width: 100px;
+    height: 28px;
+    border-radius: 50px;
+}
+
+.cr-shimmer {
+    background: linear-gradient(
+        90deg,
+        #f1f5f9 0%,
+        #e2e8f0 25%,
+        #f1f5f9 50%,
+        #e2e8f0 75%,
+        #f1f5f9 100%
+    );
+    background-size: 200% 100%;
+    animation: cr-shimmer 1.5s infinite;
+}
+
+/* ── Pagination ──────────────────────────────────────────────────────────── */
+.cr-pagination {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    margin: 32px auto 0;
+    background: white;
+    padding: 10px 16px;
+    border-radius: 50px;
+    box-shadow: 0 2px 12px rgba(10, 61, 98, 0.08);
+    border: 1px solid var(--cr-border);
+}
+
+.cr-list + .cr-pagination {
+    display: flex;
+    justify-content: center;
+}
+
+.cr-page-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 4px;
+    background: transparent;
+    color: var(--cr-text);
+    border: none;
+    border-radius: 50%;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.cr-page-btn:hover:not(:disabled):not(.cr-page-btn--active) {
+    background: #f1f5f9;
+}
+
+.cr-page-btn--active {
+    background: var(--cr-primary);
+    color: white;
+    box-shadow: 0 2px 8px rgba(10, 61, 98, 0.25);
+}
+
+.cr-page-btn--active:hover {
+    background: var(--cr-primary);
+    color: white;
+}
+
+.cr-page-btn--nav {
+    color: var(--cr-text-muted);
+}
+
+.cr-page-btn--nav:hover:not(:disabled) {
+    color: var(--cr-primary);
+    background: var(--cr-primary-light);
+}
+
+.cr-page-btn--nav svg {
+    width: 18px;
+    height: 18px;
+}
+
+.cr-page-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.cr-page-ellipsis {
+    color: var(--cr-text-muted);
+    padding: 0 4px;
+}
+
+/* ── Modal ───────────────────────────────────────────────────────────────── */
+.cr-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 16px;
+    animation: cr-fadeIn 0.2s ease;
+}
+
+.cr-modal-card {
+    width: 100%;
+    max-width: 420px;
+    background: white;
+    border-radius: var(--cr-radius-card);
+    padding: 32px;
+    text-align: center;
+    animation: cr-scaleUp 0.3s ease;
+    box-shadow: var(--cr-shadow-hover);
+}
+
+.cr-modal-warning-icon {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cr-modal-warning-icon svg {
+    width: 48px;
+    height: 48px;
+    color: #f59e0b;
+}
+
+.cr-modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--cr-text);
+    margin: 0 0 20px 0;
+}
+
+.cr-modal-info-box {
+    background: #f8fafc;
+    border: 1px solid var(--cr-border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    text-align: left;
+}
+
+.cr-modal-info-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--cr-text);
+    padding: 6px 0;
+}
+
+.cr-modal-info-row:not(:last-child) {
+    border-bottom: 1px solid var(--cr-border);
+}
+
+.cr-modal-warning-text {
+    font-size: 13px;
+    color: var(--cr-danger);
+    font-weight: 500;
+    margin: 0 0 24px 0;
+}
+
+.cr-modal-footer {
+    display: flex;
+    gap: 12px;
+}
+
+.cr-modal-btn {
+    flex: 1;
+    padding: 12px 20px;
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+}
+
+.cr-modal-btn--secondary {
+    background: #f1f5f9;
+    color: var(--cr-text);
+}
+
+.cr-modal-btn--secondary:hover:not(:disabled) {
+    background: #e2e8f0;
+}
+
+.cr-modal-btn--danger {
+    background: var(--cr-danger);
+    color: white;
+}
+
+.cr-modal-btn--danger:hover:not(:disabled) {
+    background: #b91c1c;
+}
+
+.cr-modal-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.cr-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: cr-spin 0.8s linear infinite;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   RESPONSIVE STYLES
+   ══════════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 768px) {
+    .cr-page {
+        padding: 20px 16px;
+    }
+
+    .cr-header {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .cr-title {
+        font-size: 26px;
+    }
+
+    .cr-tabs-bar {
+        margin-left: -16px;
+        margin-right: -16px;
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .cr-tab-pill {
+        padding: 8px 16px;
+        font-size: 13px;
+    }
+
+    .cr-card {
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .cr-card-img-wrap {
+        width: 100%;
+        height: 160px;
+        border-radius: var(--cr-radius-img);
+    }
+
+    .cr-card-top {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .cr-status-badge {
+        align-self: flex-start;
+    }
+
+    .cr-card-footer {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .cr-cancel-btn {
+        width: 100%;
+        padding: 10px 16px;
+        text-align: center;
+    }
+
+    .cr-skeleton-card {
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .cr-skeleton-img {
+        width: 100%;
+        height: 120px;
+    }
+
+    .cr-modal-card {
+        padding: 24px;
+    }
+
+    .cr-modal-footer {
+        flex-direction: column;
+    }
+
+    .cr-pagination {
+        gap: 4px;
+    }
+
+    .cr-page-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 480px) {
+    .cr-card-meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+
+    .cr-meta-separator {
+        display: none;
+    }
+}

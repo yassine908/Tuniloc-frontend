@@ -1,0 +1,964 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   PartnerReservations.css - TuniLoc Premium Partner Reservations Page
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── CSS Variables ───────────────────────────────────────────────────────── */
+:root {
+    --pr-primary: #0A3D62;
+    --pr-primary-light: #e8f0fe;
+    --pr-success: #059669;
+    --pr-success-light: #d1fae5;
+    --pr-danger: #dc2626;
+    --pr-danger-light: #fee2e2;
+    --pr-warning: #d97706;
+    --pr-warning-light: #fef3c7;
+    --pr-info: #2563eb;
+    --pr-info-light: #dbeafe;
+    --pr-border: #e2e8f0;
+    --pr-bg: #f8fafc;
+    --pr-text: #1e293b;
+    --pr-text-muted: #64748b;
+    --pr-radius-card: 20px;
+    --pr-radius-img: 16px;
+    --pr-shadow: 0 4px 20px rgba(10, 61, 98, 0.10);
+    --pr-shadow-hover: 0 8px 32px rgba(10, 61, 98, 0.15);
+}
+
+/* ── Keyframes ───────────────────────────────────────────────────────────── */
+@keyframes pr-shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+@keyframes pr-fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes pr-scaleUp {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes pr-slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pr-spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ── Page Container ──────────────────────────────────────────────────────── */
+.pr-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 24px;
+    min-height: 100vh;
+    background-color: var(--pr-bg);
+}
+
+/* ── Header ──────────────────────────────────────────────────────────────── */
+.pr-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.pr-header-left {
+    flex: 1;
+}
+
+.pr-header-right {
+    flex-shrink: 0;
+}
+
+.pr-title {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--pr-primary);
+    margin: 0 0 8px 0;
+    line-height: 1.2;
+}
+
+.pr-subtitle {
+    font-size: 15px;
+    color: var(--pr-text-muted);
+    margin: 0;
+}
+
+.pr-count-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 18px;
+    background: var(--pr-primary);
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 50px;
+    white-space: nowrap;
+}
+
+/* ── Tabs Bar ────────────────────────────────────────────────────────────── */
+.pr-tabs-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 28px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.pr-tabs-bar::-webkit-scrollbar {
+    display: none;
+}
+
+.pr-tab-pill {
+    flex-shrink: 0;
+    padding: 10px 20px;
+    background: #f1f5f9;
+    color: var(--pr-text-muted);
+    border: none;
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.pr-tab-pill:hover {
+    background: #e2e8f0;
+    color: var(--pr-text);
+}
+
+.pr-tab-pill--active {
+    background: var(--pr-primary);
+    color: white;
+    box-shadow: 0 2px 8px rgba(10, 61, 98, 0.25);
+}
+
+.pr-tab-pill--active:hover {
+    background: var(--pr-primary);
+    color: white;
+}
+
+/* ── Grid Layout ─────────────────────────────────────────────────────────── */
+.pr-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+}
+
+/* ── Reservation Card (Vertical Layout) ──────────────────────────────────── */
+.pr-card {
+    display: flex;
+    flex-direction: column;
+    background: white;
+    border: 1px solid var(--pr-border);
+    border-radius: var(--pr-radius-card);
+    overflow: hidden;
+    transition: all 0.3s ease;
+    animation: pr-slideUp 0.4s ease both;
+}
+
+.pr-card:hover {
+    box-shadow: var(--pr-shadow-hover);
+    transform: translateY(-4px);
+    border-color: transparent;
+}
+
+/* ── Card Image Section ──────────────────────────────────────────────────── */
+.pr-card-image-wrap {
+    position: relative;
+    width: 100%;
+    height: 180px;
+    overflow: hidden;
+}
+
+.pr-card-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.pr-card:hover .pr-card-image {
+    transform: scale(1.03);
+}
+
+.pr-card-img-placeholder {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #e8f0fe 0%, #dbeafe 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    font-weight: 700;
+    color: var(--pr-primary);
+}
+
+/* ── Status Badge Overlay ────────────────────────────────────────────────── */
+.pr-card-status-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 50px;
+    white-space: nowrap;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+.pr-status--pending {
+    background: rgba(254, 243, 199, 0.95);
+    color: #d97706;
+    border: 1px solid rgba(253, 230, 138, 0.8);
+}
+
+.pr-status--confirmed {
+    background: rgba(209, 250, 229, 0.95);
+    color: #059669;
+    border: 1px solid rgba(167, 243, 208, 0.8);
+}
+
+.pr-status--completed {
+    background: rgba(219, 234, 254, 0.95);
+    color: #2563eb;
+    border: 1px solid rgba(191, 219, 254, 0.8);
+}
+
+.pr-status--cancelled {
+    background: rgba(254, 226, 226, 0.95);
+    color: #dc2626;
+    border: 1px solid rgba(254, 202, 202, 0.8);
+}
+
+/* ── Card Body ───────────────────────────────────────────────────────────── */
+.pr-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+}
+
+.pr-card-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--pr-text);
+    margin: 0;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* ── Card Location ───────────────────────────────────────────────────────── */
+.pr-card-location {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--pr-text-muted);
+    flex-wrap: wrap;
+}
+
+.pr-card-icon {
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.pr-location-separator {
+    color: #cbd5e1;
+    margin: 0 2px;
+}
+
+/* ── Tenant Block ────────────────────────────────────────────────────────── */
+.pr-tenant-block {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--pr-bg);
+    padding: 12px;
+    border-radius: 12px;
+    margin: 4px 0;
+}
+
+.pr-tenant-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--pr-primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.pr-tenant-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+}
+
+.pr-tenant-name-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.pr-tenant-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--pr-text);
+}
+
+.pr-tenant-email {
+    font-size: 12px;
+    color: var(--pr-text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pr-guest-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    background: #f1f5f9;
+    color: var(--pr-text-muted);
+    font-size: 11px;
+    font-weight: 500;
+    border-radius: 50px;
+    white-space: nowrap;
+}
+
+/* ── Card Dates & Meta ───────────────────────────────────────────────────── */
+.pr-card-dates,
+.pr-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--pr-text-muted);
+    flex-wrap: wrap;
+}
+
+.pr-meta-separator {
+    color: #cbd5e1;
+    margin: 0 2px;
+}
+
+/* ── Card Price ──────────────────────────────────────────────────────────── */
+.pr-card-price {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--pr-primary);
+    padding-top: 8px;
+    border-top: 1px solid var(--pr-border);
+    margin-top: 4px;
+}
+
+/* ── Card Actions ────────────────────────────────────────────────────────── */
+.pr-card-actions {
+    display: flex;
+    gap: 8px;
+    padding-top: 8px;
+}
+
+.pr-btn-accept,
+.pr-btn-reject {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 16px;
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.pr-btn-accept {
+    background: var(--pr-success);
+    color: white;
+    border: none;
+}
+
+.pr-btn-accept:hover:not(:disabled) {
+    background: #047857;
+}
+
+.pr-btn-reject {
+    background: transparent;
+    color: var(--pr-danger);
+    border: 2px solid var(--pr-danger);
+}
+
+.pr-btn-reject:hover:not(:disabled) {
+    background: var(--pr-danger-light);
+}
+
+.pr-btn-accept:disabled,
+.pr-btn-reject:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.pr-btn--loading {
+    opacity: 0.8;
+}
+
+/* ── Spinner ─────────────────────────────────────────────────────────────── */
+.pr-spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: pr-spin 0.8s linear infinite;
+}
+
+.pr-spinner--danger {
+    border-color: rgba(220, 38, 38, 0.3);
+    border-top-color: var(--pr-danger);
+}
+
+.pr-spinner--white {
+    border-color: rgba(255, 255, 255, 0.3);
+    border-top-color: white;
+}
+
+/* ── Empty State ─────────────────────────────────────────────────────────── */
+.pr-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 80px 24px;
+    background: white;
+    border-radius: var(--pr-radius-card);
+    border: 1px solid var(--pr-border);
+    animation: pr-fadeIn 0.4s ease;
+}
+
+.pr-empty-icon {
+    width: 80px;
+    height: 80px;
+    background: #f1f5f9;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+}
+
+.pr-empty-icon i {
+    font-size: 32px;
+    color: var(--pr-text-muted);
+}
+
+.pr-empty-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--pr-text);
+    margin: 0 0 8px 0;
+}
+
+.pr-empty-text {
+    font-size: 14px;
+    color: var(--pr-text-muted);
+    margin: 0;
+    max-width: 300px;
+}
+
+/* ── Skeleton Loader ─────────────────────────────────────────────────────── */
+.pr-skeleton-card {
+    display: flex;
+    flex-direction: column;
+    background: white;
+    border: 1px solid var(--pr-border);
+    border-radius: var(--pr-radius-card);
+    overflow: hidden;
+}
+
+.pr-skeleton-img {
+    width: 100%;
+    height: 180px;
+}
+
+.pr-skeleton-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.pr-skeleton-line {
+    height: 16px;
+    border-radius: 8px;
+}
+
+.pr-skeleton-line--title {
+    width: 70%;
+    height: 20px;
+}
+
+.pr-skeleton-line--meta {
+    width: 90%;
+}
+
+.pr-skeleton-line--short {
+    width: 50%;
+}
+
+.pr-skeleton-tenant {
+    height: 60px;
+    border-radius: 12px;
+}
+
+.pr-skeleton-actions {
+    display: flex;
+    gap: 8px;
+    padding-top: 8px;
+}
+
+.pr-skeleton-btn {
+    flex: 1;
+    height: 40px;
+    border-radius: 50px;
+}
+
+.pr-shimmer {
+    background: linear-gradient(
+        90deg,
+        #f1f5f9 0%,
+        #e2e8f0 25%,
+        #f1f5f9 50%,
+        #e2e8f0 75%,
+        #f1f5f9 100%
+    );
+    background-size: 200% 100%;
+    animation: pr-shimmer 1.5s infinite;
+}
+
+/* ── Pagination ──────────────────────────────────────────────────────────── */
+.pr-pagination {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    margin: 40px auto 0;
+    background: white;
+    padding: 10px 16px;
+    border-radius: 50px;
+    box-shadow: 0 2px 12px rgba(10, 61, 98, 0.08);
+    border: 1px solid var(--pr-border);
+}
+
+.pr-grid + .pr-pagination {
+    display: flex;
+    justify-content: center;
+}
+
+.pr-page-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    height: 38px;
+    padding: 0 4px;
+    background: transparent;
+    color: var(--pr-text);
+    border: none;
+    border-radius: 50%;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.pr-page-btn:hover:not(:disabled):not(.pr-page-btn--active) {
+    background: #f1f5f9;
+}
+
+.pr-page-btn--active {
+    background: var(--pr-primary);
+    color: white;
+    box-shadow: 0 2px 8px rgba(10, 61, 98, 0.25);
+}
+
+.pr-page-btn--active:hover {
+    background: var(--pr-primary);
+    color: white;
+}
+
+.pr-page-btn--nav {
+    color: var(--pr-text-muted);
+}
+
+.pr-page-btn--nav:hover:not(:disabled) {
+    color: var(--pr-primary);
+    background: var(--pr-primary-light);
+}
+
+.pr-page-btn--nav svg {
+    width: 18px;
+    height: 18px;
+}
+
+.pr-page-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.pr-page-ellipsis {
+    color: var(--pr-text-muted);
+    padding: 0 4px;
+}
+
+/* ── Modal ───────────────────────────────────────────────────────────────── */
+.pr-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 16px;
+    animation: pr-fadeIn 0.2s ease;
+}
+
+.pr-modal-card {
+    width: 100%;
+    max-width: 400px;
+    background: white;
+    border-radius: var(--pr-radius-card);
+    padding: 32px;
+    text-align: center;
+    animation: pr-scaleUp 0.3s ease;
+    box-shadow: var(--pr-shadow-hover);
+}
+
+.pr-modal-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pr-modal-icon svg {
+    width: 32px;
+    height: 32px;
+}
+
+.pr-modal-icon--success {
+    background: var(--pr-success-light);
+}
+
+.pr-modal-icon--success svg {
+    color: var(--pr-success);
+}
+
+.pr-modal-icon--danger {
+    background: var(--pr-danger-light);
+}
+
+.pr-modal-icon--danger svg {
+    color: var(--pr-danger);
+}
+
+.pr-modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--pr-text);
+    margin: 0 0 20px 0;
+}
+
+.pr-modal-info-box {
+    background: var(--pr-bg);
+    border: 1px solid var(--pr-border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    text-align: left;
+}
+
+.pr-modal-info-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--pr-text);
+    padding: 8px 0;
+}
+
+.pr-modal-info-row:not(:last-child) {
+    border-bottom: 1px solid var(--pr-border);
+}
+
+.pr-modal-notice {
+    font-size: 13px;
+    font-weight: 500;
+    margin: 0 0 24px 0;
+    padding: 10px 16px;
+    border-radius: 8px;
+}
+
+.pr-modal-notice--success {
+    background: var(--pr-success-light);
+    color: var(--pr-success);
+}
+
+.pr-modal-notice--danger {
+    background: var(--pr-danger-light);
+    color: var(--pr-danger);
+}
+
+.pr-modal-footer {
+    display: flex;
+    gap: 12px;
+}
+
+.pr-modal-btn {
+    flex: 1;
+    padding: 12px 20px;
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+}
+
+.pr-modal-btn--secondary {
+    background: #f1f5f9;
+    color: var(--pr-text);
+}
+
+.pr-modal-btn--secondary:hover:not(:disabled) {
+    background: #e2e8f0;
+}
+
+.pr-modal-btn--success {
+    background: var(--pr-success);
+    color: white;
+}
+
+.pr-modal-btn--success:hover:not(:disabled) {
+    background: #047857;
+}
+
+.pr-modal-btn--danger {
+    background: var(--pr-danger);
+    color: white;
+}
+
+.pr-modal-btn--danger:hover:not(:disabled) {
+    background: #b91c1c;
+}
+
+.pr-modal-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   RESPONSIVE STYLES
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* Tablet: 768px - 991px */
+@media (max-width: 991px) {
+    .pr-grid {
+        gap: 16px;
+    }
+
+    .pr-card-image-wrap {
+        height: 160px;
+    }
+}
+
+/* Mobile: < 768px */
+@media (max-width: 767px) {
+    .pr-page {
+        padding: 20px 16px;
+    }
+
+    .pr-header {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .pr-title {
+        font-size: 26px;
+    }
+
+    .pr-tabs-bar {
+        margin-left: -16px;
+        margin-right: -16px;
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .pr-tab-pill {
+        padding: 8px 16px;
+        font-size: 13px;
+    }
+
+    /* Single column on mobile */
+    .pr-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .pr-card-image-wrap {
+        height: 180px;
+    }
+
+    .pr-tenant-block {
+        padding: 10px;
+    }
+
+    .pr-modal-card {
+        padding: 24px;
+    }
+
+    .pr-modal-footer {
+        flex-direction: column;
+    }
+
+    .pr-pagination {
+        gap: 4px;
+        padding: 8px 12px;
+    }
+
+    .pr-page-btn {
+        min-width: 34px;
+        height: 34px;
+        font-size: 13px;
+    }
+}
+
+/* Small Mobile: < 480px */
+@media (max-width: 479px) {
+    .pr-card-image-wrap {
+        height: 140px;
+    }
+
+    .pr-card-body {
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .pr-card-title {
+        font-size: 15px;
+    }
+
+    .pr-card-location {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+
+    .pr-location-separator {
+        display: none;
+    }
+
+    .pr-card-meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+
+    .pr-meta-separator {
+        display: none;
+    }
+
+    /* Stack action buttons */
+    .pr-card-actions {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .pr-btn-accept,
+    .pr-btn-reject {
+        width: 100%;
+    }
+
+    .pr-empty {
+        padding: 60px 20px;
+    }
+
+    .pr-empty-icon {
+        width: 64px;
+        height: 64px;
+    }
+
+    .pr-empty-icon i {
+        font-size: 28px;
+    }
+
+    .pr-empty-title {
+        font-size: 18px;
+    }
+}

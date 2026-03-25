@@ -55,6 +55,7 @@ import ListePartnerRequest from './components/interfaces/adminInterface/ListPart
 import AdminContactMessages from './components/interfaces/adminInterface/ContactTable.jsx';
 import AdminSchedule from './components/interfaces/adminInterface/AdminSchedule.jsx';
 import AmenitiesAdmin from './components/interfaces/adminInterface/AmenitiesAdmin.jsx';
+import ReviewsManagement from './components/interfaces/adminInterface/ReviewsManagement.jsx';
 import { LanguageProvider } from './components/common/LanguageContext.jsx';
 import { ThemeProvider } from './components/common/ThemeContext.jsx';
 import { ToastContainer } from 'react-toastify';
@@ -256,6 +257,10 @@ const router = createBrowserRouter([
       {
         path: 'amenities',
         element: <AmenitiesAdmin />
+      },
+      {
+        path: 'reviews',
+        element: <ReviewsManagement />
       },
        {
         path: 'settings',

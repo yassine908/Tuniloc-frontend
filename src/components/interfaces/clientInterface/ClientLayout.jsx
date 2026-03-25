@@ -4,6 +4,7 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import ClientNavbar from "./ClientNavbar";
 import ClientSidebar from "./ClientSidebar";
+import GuestAccountBanner from "../../common/GuestAccountBanner";
 import { useTheme } from "../../common/ThemeContext";
 import "../../../css/ClientInterface/Clientlayout.css";
 
@@ -16,6 +17,7 @@ const AdminLayout = () => {
       <div className="tl-body">
         <ClientSidebar darkMode={darkMode} />
         <main className="tl-main">
+          <GuestAccountBanner />
           <Outlet context={{ darkMode, toggleDarkMode }} />
         </main>
       </div>

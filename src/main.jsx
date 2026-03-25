@@ -16,6 +16,7 @@ import Signin from './components/authentication/signin.jsx';
 import Signup from './components/authentication/signup.jsx';
 import ForgotPassword from './components/authentication/ForgotPassword.jsx';
 import ResetPassword from './components/authentication/ResetPassword.jsx';
+import SetPassword from './authentication/SetPassword.jsx';
 
 
 import AdminLayout from './components/interfaces/adminInterface/adminLayout.jsx'; // ⚠️ Import Layout
@@ -23,7 +24,7 @@ import AdminDashboard from './components/interfaces/adminInterface/dashboard.jsx
 import ListingsTable from './components/interfaces/adminInterface/Listingstable.jsx';
 import ClientLayout from './components/interfaces/clientInterface/ClientLayout.jsx'; // ⚠️ Import Layout
 import ClientListingsPage from './components/interfaces/clientInterface/ClientListingsPage.jsx'; // ⚠️ Import Client Dashboard
-import ClientReservation from './components/interfaces/clientInterface/ClientReservation.jsx';
+import ClientReservations from './components/interfaces/clientInterface/ClientReservations.jsx';
 import PartnerRequestFlow from "./components/interfaces/clientInterface/PartnerRequestFlow";
 
 
@@ -100,6 +101,7 @@ const router = createBrowserRouter([
       { path: 'signup', element: <Signup /> },
       { path: 'forgot-password', element: <ForgotPassword /> },
       { path: 'reset-password', element: <ResetPassword /> },
+      { path: 'set-password', element: <SetPassword /> },
     ],
   },
 
@@ -136,7 +138,7 @@ const router = createBrowserRouter([
       },
       {
         path: 'reservations',
-        element: <ClientReservation /> // ⚠️ ListingsTable s'affiche dans <Outlet />
+        element: <ClientReservations /> // ⚠️ ListingsTable s'affiche dans <Outlet />
       },
       {
         path: 'service/:id',  // ⚠️ Nouvelle route pour les détails

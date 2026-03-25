@@ -51,6 +51,7 @@ const ClientSidebar = ({ darkMode }) => {
               <line x1="3" y1="10" x2="21" y2="10" />
             </svg>
           ),
+          badge: 2
         },
         {
           path: "/client/favoris",
@@ -121,7 +122,16 @@ const ClientSidebar = ({ darkMode }) => {
                   {!isCollapsed && (
                     <>
                       <span className="tl-sidebar__item-label">{item.label}</span>
-                      {active && <span className="tl-sidebar__item-dot" />}
+                      {item.badge ? (
+                        <span
+                          className="tl-badge"
+                          style={{ background: "var(--c-blue-bg)", color: "var(--c-blue)", fontSize: ".63rem", padding: ".15rem .6rem", borderRadius: "10px" }}
+                        >
+                          {item.badge}
+                        </span>
+                      ) : active ? (
+                        <span className="tl-sidebar__item-dot" />
+                      ) : null}
                     </>
                   )}
                 </button>

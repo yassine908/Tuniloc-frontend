@@ -1,4 +1,5 @@
 import { createContext, useState, useEffect } from "react";
+import { apiUrl } from "../common/http";
 
 export const Authcontext = createContext(null);
 
@@ -6,23 +7,108 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true); // 🔑 État de chargement
 
-  // Charger les infos utilisateur depuis localStorage au montage
-  useEffect(() => {
-    
+  // Valider le token avec le backend
+  const validateToken = async (token) => {
     try {
-      const storedUser = localStorage.getItem("userInfo");
-      
-      if (storedUser) {
-        const parsedUser = JSON.parse(storedUser);
-        setUser(parsedUser);
-      } else {
-        console.log("Aucun utilisateur");
+      const response = await fetch(`${apiUrl}user`, {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+        },
+      });
+
+      if (response.status === 401 || response.status === 403) {
+        // Token explicitement rejeté par le backend
+        return { invalid: true };
       }
+
+      if (!response.ok) {
+        // Autre erreur (500, etc.) - ne pas invalider la session
+        return { networkError: true };
+      }
+
+      const data = await response.json();
+      return data; // Retourne les données utilisateur du backend
     } catch (error) {
-      localStorage.removeItem("userInfo"); // Nettoyer si corrompu
-    } finally {
-      setLoading(false); // Toujours mettre loading à false
+      // Erreur réseau - ne pas invalider la session
+      console.error("Erreur validation token (réseau):", error);
+      return { networkError: true };
     }
+  };
+
+  // Charger et valider les infos utilisateur depuis localStorage au montage
+  useEffect(() => {
+    const initAuth = async () => {
+      try {
+        const storedUser = localStorage.getItem("userInfo");
+
+        if (storedUser) {
+          const parsedUser = JSON.parse(storedUser);
+
+          // Vérifier si le token existe
+          if (parsedUser?.token) {
+            // Vérifier d'abord l'expiration côté frontend
+            if (parsedUser?.expires_at) {
+              const expirationDate = new Date(parsedUser.expires_at);
+              const now = Date.now();
+
+              if (now > expirationDate.getTime()) {
+                // Token expiré - nettoyer la session
+                console.warn("Token expiré - déconnexion automatique");
+                localStorage.removeItem("userInfo");
+                setUser(null);
+                setLoading(false);
+                return;
+              }
+            }
+
+            // Valider le token avec le backend
+            const validatedUser = await validateToken(parsedUser.token);
+
+            if (validatedUser?.invalid) {
+              // Token explicitement rejeté - nettoyer la session
+              console.warn("Session expirée ou invalide - déconnexion automatique");
+              localStorage.removeItem("userInfo");
+              setUser(null);
+            } else if (validatedUser?.networkError) {
+              // Erreur réseau - garder la session locale (pour mode hors-ligne)
+              console.warn("Impossible de valider le token (erreur réseau) - session locale conservée");
+              setUser(parsedUser);
+            } else if (validatedUser) {
+              // Token valide - mettre à jour les infos utilisateur avec les données fraîches
+              const updatedUser = {
+                ...parsedUser,
+                ...validatedUser,
+                token: parsedUser.token, // Garder le token original
+                expires_at: parsedUser.expires_at // Garder la date d'expiration
+              };
+              localStorage.setItem("userInfo", JSON.stringify(updatedUser));
+              setUser(updatedUser);
+            } else {
+              // Cas inattendu - nettoyer par sécurité
+              localStorage.removeItem("userInfo");
+              setUser(null);
+            }
+          } else {
+            // Pas de token - nettoyer
+            localStorage.removeItem("userInfo");
+            setUser(null);
+          }
+        } else {
+          console.log("Aucun utilisateur");
+        }
+      } catch (error) {
+        console.error("Erreur initialisation auth:", error);
+        localStorage.removeItem("userInfo"); // Nettoyer si corrompu
+        setUser(null);
+      } finally {
+        setLoading(false); // Toujours mettre loading à false
+      }
+    };
+
+    initAuth();
   }, []);
 
   const login = (userData) => {

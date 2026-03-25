@@ -1,623 +1,633 @@
-import React, { useState, useEffect } from 'react';
-import { Calendar, DollarSign, Home, User, Mail, Phone, Search, Filter, TrendingUp } from 'lucide-react';
-import { fileUrl } from '../../common/http';
-import { useLanguage } from '../../common/LanguageContext';
+import React, { useState, useEffect, useContext, useMemo } from "react";
+import { toast } from "react-toastify";
+import { apiUrl, fileUrl, token } from "../../common/http";
+import { Authcontext } from "../../authentication/Auth";
+import "./PartnerReservations.css";
+
+// Traductions
+const TYPE_LABELS = {
+    apartment: "Appartement",
+    house: "Maison",
+    villa: "Villa",
+    studio: "Studio"
+};
+
+const RENTAL_MODE_LABELS = {
+    daily: "Par nuit",
+    monthly: "Par mois"
+};
+
+const STATUS_LABELS = {
+    pending: "En attente",
+    confirmed: "Confirmée",
+    completed: "Terminée",
+    cancelled: "Annulée"
+};
+
+// Configuration des badges de statut
+const STATUS_CONFIG = {
+    pending: { icon: "⏳", label: "En attente", className: "pr-status--pending" },
+    confirmed: { icon: "✓", label: "Confirmée", className: "pr-status--confirmed" },
+    completed: { icon: "✔", label: "Terminée", className: "pr-status--completed" },
+    cancelled: { icon: "✕", label: "Annulée", className: "pr-status--cancelled" }
+};
 
 const PartnerReservations = () => {
-  const { language, t } = useLanguage();
-  const [reservations, setReservations] = useState([]);
-  const [stats, setStats] = useState({});
-  const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [filterStatus, setFilterStatus] = useState('all');
+    const { user } = useContext(Authcontext);
 
-  useEffect(() => {
-    fetchReservations();
-  }, []);
+    // States
+    const [reservations, setReservations] = useState([]);
+    const [loading, setLoading] = useState(false);
+    const [actionLoading, setActionLoading] = useState(null); // id en cours de traitement
+    const [activeTab, setActiveTab] = useState("all");
+    const [page, setPage] = useState(1);
+    const [pagination, setPagination] = useState(null);
+    const [confirmModal, setConfirmModal] = useState(null); // { type: "accept"|"reject", reservation: {...} }
 
-  const fetchReservations = async () => {
-    setLoading(true);
-    try {
-      const token = JSON.parse(localStorage.getItem('userInfo'))?.token;
-      
-      const response = await fetch('http://127.0.0.1:8000/api/partner/reservations', {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
+    // Tabs configuration
+    const tabs = useMemo(() => [
+        { id: "all", label: "Toutes" },
+        { id: "pending", label: STATUS_LABELS.pending },
+        { id: "confirmed", label: STATUS_LABELS.confirmed },
+        { id: "completed", label: STATUS_LABELS.completed },
+        { id: "cancelled", label: STATUS_LABELS.cancelled }
+    ], []);
+
+    // Fetch reservations
+    const fetchReservations = async () => {
+        setLoading(true);
+        try {
+            const statusParam = activeTab === "all" ? "" : `&status=${activeTab}`;
+            const response = await fetch(
+                `${apiUrl}partner/reservations?page=${page}${statusParam}`,
+                {
+                    method: "GET",
+                    headers: {
+                        "Authorization": `Bearer ${token()}`,
+                        "Accept": "application/json"
+                    }
+                }
+            );
+
+            const result = await response.json();
+
+            if (response.ok) {
+                setReservations(result.data || []);
+                setPagination(result.meta || null);
+            } else {
+                toast.error(result.message || "Erreur lors du chargement des demandes");
+            }
+        } catch (error) {
+            toast.error("Erreur de connexion au serveur");
+            console.error("Fetch error:", error);
+        } finally {
+            setLoading(false);
         }
-      });
+    };
 
-      const result = await response.json();
+    useEffect(() => {
+        if (user?.id) {
+            fetchReservations();
+        }
+    }, [user?.id, page, activeTab]);
 
-      if (result.status) {
-        setReservations(result.data);
-        setStats(result.stats);
-      } else {
-        console.error('Error:', result.message);
-      }
-    } catch (error) {
-      console.error('Fetch error:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+    // Handlers
+    const handleTabChange = (tabId) => {
+        setActiveTab(tabId);
+        setPage(1);
+    };
 
-  const filteredReservations = reservations.filter(reservation => {
-    const matchesSearch = 
-      reservation.user?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      reservation.service?.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      reservation.user?.email?.toLowerCase().includes(searchTerm.toLowerCase());
+    const handleAccept = (reservation) => {
+        setConfirmModal({ type: "accept", reservation });
+    };
 
-    const matchesFilter = 
-      filterStatus === 'all' ? true :
-      filterStatus === 'active' ? reservation.service?.availability === 'reserved' :
-      reservation.service?.availability === 'available';
+    const handleReject = (reservation) => {
+        setConfirmModal({ type: "reject", reservation });
+    };
 
-    return matchesSearch && matchesFilter;
-  });
+    const handleConfirmAction = async () => {
+        if (!confirmModal) return;
 
-  const formatDate = (dateString) => {
-    const locale = language === 'ar' ? 'ar-TN' : language === 'en' ? 'en-US' : 'fr-FR';
-    return new Date(dateString).toLocaleDateString(locale, {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric'
-    });
-  };
+        const { type, reservation } = confirmModal;
+        const newStatus = type === "accept" ? "confirmed" : "cancelled";
 
-  const formatPrice = (price) => {
-    const locale = language === 'ar' ? 'ar-TN' : language === 'en' ? 'en-US' : 'fr-TN';
-    return new Intl.NumberFormat(locale, {
-      style: 'currency',
-      currency: 'TND',
-      minimumFractionDigits: 0
-    }).format(price);
-  };
+        setActionLoading(reservation.id);
 
-  if (loading) {
+        try {
+            const response = await fetch(
+                `${apiUrl}partner/reservations/${reservation.id}/status`,
+                {
+                    method: "PATCH",
+                    headers: {
+                        "Authorization": `Bearer ${token()}`,
+                        "Accept": "application/json",
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ status: newStatus })
+                }
+            );
+
+            const result = await response.json();
+
+            if (response.ok) {
+                toast.success(
+                    type === "accept"
+                        ? "Demande acceptée avec succès"
+                        : "Demande refusée"
+                );
+                setConfirmModal(null);
+                fetchReservations();
+            } else {
+                toast.error(result.message || "Une erreur est survenue");
+            }
+        } catch (error) {
+            toast.error("Erreur de connexion au serveur");
+            console.error("Action error:", error);
+        } finally {
+            setActionLoading(null);
+        }
+    };
+
+    const handleCloseModal = () => {
+        if (!actionLoading) {
+            setConfirmModal(null);
+        }
+    };
+
+    // Helper functions
+    const getImageUrl = (reservation) => {
+        if (reservation.service?.images?.length > 0) {
+            return `${fileUrl}uploads/services/large/${reservation.service.images[0].name}`;
+        }
+        return null;
+    };
+
+    const getInitial = (title) => {
+        return title ? title.charAt(0).toUpperCase() : "?";
+    };
+
+    const getTenantName = (reservation) => {
+        return reservation.user?.name || reservation.guest_name || "Locataire inconnu";
+    };
+
+    const getTenantEmail = (reservation) => {
+        return reservation.user?.email || reservation.guest_email || "";
+    };
+
+    const getTenantInitial = (reservation) => {
+        const name = getTenantName(reservation);
+        return name.charAt(0).toUpperCase();
+    };
+
+    const isGuest = (reservation) => {
+        return !reservation.user && (reservation.guest_name || reservation.guest_email);
+    };
+
+    const getDurationLabel = (rentalMode, duration) => {
+        if (rentalMode === "daily") {
+            return `${duration} nuit${duration > 1 ? "s" : ""}`;
+        }
+        return `${duration} mois`;
+    };
+
+    const calculateEndDate = (startDate, duration, rentalMode) => {
+        if (!startDate || !duration) return null;
+        const start = new Date(startDate);
+        if (rentalMode === "daily") {
+            start.setDate(start.getDate() + duration);
+        } else {
+            start.setMonth(start.getMonth() + duration);
+        }
+        return start.toISOString().split("T")[0];
+    };
+
+    const formatDateDisplay = (dateStr) => {
+        if (!dateStr) return "";
+        return new Date(dateStr).toLocaleDateString("fr-FR", {
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        });
+    };
+
+    const formatDateRange = (reservation) => {
+        const startDate = reservation.start_date;
+        const endDate = reservation.end_date || calculateEndDate(
+            reservation.start_date,
+            reservation.duration,
+            reservation.rental_mode
+        );
+
+        const startFormatted = formatDateDisplay(startDate);
+        const endFormatted = formatDateDisplay(endDate);
+
+        return `Du ${startFormatted} au ${endFormatted}`;
+    };
+
+    const formatPriceDisplay = (price) => {
+        return Number(price).toLocaleString("fr-TN", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }) + " TND";
+    };
+
+    // Pagination logic
+    const getVisiblePages = () => {
+        const totalPages = pagination?.last_page || 1;
+        const currentPage = page;
+        const maxVisible = 5;
+
+        if (totalPages <= maxVisible) {
+            return Array.from({ length: totalPages }, (_, i) => i + 1);
+        }
+
+        let start = Math.max(1, currentPage - 2);
+        let end = Math.min(totalPages, start + maxVisible - 1);
+
+        if (end - start < maxVisible - 1) {
+            start = Math.max(1, end - maxVisible + 1);
+        }
+
+        const pages = [];
+        for (let i = start; i <= end; i++) {
+            pages.push(i);
+        }
+
+        if (start > 1) {
+            pages.unshift("...");
+            pages.unshift(1);
+        }
+        if (end < totalPages) {
+            pages.push("...");
+            pages.push(totalPages);
+        }
+
+        return pages;
+    };
+
     return (
-      <div style={styles.loadingContainer}>
-        <div style={styles.spinner}></div>
-        <p style={styles.loadingText}>{t('Chargement des reservations...', 'Loading reservations...', 'جار تحميل الحجوزات...')}</p>
-      </div>
-    );
-  }
-
-  return (
-    <div style={styles.container}>
-      {/* Header */}
-      <div style={styles.header}>
-        <div>
-          <h1 style={styles.title}>{t('Mes Reservations', 'My Reservations', 'حجوزاتي')}</h1>
-          <p style={styles.subtitle}>{t('Gerez toutes vos reservations en un coup d oeil', 'Manage all your reservations at a glance', 'ادِر كل حجوزاتك بنظرة واحدة')}</p>
-        </div>
-      </div>
-
-      {/* Stats Cards */}
-      <div style={styles.statsGrid}>
-        <div style={{...styles.statCard, ...styles.statCard1}}>
-          <div style={styles.statIcon}>
-            <Calendar size={24} color="#059669" />
-          </div>
-          <div>
-            <p style={styles.statLabel}>{t('Total Reservations', 'Total Reservations', 'اجمالي الحجوزات')}</p>
-            <p style={styles.statValue}>{stats.total_reservations || 0}</p>
-          </div>
-        </div>
-
-        <div style={{...styles.statCard, ...styles.statCard2}}>
-          <div style={styles.statIcon}>
-            <TrendingUp size={24} color="#3b82f6" />
-          </div>
-          <div>
-            <p style={styles.statLabel}>{t('Reservations Actives', 'Active Reservations', 'الحجوزات النشطة')}</p>
-            <p style={styles.statValue}>{stats.active || 0}</p>
-          </div>
-        </div>
-
-        <div style={{...styles.statCard, ...styles.statCard3}}>
-          <div style={styles.statIcon}>
-            <Home size={24} color="#f59e0b" />
-          </div>
-          <div>
-            <p style={styles.statLabel}>{t('Terminees', 'Completed', 'مكتملة')}</p>
-            <p style={styles.statValue}>{stats.available || 0}</p>
-          </div>
-        </div>
-
-        <div style={{...styles.statCard, ...styles.statCard4}}>
-          <div style={styles.statIcon}>
-            <DollarSign size={24} color="#10b981" />
-          </div>
-          <div>
-            <p style={styles.statLabel}>{t('Revenus Totaux', 'Total Revenue', 'اجمالي الايرادات')}</p>
-            <p style={styles.statValue}>{formatPrice(stats.total_revenue || 0)}</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Filters */}
-      <div style={styles.filtersContainer}>
-        <div style={styles.searchBox}>
-          <Search size={20} color="#6b7280" />
-          <input
-            type="text"
-            placeholder={t('Rechercher par client, service...', 'Search by client, service...', 'ابحث حسب العميل او الخدمة...')}
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            style={styles.searchInput}
-          />
-        </div>
-
-        <div style={styles.filterButtons}>
-          <button
-            onClick={() => setFilterStatus('all')}
-            style={{
-              ...styles.filterBtn,
-              ...(filterStatus === 'all' ? styles.filterBtnActive : {})
-            }}
-          >
-            <Filter size={16} />
-            {t('Toutes', 'All', 'الكل')} ({reservations.length})
-          </button>
-          <button
-            onClick={() => setFilterStatus('active')}
-            style={{
-              ...styles.filterBtn,
-              ...(filterStatus === 'active' ? styles.filterBtnActive : {})
-            }}
-          >
-            {t('Actives', 'Active', 'نشطة')} ({stats.active || 0})
-          </button>
-          <button
-            onClick={() => setFilterStatus('completed')}
-            style={{
-              ...styles.filterBtn,
-              ...(filterStatus === 'completed' ? styles.filterBtnActive : {})
-            }}
-          >
-            {t('Terminees', 'Completed', 'مكتملة')} ({stats.available || 0})
-          </button>
-        </div>
-      </div>
-
-      {/* Reservations List */}
-      {filteredReservations.length === 0 ? (
-        <div style={styles.emptyState}>
-          <Calendar size={64} color="#d1d5db" />
-          <p style={styles.emptyText}>{t('Aucune reservation trouvee', 'No reservations found', 'لم يتم العثور على حجوزات')}</p>
-          <p style={styles.emptySubtext}>
-            {searchTerm
-              ? t('Essayez de modifier votre recherche', 'Try adjusting your search', 'حاول تعديل البحث')
-              : t('Les reservations apparaitront ici', 'Reservations will appear here', 'ستظهر الحجوزات هنا')}
-          </p>
-        </div>
-      ) : (
-        <div style={styles.reservationsList}>
-          {filteredReservations.map((reservation) => (
-            <div key={reservation.id} style={styles.reservationCard}>
-              {/* Service Image & Info */}
-              <div style={styles.cardLeft}>
-                <div style={styles.imageContainer}>
-                  {reservation.service?.images?.[0]?.name ? (
-                    <img
-                      src={`${fileUrl}uploads/services/small/${reservation.service.images[0].name}`}
-                      alt={reservation.service?.title}
-                      style={styles.serviceImage}
-                    />
-                  ) : (
-                    <div style={styles.imagePlaceholder}>
-                      <Home size={32} color="#9ca3af" />
-                    </div>
-                  )}
-                  <div style={{
-                    ...styles.statusBadge,
-                    backgroundColor: reservation.service?.availability === 'reserved' ? '#10b981' : '#6b7280'
-                  }}>
-                    {reservation.service?.availability === 'reserved'
-                      ? t('Active', 'Active', 'نشطة')
-                      : t('Terminee', 'Completed', 'مكتملة')}
-                  </div>
+        <div className="pr-page">
+            {/* Header */}
+            <div className="pr-header">
+                <div className="pr-header-left">
+                    <h1 className="pr-title">Demandes de réservation</h1>
+                    <p className="pr-subtitle">Gérez les demandes de location de vos biens</p>
                 </div>
-
-                <div style={styles.serviceInfo}>
-                  <h3 style={styles.serviceTitle}>{reservation.service?.title || t('Service inconnu', 'Unknown service', 'خدمة غير معروفة')}</h3>
-                  <div style={styles.serviceDetails}>
-                    <span style={styles.serviceType}>
-                      {reservation.service?.type || 'N/A'}
+                <div className="pr-header-right">
+                    <span className="pr-count-badge">
+                        {pagination?.total || reservations.length} demande{(pagination?.total || reservations.length) !== 1 ? "s" : ""}
                     </span>
-                    <span style={styles.serviceSeparator}>•</span>
-                    <span style={styles.serviceLocation}>
-                      {reservation.service?.localisation || 'N/A'}
-                    </span>
-                  </div>
                 </div>
-              </div>
-
-              {/* Client Info */}
-              <div style={styles.clientInfo}>
-                <div style={styles.clientHeader}>
-                  <User size={18} color="#059669" />
-                  <span style={styles.clientLabel}>{t('Client', 'Client', 'العميل')}</span>
-                </div>
-                <p style={styles.clientName}>{reservation.user?.name || 'N/A'}</p>
-                <div style={styles.clientContact}>
-                  <Mail size={14} color="#6b7280" />
-                  <span style={styles.contactText}>{reservation.user?.email || 'N/A'}</span>
-                </div>
-                {reservation.user?.phone && (
-                  <div style={styles.clientContact}>
-                    <Phone size={14} color="#6b7280" />
-                    <span style={styles.contactText}>{reservation.user.phone}</span>
-                  </div>
-                )}
-              </div>
-
-              {/* Reservation Details */}
-              <div style={styles.reservationDetails}>
-                <div style={styles.detailRow}>
-                  <span style={styles.detailLabel}>{t('Duree', 'Duration', 'المدة')}</span>
-                  <span style={styles.detailValue}>
-                    {reservation.nb_mois} {t('mois', 'months', 'اشهر')}
-                  </span>
-                </div>
-                <div style={styles.detailRow}>
-                  <span style={styles.detailLabel}>{t('Tarif', 'Rate', 'السعر')}</span>
-                  <span style={styles.detailValue}>
-                    {reservation.service?.rental_type === 'daily'
-                      ? `${formatPrice(reservation.service?.price_per_day || 0)}/jour`
-                      : reservation.service?.rental_type === 'monthly'
-                      ? `${formatPrice(reservation.service?.price_per_month || 0)}/mois`
-                      : reservation.service?.rental_type === 'both'
-                      ? `${formatPrice(reservation.service?.price_per_day || 0)}/jour`
-                      : formatPrice(reservation.service?.price_per_month || reservation.service?.price_per_day || 0)}
-                  </span>
-                </div>
-                <div style={styles.detailRow}>
-                  <span style={styles.detailLabel}>{t('Total', 'Total', 'الاجمالي')}</span>
-                  <span style={{...styles.detailValue, ...styles.totalPrice}}>
-                    {formatPrice(reservation.f_price || 0)}
-                  </span>
-                </div>
-                <div style={styles.detailRow}>
-                  <span style={styles.detailLabel}>{t('Date', 'Date', 'التاريخ')}</span>
-                  <span style={styles.detailValue}>
-                    {formatDate(reservation.created_at)}
-                  </span>
-                </div>
-              </div>
             </div>
-          ))}
+
+            {/* Tabs */}
+            <div className="pr-tabs-bar">
+                {tabs.map((tab) => (
+                    <button
+                        key={tab.id}
+                        className={`pr-tab-pill ${activeTab === tab.id ? "pr-tab-pill--active" : ""}`}
+                        onClick={() => handleTabChange(tab.id)}
+                    >
+                        {tab.label}
+                    </button>
+                ))}
+            </div>
+
+            {/* Content */}
+            {loading ? (
+                // Loading skeleton - grille 2 colonnes
+                <div className="pr-grid">
+                    {[1, 2, 3, 4].map((i) => (
+                        <div className="pr-skeleton-card" key={i}>
+                            <div className="pr-skeleton-img pr-shimmer"></div>
+                            <div className="pr-skeleton-body">
+                                <div className="pr-skeleton-line pr-skeleton-line--title pr-shimmer"></div>
+                                <div className="pr-skeleton-line pr-skeleton-line--meta pr-shimmer"></div>
+                                <div className="pr-skeleton-tenant pr-shimmer"></div>
+                                <div className="pr-skeleton-line pr-skeleton-line--short pr-shimmer"></div>
+                                <div className="pr-skeleton-actions">
+                                    <div className="pr-skeleton-btn pr-shimmer"></div>
+                                    <div className="pr-skeleton-btn pr-shimmer"></div>
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            ) : reservations.length === 0 ? (
+                // Empty state
+                <div className="pr-empty">
+                    <div className="pr-empty-icon">
+                        <i className="bi bi-inbox"></i>
+                    </div>
+                    <h3 className="pr-empty-title">Aucune demande trouvée</h3>
+                    <p className="pr-empty-text">Vous n'avez pas de demandes dans cette catégorie.</p>
+                </div>
+            ) : (
+                <>
+                    {/* Reservation cards - Grille 2 colonnes */}
+                    <div className="pr-grid">
+                        {reservations.map((reservation, index) => {
+                            const imageUrl = getImageUrl(reservation);
+                            const statusConf = STATUS_CONFIG[reservation.status] || STATUS_CONFIG.pending;
+                            const showActions = reservation.status === "pending";
+                            const isProcessing = actionLoading === reservation.id;
+                            const isDisabled = actionLoading !== null && actionLoading !== reservation.id;
+
+                            return (
+                                <div
+                                    className="pr-card"
+                                    key={reservation.id}
+                                    style={{ animationDelay: `${index * 0.05}s` }}
+                                >
+                                    {/* Image Section */}
+                                    <div className="pr-card-image-wrap">
+                                        {imageUrl ? (
+                                            <img
+                                                src={imageUrl}
+                                                alt={reservation.service?.title || "Logement"}
+                                                className="pr-card-image"
+                                                onError={(e) => {
+                                                    e.target.style.display = "none";
+                                                    e.target.nextSibling.style.display = "flex";
+                                                }}
+                                            />
+                                        ) : null}
+                                        <div
+                                            className="pr-card-img-placeholder"
+                                            style={{ display: imageUrl ? "none" : "flex" }}
+                                        >
+                                            {getInitial(reservation.service?.title)}
+                                        </div>
+
+                                        {/* Status Badge Overlay */}
+                                        <span className={`pr-card-status-badge ${statusConf.className}`}>
+                                            {statusConf.icon} {statusConf.label}
+                                        </span>
+                                    </div>
+
+                                    {/* Card Body */}
+                                    <div className="pr-card-body">
+                                        {/* Title & Location */}
+                                        <h3 className="pr-card-title">
+                                            {reservation.service?.title || "Logement"}
+                                        </h3>
+
+                                        <div className="pr-card-location">
+                                            <span className="pr-card-icon">📍</span>
+                                            <span>{reservation.service?.localisation || "Localisation non spécifiée"}</span>
+                                            <span className="pr-location-separator">•</span>
+                                            <span className="pr-card-icon">🏠</span>
+                                            <span>{TYPE_LABELS[reservation.service?.type] || reservation.service?.type}</span>
+                                        </div>
+
+                                        {/* Tenant Block */}
+                                        <div className="pr-tenant-block">
+                                            <div className="pr-tenant-avatar">
+                                                {getTenantInitial(reservation)}
+                                            </div>
+                                            <div className="pr-tenant-info">
+                                                <div className="pr-tenant-name-row">
+                                                    <span className="pr-tenant-name">{getTenantName(reservation)}</span>
+                                                    {isGuest(reservation) && (
+                                                        <span className="pr-guest-badge">👤 Visiteur</span>
+                                                    )}
+                                                </div>
+                                                {getTenantEmail(reservation) && (
+                                                    <span className="pr-tenant-email">
+                                                        ✉ {getTenantEmail(reservation)}
+                                                    </span>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        {/* Dates */}
+                                        <div className="pr-card-dates">
+                                            <span className="pr-card-icon">📅</span>
+                                            {formatDateRange(reservation)}
+                                        </div>
+
+                                        {/* Meta */}
+                                        <div className="pr-card-meta">
+                                            <span className="pr-card-icon">⏱</span>
+                                            <span>{RENTAL_MODE_LABELS[reservation.rental_mode]}</span>
+                                            <span className="pr-meta-separator">•</span>
+                                            <span>Durée: {getDurationLabel(reservation.rental_mode, reservation.duration)}</span>
+                                        </div>
+
+                                        {/* Price */}
+                                        <div className="pr-card-price">
+                                            <span className="pr-card-icon">💰</span>
+                                            {formatPriceDisplay(reservation.total_price)}
+                                        </div>
+
+                                        {/* Actions - Only for pending */}
+                                        {showActions && (
+                                            <div className="pr-card-actions">
+                                                <button
+                                                    className={`pr-btn-accept ${isProcessing ? "pr-btn--loading" : ""}`}
+                                                    onClick={() => handleAccept(reservation)}
+                                                    disabled={isProcessing || isDisabled}
+                                                >
+                                                    {isProcessing && confirmModal?.type === "accept" ? (
+                                                        <>
+                                                            <span className="pr-spinner"></span>
+                                                            Traitement...
+                                                        </>
+                                                    ) : (
+                                                        <>✓ Accepter</>
+                                                    )}
+                                                </button>
+                                                <button
+                                                    className={`pr-btn-reject ${isProcessing ? "pr-btn--loading" : ""}`}
+                                                    onClick={() => handleReject(reservation)}
+                                                    disabled={isProcessing || isDisabled}
+                                                >
+                                                    {isProcessing && confirmModal?.type === "reject" ? (
+                                                        <>
+                                                            <span className="pr-spinner pr-spinner--danger"></span>
+                                                            Traitement...
+                                                        </>
+                                                    ) : (
+                                                        <>✕ Refuser</>
+                                                    )}
+                                                </button>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    {/* Pagination */}
+                    {pagination && pagination.last_page > 1 && (
+                        <nav className="pr-pagination">
+                            <button
+                                className="pr-page-btn pr-page-btn--nav"
+                                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                                disabled={page === 1}
+                                aria-label="Page précédente"
+                            >
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                    <polyline points="15 18 9 12 15 6" />
+                                </svg>
+                            </button>
+
+                            {getVisiblePages().map((pageNum, idx) => (
+                                pageNum === "..." ? (
+                                    <span key={`ellipsis-${idx}`} className="pr-page-ellipsis">...</span>
+                                ) : (
+                                    <button
+                                        key={pageNum}
+                                        className={`pr-page-btn ${page === pageNum ? "pr-page-btn--active" : ""}`}
+                                        onClick={() => setPage(pageNum)}
+                                    >
+                                        {pageNum}
+                                    </button>
+                                )
+                            ))}
+
+                            <button
+                                className="pr-page-btn pr-page-btn--nav"
+                                onClick={() => setPage((p) => Math.min(pagination.last_page, p + 1))}
+                                disabled={page === pagination.last_page}
+                                aria-label="Page suivante"
+                            >
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                    <polyline points="9 18 15 12 9 6" />
+                                </svg>
+                            </button>
+                        </nav>
+                    )}
+                </>
+            )}
+
+            {/* Confirmation Modal - Accept */}
+            {confirmModal && confirmModal.type === "accept" && (
+                <div className="pr-modal-overlay" onClick={handleCloseModal}>
+                    <div className="pr-modal-card" onClick={(e) => e.stopPropagation()}>
+                        <div className="pr-modal-icon pr-modal-icon--success">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                                <polyline points="20 6 9 17 4 12" />
+                            </svg>
+                        </div>
+
+                        <h2 className="pr-modal-title">Accepter cette demande ?</h2>
+
+                        <div className="pr-modal-info-box">
+                            <div className="pr-modal-info-row">
+                                <span className="pr-card-icon">🏠</span>
+                                <span>{confirmModal.reservation.service?.title || "Logement"}</span>
+                            </div>
+                            <div className="pr-modal-info-row">
+                                <span className="pr-card-icon">👤</span>
+                                <span>{getTenantName(confirmModal.reservation)}</span>
+                            </div>
+                            <div className="pr-modal-info-row">
+                                <span className="pr-card-icon">📅</span>
+                                <span>{formatDateRange(confirmModal.reservation)}</span>
+                            </div>
+                            <div className="pr-modal-info-row">
+                                <span className="pr-card-icon">💰</span>
+                                <span>{formatPriceDisplay(confirmModal.reservation.total_price)}</span>
+                            </div>
+                        </div>
+
+                        <p className="pr-modal-notice pr-modal-notice--success">
+                            ✓ Le locataire sera notifié par email
+                        </p>
+
+                        <div className="pr-modal-footer">
+                            <button
+                                className="pr-modal-btn pr-modal-btn--secondary"
+                                onClick={handleCloseModal}
+                                disabled={actionLoading !== null}
+                            >
+                                Annuler
+                            </button>
+                            <button
+                                className="pr-modal-btn pr-modal-btn--success"
+                                onClick={handleConfirmAction}
+                                disabled={actionLoading !== null}
+                            >
+                                {actionLoading !== null ? (
+                                    <>
+                                        <span className="pr-spinner"></span>
+                                        Traitement...
+                                    </>
+                                ) : (
+                                    <>✓ Accepter</>
+                                )}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Confirmation Modal - Reject */}
+            {confirmModal && confirmModal.type === "reject" && (
+                <div className="pr-modal-overlay" onClick={handleCloseModal}>
+                    <div className="pr-modal-card" onClick={(e) => e.stopPropagation()}>
+                        <div className="pr-modal-icon pr-modal-icon--danger">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                                <line x1="18" y1="6" x2="6" y2="18" />
+                                <line x1="6" y1="6" x2="18" y2="18" />
+                            </svg>
+                        </div>
+
+                        <h2 className="pr-modal-title">Refuser cette demande ?</h2>
+
+                        <div className="pr-modal-info-box">
+                            <div className="pr-modal-info-row">
+                                <span className="pr-card-icon">🏠</span>
+                                <span>{confirmModal.reservation.service?.title || "Logement"}</span>
+                            </div>
+                            <div className="pr-modal-info-row">
+                                <span className="pr-card-icon">👤</span>
+                                <span>{getTenantName(confirmModal.reservation)}</span>
+                            </div>
+                            <div className="pr-modal-info-row">
+                                <span className="pr-card-icon">📅</span>
+                                <span>{formatDateRange(confirmModal.reservation)}</span>
+                            </div>
+                            <div className="pr-modal-info-row">
+                                <span className="pr-card-icon">💰</span>
+                                <span>{formatPriceDisplay(confirmModal.reservation.total_price)}</span>
+                            </div>
+                        </div>
+
+                        <p className="pr-modal-notice pr-modal-notice--danger">
+                            ✕ Le locataire sera notifié du refus
+                        </p>
+
+                        <div className="pr-modal-footer">
+                            <button
+                                className="pr-modal-btn pr-modal-btn--secondary"
+                                onClick={handleCloseModal}
+                                disabled={actionLoading !== null}
+                            >
+                                Annuler
+                            </button>
+                            <button
+                                className="pr-modal-btn pr-modal-btn--danger"
+                                onClick={handleConfirmAction}
+                                disabled={actionLoading !== null}
+                            >
+                                {actionLoading !== null ? (
+                                    <>
+                                        <span className="pr-spinner pr-spinner--white"></span>
+                                        Traitement...
+                                    </>
+                                ) : (
+                                    <>✕ Refuser</>
+                                )}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
-      )}
-    </div>
-  );
+    );
 };
-
-const styles = {
-  container: {
-    padding: '2rem',
-    maxWidth: '1400px',
-    margin: '0 auto',
-    backgroundColor: '#f9fafb',
-    minHeight: '100vh',
-  },
-  loadingContainer: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: '400px',
-    gap: '1rem',
-  },
-  spinner: {
-    width: '48px',
-    height: '48px',
-    border: '4px solid #e5e7eb',
-    borderTop: '4px solid #059669',
-    borderRadius: '50%',
-    animation: 'spin 1s linear infinite',
-  },
-  loadingText: {
-    color: '#6b7280',
-    fontSize: '1rem',
-  },
-  header: {
-    marginBottom: '2rem',
-  },
-  title: {
-    fontSize: '2rem',
-    fontWeight: '700',
-    color: '#111827',
-    margin: '0 0 0.5rem 0',
-  },
-  subtitle: {
-    fontSize: '1rem',
-    color: '#6b7280',
-    margin: 0,
-  },
-  statsGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
-    gap: '1.5rem',
-    marginBottom: '2rem',
-  },
-  statCard: {
-    backgroundColor: 'white',
-    padding: '1.5rem',
-    borderRadius: '1rem',
-    display: 'flex',
-    alignItems: 'center',
-    gap: '1rem',
-    boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-    transition: 'transform 0.2s, box-shadow 0.2s',
-    cursor: 'pointer',
-  },
-  statCard1: {
-    borderLeft: '4px solid #059669',
-  },
-  statCard2: {
-    borderLeft: '4px solid #3b82f6',
-  },
-  statCard3: {
-    borderLeft: '4px solid #f59e0b',
-  },
-  statCard4: {
-    borderLeft: '4px solid #10b981',
-  },
-  statIcon: {
-    width: '48px',
-    height: '48px',
-    borderRadius: '0.75rem',
-    backgroundColor: '#f0fdf4',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  statLabel: {
-    fontSize: '0.875rem',
-    color: '#6b7280',
-    margin: '0 0 0.25rem 0',
-  },
-  statValue: {
-    fontSize: '1.75rem',
-    fontWeight: '700',
-    color: '#111827',
-    margin: 0,
-  },
-  filtersContainer: {
-    display: 'flex',
-    gap: '1rem',
-    marginBottom: '2rem',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-  },
-  searchBox: {
-    flex: '1',
-    minWidth: '250px',
-    display: 'flex',
-    alignItems: 'center',
-    gap: '0.75rem',
-    backgroundColor: 'white',
-    padding: '0.75rem 1rem',
-    borderRadius: '0.75rem',
-    border: '1px solid #e5e7eb',
-  },
-  searchInput: {
-    flex: 1,
-    border: 'none',
-    outline: 'none',
-    fontSize: '0.95rem',
-    color: '#111827',
-  },
-  filterButtons: {
-    display: 'flex',
-    gap: '0.5rem',
-  },
-  filterBtn: {
-    padding: '0.75rem 1.25rem',
-    border: '1px solid #e5e7eb',
-    borderRadius: '0.75rem',
-    backgroundColor: 'white',
-    color: '#6b7280',
-    cursor: 'pointer',
-    fontSize: '0.9rem',
-    fontWeight: '500',
-    display: 'flex',
-    alignItems: 'center',
-    gap: '0.5rem',
-    transition: 'all 0.2s',
-  },
-  filterBtnActive: {
-    backgroundColor: '#059669',
-    color: 'white',
-    borderColor: '#059669',
-  },
-  reservationsList: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '1.5rem',
-  },
-  reservationCard: {
-    backgroundColor: 'white',
-    borderRadius: '1rem',
-    padding: '1.5rem',
-    display: 'grid',
-    gridTemplateColumns: '1fr auto auto',
-    gap: '2rem',
-    boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-    transition: 'box-shadow 0.2s',
-  },
-  cardLeft: {
-    display: 'flex',
-    gap: '1.5rem',
-    alignItems: 'flex-start',
-  },
-  imageContainer: {
-    position: 'relative',
-    width: '120px',
-    height: '120px',
-    borderRadius: '0.75rem',
-    overflow: 'hidden',
-    flexShrink: 0,
-  },
-  serviceImage: {
-    width: '100%',
-    height: '100%',
-    objectFit: 'cover',
-  },
-  imagePlaceholder: {
-    width: '100%',
-    height: '100%',
-    backgroundColor: '#f3f4f6',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  statusBadge: {
-    position: 'absolute',
-    top: '0.5rem',
-    right: '0.5rem',
-    padding: '0.25rem 0.75rem',
-    borderRadius: '9999px',
-    color: 'white',
-    fontSize: '0.75rem',
-    fontWeight: '600',
-  },
-  serviceInfo: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '0.5rem',
-  },
-  serviceTitle: {
-    fontSize: '1.25rem',
-    fontWeight: '600',
-    color: '#111827',
-    margin: 0,
-  },
-  serviceDetails: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '0.5rem',
-    fontSize: '0.875rem',
-    color: '#6b7280',
-  },
-  serviceType: {
-    textTransform: 'capitalize',
-  },
-  serviceSeparator: {
-    color: '#d1d5db',
-  },
-  serviceLocation: {},
-  clientInfo: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '0.5rem',
-    minWidth: '200px',
-    padding: '1rem',
-    backgroundColor: '#f9fafb',
-    borderRadius: '0.75rem',
-  },
-  clientHeader: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '0.5rem',
-    marginBottom: '0.25rem',
-  },
-  clientLabel: {
-    fontSize: '0.75rem',
-    color: '#059669',
-    fontWeight: '600',
-    textTransform: 'uppercase',
-    letterSpacing: '0.05em',
-  },
-  clientName: {
-    fontSize: '1rem',
-    fontWeight: '600',
-    color: '#111827',
-    margin: '0 0 0.5rem 0',
-  },
-  clientContact: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '0.5rem',
-  },
-  contactText: {
-    fontSize: '0.875rem',
-    color: '#6b7280',
-  },
-  reservationDetails: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '0.75rem',
-    minWidth: '180px',
-    padding: '1rem',
-    backgroundColor: '#fefce8',
-    borderRadius: '0.75rem',
-  },
-  detailRow: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  detailLabel: {
-    fontSize: '0.875rem',
-    color: '#6b7280',
-  },
-  detailValue: {
-    fontSize: '0.95rem',
-    fontWeight: '600',
-    color: '#111827',
-  },
-  totalPrice: {
-    fontSize: '1.1rem',
-    color: '#059669',
-  },
-  emptyState: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: '4rem 2rem',
-    backgroundColor: 'white',
-    borderRadius: '1rem',
-    gap: '1rem',
-  },
-  emptyText: {
-    fontSize: '1.25rem',
-    fontWeight: '600',
-    color: '#111827',
-    margin: 0,
-  },
-  emptySubtext: {
-    fontSize: '0.95rem',
-    color: '#6b7280',
-    margin: 0,
-  },
-};
-
-// Add keyframe animation
-const styleSheet = document.createElement('style');
-styleSheet.textContent = `
-  @keyframes spin {
-    to { transform: rotate(360deg); }
-  }
-  
-  .stat-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-  }
-  
-  .reservation-card:hover {
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-  }
-  
-  .filter-btn:hover {
-    background-color: #f3f4f6;
-  }
-`;
-document.head.appendChild(styleSheet);
 
 export default PartnerReservations;

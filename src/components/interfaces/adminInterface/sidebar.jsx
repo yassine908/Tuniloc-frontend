@@ -14,6 +14,7 @@ import {
   Activity,
   Mail,
   Star,
+  MessageCircle,
 } from "lucide-react";
 import { useLanguage } from "../../common/LanguageContext";
 import { getInitials, readStoredUser, resolveAvatarUrl } from "../../common/profileUtils";
@@ -52,11 +53,12 @@ const AdminSidebar = ({ currentPath }) => {
       path: "/admin/amenities",
     },
     {
-      id: "testimonials",
-      label: t("Temoignages", "Testimonials", "الشهادات"),
-      icon: MessageSquare,
-      path: "/admin/testimonials",
+      id: "reviews",
+      label: t("Avis", "Reviews", "المراجعات"),
+      icon: MessageCircle,
+      path: "/admin/reviews",
     },
+  
     { id: "clients", label: t("Clients", "Clients", "العملاء"), icon: Users, path: "/admin/clients" },
     {
       id: "partners",

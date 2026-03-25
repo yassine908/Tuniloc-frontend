@@ -505,7 +505,7 @@ const BookingForm = ({ service }) => {
           ) : (
             <>
               <i className="bi bi-calendar-check-fill"></i>
-              réserver maintenant
+              Réserver maintenant
             </>
           )}
         </button>

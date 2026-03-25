@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useContext } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { apiUrl, fileUrl, token, getUser, isAuthenticated, reviewsFeatureEnabled } from "./http";
+import { apiUrl, fileUrl, token } from "./http";
+import { Authcontext } from "../authentication/Auth";
 import { toast } from "react-toastify";
 import Header from "./Header";
 import Footer from "./footer";
@@ -8,711 +9,723 @@ import SponsorsBar from "./SponsorsBar";
 import SuggestedProperties from "./SuggestedProperties";
 import AmenitiesSection from "./AmenitiesSection";
 import BookingForm from "../reservations/BookingForm";
-
 import "../../css/HomeDetails.css";
 
-const HomeDetails = () => {
-    const params = useParams();
-    const navigate = useNavigate();
-    const [homeDetails, setHomeDetails] = useState(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-    const [lightbox, setLightbox] = useState({ open: false, index: 0 });
+/* ─────────────────────────────────────────────
+   SUB-COMPONENTS
+───────────────────────────────────────────── */
+const StarDisplay = ({ rating, size = "0.82rem" }) => (
+  <div className="hdp-review-stars">
+    {[1, 2, 3, 4, 5].map((s) => (
+      <i
+        key={s}
+        className={`bi ${s <= (rating || 0) ? "bi-star-fill" : "bi-star"}`}
+        style={{ fontSize: size }}
+      />
+    ))}
+  </div>
+);
 
-    // ── Reviews state ──
-    const [reviews, setReviews] = useState([]);
-    const [reviewsLoading, setReviewsLoading] = useState(true);
-    const [newReview, setNewReview] = useState({ rating: 0, comment: "" });
-    const [hoverRating, setHoverRating] = useState(0);
-    const [submittingReview, setSubmittingReview] = useState(false);
+const AvailBadge = ({ homeDetails }) => {
+  const isReserved = homeDetails?.availability === "reserved";
+  const from = homeDetails?.end_date || homeDetails?.reserved_until || null;
+  const fromStr = from
+    ? new Date(from).toLocaleDateString("fr-TN", {
+        day: "2-digit", month: "long", year: "numeric",
+      })
+    : null;
 
-    const openLightbox = (index) => setLightbox({ open: true, index });
-    const closeLightbox = () => setLightbox({ open: false, index: 0 });
-    const prevImg = (total) => setLightbox(lb => ({ ...lb, index: (lb.index - 1 + total) % total }));
-    const nextImg = (total) => setLightbox(lb => ({ ...lb, index: (lb.index + 1) % total }));
-
-    const fetchHome = async () => {
-        try {
-            setLoading(true);
-            const res = await fetch(`${apiUrl}service-detail/${params.id}`, { method: 'GET' });
-            if (!res.ok) throw new Error('Hébergement non trouvé');
-            const result = await res.json();
-            if (result.status === true) {
-                setHomeDetails(result.data);
-            } else {
-                setError('Hébergement non trouvé');
-            }
-        } catch (error) {
-            console.error('Error fetching home details:', error);
-            setError('Erreur lors du chargement');
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    useEffect(() => { fetchHome(); }, [params.id]);
-
-    const fetchReviews = async () => {
-        if (!reviewsFeatureEnabled) { setReviews([]); setReviewsLoading(false); return; }
-        try {
-            setReviewsLoading(true);
-            const res = await fetch(`${apiUrl}services/${params.id}/reviews`);
-            const data = await res.json();
-            setReviews(data.status === true ? data.data || [] : []);
-        } catch {
-            setReviews([]);
-        } finally {
-            setReviewsLoading(false);
-        }
-    };
-
-    useEffect(() => { fetchReviews(); }, [params.id]);
-
-    const handleSubmitReview = async (e) => {
-        e.preventDefault();
-        if (newReview.rating === 0) { toast.warning("Veuillez sélectionner une note."); return; }
-        if (!newReview.comment.trim()) { toast.warning("Veuillez écrire un commentaire."); return; }
-        if (!reviewsFeatureEnabled) { toast.info("Les avis ne sont pas encore disponibles."); return; }
-        const user = getUser();
-        if (!user?.id) { toast.error("Vous devez être connecté."); return; }
-        setSubmittingReview(true);
-        try {
-            const res = await fetch(`${apiUrl}services/${params.id}/reviews`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Accept": "application/json",
-                    "Authorization": "Bearer " + token(),
-                },
-                body: JSON.stringify({ user_id: user.id, rating: newReview.rating, comment: newReview.comment }),
-            });
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.message || "Erreur lors de l'envoi");
-            toast.success("✅ Avis publié avec succès !");
-            setNewReview({ rating: 0, comment: "" });
-            fetchReviews();
-        } catch (err) {
-            toast.error(err.message || "Une erreur est survenue.");
-        } finally {
-            setSubmittingReview(false);
-        }
-    };
-
-    const translateType = (type) => {
-        const translations = { apartment: "Appartement", house: "Maison", villa: "Villa" };
-        return translations[type] || type;
-    };
-
-    // Loading skeleton
-    if (loading) {
-        return (
-            <>
-                <Header />
-                <div className="hdp-loading">
-                    <div className="hdp-skeleton-hero" />
-                    <div className="container">
-                        <div className="hdp-layout">
-                            <div className="hdp-main">
-                                <div className="hdp-skeleton-block hdp-skeleton-title" />
-                                <div className="hdp-skeleton-block hdp-skeleton-text" />
-                                <div className="hdp-skeleton-block hdp-skeleton-text hdp-skeleton-short" />
-                            </div>
-                            <div className="hdp-sidebar">
-                                <div className="hdp-skeleton-block hdp-skeleton-card" />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <SponsorsBar />
-                <Footer />
-            </>
-        );
-    }
-
-    if (error || !homeDetails) {
-        return (
-            <>
-                <Header />
-                <div className="hdp-error-state">
-                    <div className="hdp-error-icon"><i className="bi bi-house-x"></i></div>
-                    <h2>Hébergement introuvable</h2>
-                    <p>L'hébergement que vous recherchez n'existe pas ou a été supprimé.</p>
-                    <Link to="/homes" className="hdp-back-btn">
-                        <i className="bi bi-arrow-left"></i> Retour aux hébergements
-                    </Link>
-                </div>
-                <SponsorsBar />
-                <Footer />
-            </>
-        );
-    }
-
-    const isReservedService = homeDetails.availability === 'reserved';
-    const serviceAvailableFrom = homeDetails.end_date || homeDetails.reserved_until || null;
-    const reservedDateStr = serviceAvailableFrom
-        ? new Date(serviceAvailableFrom).toLocaleDateString("fr-TN", { day: "2-digit", month: "long", year: "numeric" })
-        : null;
-    const availBadge = homeDetails.availability === 'available'
-        ? <span className="hdp-badge hdp-badge-available"><i className="bi bi-check-circle-fill"></i> Disponible</span>
-        : <span className="hdp-badge hdp-badge-reserved">
-            {isReservedService ? (reservedDateStr ? `📅 Dès le ${reservedDateStr}` : "🔒 Réservé") : "✗ Indisponible"}
-          </span>;
-
+  if (homeDetails?.availability === "available") {
     return (
-        <>
-            <Header />
-
-            <div className="hdp-page">
-
-                {/* Breadcrumb */}
-                <div className="hdp-breadcrumb">
-                    <div className="container">
-                        <Link to="/homes" className="hdp-back-link">
-                            <i className="bi bi-arrow-left"></i> Retour aux hébergements
-                        </Link>
-                        <span className="hdp-bc-sep">/</span>
-                        <span className="hdp-bc-current">{homeDetails.title}</span>
-                    </div>
-                </div>
-
-                {/* ── Gallery ── */}
-                <div className="hdp-gallery-wrap">
-                {(() => {
-                    const imgs = homeDetails.images ?? [];
-                    const count = imgs.length;
-                    if (count === 0) {
-                        return (
-                            <div className="hdp-hero-image">
-                                <div className="hdp-hero-placeholder"><i className="bi bi-image"></i></div>
-                                <div className="hdp-hero-badges">
-                                    <span className="hdp-badge hdp-badge-type">{translateType(homeDetails.type)}</span>
-                                    {availBadge}
-                                </div>
-                            </div>
-                        );
-                    }
-                    if (count === 1) {
-                        return (
-                            <div className="hdp-hero-image">
-                                <img className="hdp-hero-img" src={`${fileUrl}uploads/services/large/${imgs[0].name}`}
-                                    alt={homeDetails.title} onClick={() => openLightbox(0)} style={{ cursor: 'pointer' }}
-                                    onError={e => { e.target.src = 'https://placehold.co/1200x520/0A3D62/ffffff?text=No+Image'; }} />
-                                <div className="hdp-hero-badges">
-                                    <span className="hdp-badge hdp-badge-type">{translateType(homeDetails.type)}</span>
-                                    {availBadge}
-                                </div>
-                            </div>
-                        );
-                    }
-                    if (count <= 3) {
-                        return (
-                            <div className={`hdp-gallery-row hdp-gallery-${count}`}>
-                                {imgs.map((img, i) => (
-                                    <div key={img.id} className="hdp-gallery-cell" onClick={() => openLightbox(i)}>
-                                        <img src={`${fileUrl}uploads/services/large/${img.name}`} alt={`Photo ${i + 1}`}
-                                            onError={e => { e.target.src = 'https://placehold.co/800x600/e2e8f0/94a3b8?text=Photo'; }} />
-                                    </div>
-                                ))}
-                                <div className="hdp-hero-badges">
-                                    <span className="hdp-badge hdp-badge-type">{translateType(homeDetails.type)}</span>
-                                    {availBadge}
-                                </div>
-                            </div>
-                        );
-                    }
-                    return (
-                        <div className="hdp-gallery-airbnb">
-                            <div className="hdp-gallery-main" onClick={() => openLightbox(0)}>
-                                <img src={`${fileUrl}uploads/services/large/${imgs[0].name}`} alt="Photo principale"
-                                    onError={e => { e.target.src = 'https://placehold.co/800x600/e2e8f0/94a3b8?text=Photo'; }} />
-                            </div>
-                            <div className="hdp-gallery-grid">
-                                {imgs.slice(1, 5).map((img, i) => (
-                                    <div key={img.id} className="hdp-gallery-cell" onClick={() => openLightbox(i + 1)}>
-                                        <img src={`${fileUrl}uploads/services/large/${img.name}`} alt={`Photo ${i + 2}`}
-                                            onError={e => { e.target.src = 'https://placehold.co/800x600/e2e8f0/94a3b8?text=Photo'; }} />
-                                        {i === 3 && count > 5 && <div className="hdp-gallery-more">+{count - 5} photos</div>}
-                                    </div>
-                                ))}
-                            </div>
-                            <div className="hdp-hero-badges">
-                                <span className="hdp-badge hdp-badge-type">{translateType(homeDetails.type)}</span>
-                                {availBadge}
-                            </div>
-                            <button className="hdp-gallery-all-btn" onClick={() => openLightbox(0)}>
-                                <i className="bi bi-camera"></i> Voir toutes les photos ({count})
-                            </button>
-                        </div>
-                    );
-                })()}
-                </div>
-
-                {/* Quick Stats Bar */}
-                <div className="hdp-quick-stats">
-                    <div className="container">
-                        <div className="hdp-qs-inner">
-                            <div className="hdp-qs-item">
-                                <span className="hdp-qs-icon"><i className="bi bi-house-door-fill"></i></span>
-                                <div>
-                                    <span className="hdp-qs-label">Type</span>
-                                    <span className="hdp-qs-val">{translateType(homeDetails.type)}</span>
-                                </div>
-                            </div>
-                            <div className="hdp-qs-divider" />
-                            <div className="hdp-qs-item">
-                                <span className="hdp-qs-icon"><i className="bi bi-geo-alt-fill"></i></span>
-                                <div>
-                                    <span className="hdp-qs-label">Localisation</span>
-                                    <span className="hdp-qs-val">{homeDetails.localisation}</span>
-                                </div>
-                            </div>
-                            <div className="hdp-qs-divider" />
-                            <div className="hdp-qs-item">
-                                <span className="hdp-qs-icon hdp-qs-icon--price"><i className="bi bi-cash-coin"></i></span>
-                                <div>
-                                    <span className="hdp-qs-label">Tarif</span>
-                                    {homeDetails.rental_type === 'both' ? (
-                                        <div className="hdp-qs-price-stack">
-                                            <span className="hdp-qs-val hdp-qs-val--price">
-                                                {parseFloat(homeDetails.price_per_day).toFixed(0)} DT<span className="hdp-qs-period">/jour</span>
-                                            </span>
-                                            <span className="hdp-qs-val hdp-qs-val--price hdp-qs-val--secondary">
-                                                {parseFloat(homeDetails.price_per_month).toFixed(0)} DT<span className="hdp-qs-period">/mois</span>
-                                            </span>
-                                        </div>
-                                    ) : (
-                                        <span className="hdp-qs-val hdp-qs-val--price">
-                                            {homeDetails.rental_type === 'daily' ? (
-                                                <>{parseFloat(homeDetails.price_per_day).toFixed(0)} DT<span className="hdp-qs-period">/jour</span></>
-                                            ) : (
-                                                <>{parseFloat(homeDetails.price_per_month || homeDetails.price_per_day || 0).toFixed(0)} DT<span className="hdp-qs-period">/mois</span></>
-                                            )}
-                                        </span>
-                                    )}
-                                </div>
-                            </div>
-                            <div className="hdp-qs-divider" />
-                            <div className="hdp-qs-item">
-                                <span className={`hdp-qs-icon ${homeDetails.availability === 'available' ? 'hdp-qs-icon--green' : 'hdp-qs-icon--amber'}`}>
-                                    <i className={`bi ${homeDetails.availability === 'available' ? 'bi-check-circle-fill' : 'bi-lock-fill'}`}></i>
-                                </span>
-                                <div>
-                                    <span className="hdp-qs-label">Statut</span>
-                                    <span className={`hdp-qs-val ${homeDetails.availability === 'available' ? 'hdp-qs-val--green' : 'hdp-qs-val--amber'}`}>
-                                        {homeDetails.availability === 'available' ? 'Disponible'
-                                            : reservedDateStr ? `Dès le ${reservedDateStr}` : 'Réservé'}
-                                    </span>
-                                </div>
-                            </div>
-                            {(homeDetails.images?.length ?? 0) > 0 && (
-                                <>
-                                    <div className="hdp-qs-divider" />
-                                    <div className="hdp-qs-item">
-                                        <span className="hdp-qs-icon"><i className="bi bi-images"></i></span>
-                                        <div>
-                                            <span className="hdp-qs-label">Photos</span>
-                                            <span className="hdp-qs-val">{homeDetails.images.length} photo{homeDetails.images.length > 1 ? 's' : ''}</span>
-                                        </div>
-                                    </div>
-                                </>
-                            )}
-                        </div>
-                    </div>
-                </div>
-
-                {/* Two-column layout */}
-                <div className="container">
-                    <div className="hdp-layout">
-
-                        {/* ── Main content ── */}
-                        <div className="hdp-main">
-                            <div className="hdp-info-card">
-                                <div className="hdp-title-row">
-                                    <div className="hdp-title-row-left">
-                                        <h1 className="hdp-property-title">{homeDetails.title}</h1>
-                                        <p className="hdp-location">
-                                            <i className="bi bi-geo-alt-fill"></i>
-                                            {homeDetails.localisation}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                {homeDetails.short_description && (
-                                    <div className="hdp-short-desc">
-                                        <p>{homeDetails.short_description}</p>
-                                    </div>
-                                )}
-
-                                {homeDetails.full_description && (
-                                    <div className="hdp-section">
-                                        <h3 className="hdp-section-title">
-                                            <span className="hdp-section-icon"><i className="bi bi-text-paragraph"></i></span>
-                                            Description complète
-                                        </h3>
-                                        <div className="hdp-desc-content" dangerouslySetInnerHTML={{ __html: homeDetails.full_description }} />
-                                    </div>
-                                )}
-
-                                {/* ✅ SECTION CARACTÉRISTIQUES SUPPRIMÉE */}
-
-                                {/* ── Amenities Section ── */}
-                                {homeDetails.amenities && homeDetails.amenities.length > 0 && (
-                                    <AmenitiesSection amenities={homeDetails.amenities} />
-                                )}
-                            </div>
-
-                            {/* ── Host / Publisher section ── */}
-                            {(() => {
-                                const host = homeDetails.user || homeDetails.partner || null;
-                                const hostName = host?.name || 'TuniLoc';
-                                const hostRole = host?.role === 'partner' ? 'Partenaire certifié' : 'Équipe TuniLoc';
-                                const isPartner = !!host && host.role !== 'admin';
-                                const avgRating = reviews.length > 0
-                                    ? (reviews.reduce((s, r) => s + (r.rating || 0), 0) / reviews.length).toFixed(1)
-                                    : null;
-                                return (
-                                    <div className="hdp-host-card">
-                                        <h3 className="hdp-section-title">
-                                            <span className="hdp-section-icon"><i className="bi bi-person-badge-fill"></i></span>
-                                            Publié par
-                                        </h3>
-                                        <div className="hdp-host-inner">
-                                            <div className="hdp-host-avatar">
-                                                {hostName[0]?.toUpperCase()}
-                                            </div>
-                                            <div className="hdp-host-info">
-                                                <p className="hdp-host-name">{hostName}</p>
-                                                <p className="hdp-host-role">
-                                                    <i className={`bi ${isPartner ? 'bi-patch-check-fill' : 'bi-shield-fill-check'}`}></i>
-                                                    {hostRole}
-                                                </p>
-                                            </div>
-                                            {avgRating && (
-                                                <div className="hdp-host-rating">
-                                                    <span className="hdp-host-rating-val">⭐ {avgRating}</span>
-                                                    <span className="hdp-host-rating-label">{reviews.length} avis</span>
-                                                </div>
-                                            )}
-                                        </div>
-                                        <div className="hdp-host-features">
-                                            <div className="hdp-host-feat">
-                                                <i className="bi bi-shield-check"></i>
-                                                <span>Identité vérifiée</span>
-                                            </div>
-                                            <div className="hdp-host-feat">
-                                                <i className="bi bi-star-fill"></i>
-                                                <span>Hôte de confiance</span>
-                                            </div>
-                                            <div className="hdp-host-feat">
-                                                <i className="bi bi-clock-fill"></i>
-                                                <span>Répond rapidement</span>
-                                            </div>
-                                        </div>
-                                        {/* ✅ BOUTON "VOIR LE PROFIL" AJOUTÉ */}
-                                        {isPartner && host?.id && (
-                                            <div className="hdp-host-profile-btn-wrap">
-                                                <Link to={`/partner/${host.id}`} className="hdp-host-profile-btn">
-                                                    <i className="bi bi-person-circle"></i>
-                                                    Voir le profil
-                                                    <i className="bi bi-arrow-right"></i>
-                                                </Link>
-                                            </div>
-                                        )}
-                                    </div>
-                                );
-                            })()}
-
-                            {/* ── Reviews Section ── */}
-                            <div className="hdp-reviews-card">
-                                <h3 className="hdp-section-title hdp-reviews-heading">
-                                    <span className="hdp-section-icon"><i className="bi bi-star-fill"></i></span>
-                                    Avis &amp; Commentaires
-                                    {!reviewsLoading && (
-                                        <span className="hdp-reviews-count">{reviews.length} avis</span>
-                                    )}
-                                </h3>
-
-                                {!reviewsLoading && reviews.length > 0 && (() => {
-                                    const avg = reviews.reduce((s, r) => s + (r.rating || 0), 0) / reviews.length;
-                                    return (
-                                        <div className="hdp-reviews-summary">
-                                            <div className="hdp-reviews-avg-score">{avg.toFixed(1)}</div>
-                                            <div className="hdp-reviews-avg-right">
-                                                <div className="hdp-reviews-stars">
-                                                    {[1,2,3,4,5].map(s => (
-                                                        <i key={s} className={`bi ${s <= Math.round(avg) ? 'bi-star-fill' : 'bi-star'}`}></i>
-                                                    ))}
-                                                </div>
-                                                <p className="hdp-reviews-avg-label">Note moyenne sur {reviews.length} avis</p>
-                                            </div>
-                                        </div>
-                                    );
-                                })()}
-
-                                {reviewsLoading ? (
-                                    <div className="hdp-reviews-loading">
-                                        {[1,2].map(i => (
-                                            <div key={i} className="hdp-review-skeleton">
-                                                <div className="hdp-skeleton-block" style={{width: 40, height: 40, borderRadius: '50%'}} />
-                                                <div style={{flex: 1}}>
-                                                    <div className="hdp-skeleton-block" style={{height: 14, width: '40%', marginBottom: 8}} />
-                                                    <div className="hdp-skeleton-block" style={{height: 12, width: '80%'}} />
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                ) : reviews.length === 0 ? (
-                                    <div className="hdp-reviews-empty">
-                                        <i className="bi bi-chat-square-text"></i>
-                                        <p>Aucun avis pour le moment. Soyez le premier à donner votre avis !</p>
-                                    </div>
-                                ) : (
-                                    <div className="hdp-reviews-list">
-                                        {reviews.map((review, idx) => (
-                                            <div key={review.id ?? idx} className="hdp-review-item">
-                                                <div className="hdp-review-avatar">
-                                                    {(review.user_name || review.user?.name || "?")[0].toUpperCase()}
-                                                </div>
-                                                <div className="hdp-review-body">
-                                                    <div className="hdp-review-meta">
-                                                        <span className="hdp-review-name">
-                                                            {review.user_name || review.user?.name || "Utilisateur"}
-                                                        </span>
-                                                        <span className="hdp-review-date">
-                                                            {review.created_at
-                                                                ? new Date(review.created_at).toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" })
-                                                                : ""}
-                                                        </span>
-                                                    </div>
-                                                    <div className="hdp-review-stars">
-                                                        {[1,2,3,4,5].map(s => (
-                                                            <i key={s} className={`bi ${s <= (review.rating || 0) ? 'bi-star-fill' : 'bi-star'}`}></i>
-                                                        ))}
-                                                    </div>
-                                                    <p className="hdp-review-text">{review.comment}</p>
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
-
-                                <div className="hdp-reviews-form-wrap">
-                                    {isAuthenticated() ? (
-                                        <form className="hdp-reviews-form" onSubmit={handleSubmitReview}>
-                                            <h4 className="hdp-reviews-form-title">Laisser un avis</h4>
-                                            <div className="hdp-star-picker">
-                                                <span className="hdp-star-picker-label">Votre note :</span>
-                                                <div className="hdp-star-picker-stars">
-                                                    {[1,2,3,4,5].map(s => (
-                                                        <button key={s} type="button"
-                                                            className={`hdp-star-btn ${s <= (hoverRating || newReview.rating) ? 'hdp-star-btn--active' : ''}`}
-                                                            onMouseEnter={() => setHoverRating(s)}
-                                                            onMouseLeave={() => setHoverRating(0)}
-                                                            onClick={() => setNewReview(r => ({ ...r, rating: s }))}
-                                                        >
-                                                            <i className="bi bi-star-fill"></i>
-                                                        </button>
-                                                    ))}
-                                                </div>
-                                            </div>
-                                            <textarea className="hdp-reviews-textarea" rows={4}
-                                                placeholder="Partagez votre expérience avec cet hébergement..."
-                                                value={newReview.comment}
-                                                onChange={e => setNewReview(r => ({ ...r, comment: e.target.value }))}
-                                            />
-                                            <button type="submit" className="hdp-reviews-submit-btn" disabled={submittingReview}>
-                                                {submittingReview
-                                                    ? <><i className="bi bi-arrow-repeat hdp-spin"></i> Envoi…</>
-                                                    : <><i className="bi bi-send-fill"></i> Publier l'avis</>}
-                                            </button>
-                                        </form>
-                                    ) : (
-                                        <div className="hdp-reviews-login-prompt">
-                                            <i className="bi bi-lock-fill"></i>
-                                            <p>
-                                                <Link to="/auth/signin" className="hdp-reviews-login-link">Connectez-vous</Link>
-                                                {" "}pour laisser un avis.
-                                            </p>
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* ── Sidebar ── */}
-                        <div className="hdp-sidebar">
-
-                            {/* Carte réservation principale */}
-                            <BookingForm service={homeDetails} />
-
-                            {/* 2ÈME CARTE SIDEBAR — Infos rapides sur le bien */}
-                            <div className="hdp-sidebar-info-card">
-                                <h4 className="hdp-sidebar-info-title">
-                                    <i className="bi bi-info-circle-fill"></i>
-                                    Infos rapides
-                                </h4>
-                                <ul className="hdp-sidebar-info-list">
-                                    <li className="hdp-sidebar-info-item">
-                                        <span className="hdp-sidebar-info-icon hdp-fi--blue">
-                                            <i className="bi bi-house-door-fill"></i>
-                                        </span>
-                                        <span className="hdp-sidebar-info-label">Type</span>
-                                        <span className="hdp-sidebar-info-val">{translateType(homeDetails.type)}</span>
-                                    </li>
-                                    <li className="hdp-sidebar-info-item">
-                                        <span className="hdp-sidebar-info-icon hdp-fi--teal">
-                                            <i className="bi bi-geo-alt-fill"></i>
-                                        </span>
-                                        <span className="hdp-sidebar-info-label">Localisation</span>
-                                        <span className="hdp-sidebar-info-val">{homeDetails.localisation}</span>
-                                    </li>
-                                    {/* Tarif avec affichage jour ET mois si applicable */}
-                                    {homeDetails.rental_type === 'both' ? (
-                                        <>
-                                            <li className="hdp-sidebar-info-item">
-                                                <span className="hdp-sidebar-info-icon hdp-fi--gold">
-                                                    <i className="bi bi-sun-fill"></i>
-                                                </span>
-                                                <span className="hdp-sidebar-info-label">Tarif / jour</span>
-                                                <span className="hdp-sidebar-info-val hdp-sidebar-info-val--price">
-                                                    {parseFloat(homeDetails.price_per_day).toFixed(0)} DT
-                                                </span>
-                                            </li>
-                                            <li className="hdp-sidebar-info-item">
-                                                <span className="hdp-sidebar-info-icon hdp-fi--teal">
-                                                    <i className="bi bi-calendar-month-fill"></i>
-                                                </span>
-                                                <span className="hdp-sidebar-info-label">Tarif / mois</span>
-                                                <span className="hdp-sidebar-info-val hdp-sidebar-info-val--price">
-                                                    {parseFloat(homeDetails.price_per_month).toFixed(0)} DT
-                                                </span>
-                                            </li>
-                                        </>
-                                    ) : (
-                                        <li className="hdp-sidebar-info-item">
-                                            <span className="hdp-sidebar-info-icon hdp-fi--gold">
-                                                <i className="bi bi-cash-coin"></i>
-                                            </span>
-                                            <span className="hdp-sidebar-info-label">Tarif</span>
-                                            <span className="hdp-sidebar-info-val hdp-sidebar-info-val--price">
-                                                {homeDetails.rental_type === 'daily'
-                                                    ? `${parseFloat(homeDetails.price_per_day).toFixed(0)} DT/jour`
-                                                    : `${parseFloat(homeDetails.price_per_month || homeDetails.price_per_day || 0).toFixed(0)} DT/mois`}
-                                            </span>
-                                        </li>
-                                    )}
-                                    <li className="hdp-sidebar-info-item">
-                                        <span className={`hdp-sidebar-info-icon ${homeDetails.availability === 'available' ? 'hdp-fi--green' : 'hdp-fi--amber'}`}>
-                                            <i className={`bi ${homeDetails.availability === 'available' ? 'bi-check-circle-fill' : 'bi-lock-fill'}`}></i>
-                                        </span>
-                                        <span className="hdp-sidebar-info-label">Disponibilité</span>
-                                        <span className={`hdp-sidebar-info-val ${homeDetails.availability === 'available' ? 'hdp-available' : 'hdp-reserved'}`}>
-                                            {homeDetails.availability === 'available' ? 'Disponible'
-                                                : reservedDateStr ? `Dès le ${reservedDateStr}` : 'Réservé'}
-                                        </span>
-                                    </li>
-                                    {homeDetails.rooms && (
-                                        <li className="hdp-sidebar-info-item">
-                                            <span className="hdp-sidebar-info-icon hdp-fi--blue">
-                                                <i className="bi bi-door-open-fill"></i>
-                                            </span>
-                                            <span className="hdp-sidebar-info-label">Chambres</span>
-                                            <span className="hdp-sidebar-info-val">{homeDetails.rooms}</span>
-                                        </li>
-                                    )}
-                                    {homeDetails.surface && (
-                                        <li className="hdp-sidebar-info-item">
-                                            <span className="hdp-sidebar-info-icon hdp-fi--teal">
-                                                <i className="bi bi-arrows-angle-expand"></i>
-                                            </span>
-                                            <span className="hdp-sidebar-info-label">Superficie</span>
-                                            <span className="hdp-sidebar-info-val">{homeDetails.surface} m²</span>
-                                        </li>
-                                    )}
-                                    {homeDetails.bathrooms && (
-                                        <li className="hdp-sidebar-info-item">
-                                            <span className="hdp-sidebar-info-icon hdp-fi--blue">
-                                                <i className="bi bi-droplet-fill"></i>
-                                            </span>
-                                            <span className="hdp-sidebar-info-label">Salles de bain</span>
-                                            <span className="hdp-sidebar-info-val">{homeDetails.bathrooms}</span>
-                                        </li>
-                                    )}
-                                    {homeDetails.capacity && (
-                                        <li className="hdp-sidebar-info-item">
-                                            <span className="hdp-sidebar-info-icon hdp-fi--purple">
-                                                <i className="bi bi-people-fill"></i>
-                                            </span>
-                                            <span className="hdp-sidebar-info-label">Capacité</span>
-                                            <span className="hdp-sidebar-info-val">{homeDetails.capacity} pers.</span>
-                                        </li>
-                                    )}
-                                    {(homeDetails.images?.length ?? 0) > 0 && (
-                                        <li className="hdp-sidebar-info-item">
-                                            <span className="hdp-sidebar-info-icon hdp-fi--purple">
-                                                <i className="bi bi-images"></i>
-                                            </span>
-                                            <span className="hdp-sidebar-info-label">Photos</span>
-                                            <span className="hdp-sidebar-info-val">{homeDetails.images.length} photo{homeDetails.images.length > 1 ? 's' : ''}</span>
-                                        </li>
-                                    )}
-                                    <li className="hdp-sidebar-info-item">
-                                        <span className="hdp-sidebar-info-icon hdp-fi--slate">
-                                            <i className="bi bi-hash"></i>
-                                        </span>
-                                        <span className="hdp-sidebar-info-label">Référence</span>
-                                        <span className="hdp-sidebar-info-val">TL-{String(homeDetails.id || '').padStart(4, '0')}</span>
-                                    </li>
-                                </ul>
-                            </div>
-
-                        </div>
-                        {/* end sidebar */}
-
-                    </div>
-                </div>
-
-            </div>
-            {/* end hdp-page */}
-
-            {/* Lightbox */}
-            {lightbox.open && (() => {
-                const imgs = homeDetails.images ?? [];
-                const total = imgs.length;
-                return (
-                    <div className="hdp-lightbox" onClick={closeLightbox}>
-                        <button className="hdp-lb-close" onClick={closeLightbox}><i className="bi bi-x-lg"></i></button>
-                        <button className="hdp-lb-prev" onClick={e => { e.stopPropagation(); prevImg(total); }}><i className="bi bi-chevron-left"></i></button>
-                        <div className="hdp-lb-img-wrap" onClick={e => e.stopPropagation()}>
-                            <img src={`${fileUrl}uploads/services/large/${imgs[lightbox.index].name}`}
-                                alt={`Photo ${lightbox.index + 1}`}
-                                onError={e => { e.target.src = 'https://placehold.co/1200x800/0A3D62/ffffff?text=Photo'; }} />
-                            <div className="hdp-lb-counter">{lightbox.index + 1} / {total}</div>
-                        </div>
-                        <button className="hdp-lb-next" onClick={e => { e.stopPropagation(); nextImg(total); }}><i className="bi bi-chevron-right"></i></button>
-                        {total > 1 && (
-                            <div className="hdp-lb-thumbs" onClick={e => e.stopPropagation()}>
-                                {imgs.map((img, i) => (
-                                    <div key={img.id}
-                                        className={`hdp-lb-thumb${i === lightbox.index ? ' hdp-lb-thumb--active' : ''}`}
-                                        onClick={() => setLightbox(lb => ({ ...lb, index: i }))}
-                                    >
-                                        <img src={`${fileUrl}uploads/services/small/${img.name}`} alt={`Miniature ${i + 1}`}
-                                            onError={e => { e.target.src = 'https://placehold.co/100x70/0A3D62/ffffff?text=P'; }} />
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                    </div>
-                );
-            })()}
-            <SuggestedProperties serviceId={params.id} currentPath="/home" />
-
-            <SponsorsBar />
-            
-            <Footer />
-        </>
+      <span className="hdp-badge hdp-badge-available">
+        <i className="bi bi-check-circle-fill" /> Disponible
+      </span>
     );
+  }
+  return (
+    <span className="hdp-badge hdp-badge-reserved">
+      {isReserved ? (fromStr ? `📅 Dès le ${fromStr}` : "🔒 Réservé") : "✗ Indisponible"}
+    </span>
+  );
+};
+
+const TypeBadge = ({ type }) => {
+  const map = { apartment: "Appartement", house: "Maison", villa: "Villa" };
+  return <span className="hdp-badge hdp-badge-type">{map[type] || type}</span>;
+};
+
+/* ─────────────────────────────────────────────
+   GALLERY
+───────────────────────────────────────────── */
+const Gallery = ({ imgs, title, homeDetails, onOpen }) => {
+  const count = imgs.length;
+  const Badges = () => (
+    <div className="hdp-hero-badges">
+      <TypeBadge type={homeDetails.type} />
+      <AvailBadge homeDetails={homeDetails} />
+    </div>
+  );
+  const imgSrc = (name) => `${fileUrl}uploads/services/large/${name}`;
+  const fallback = (e) => { e.target.src = "https://placehold.co/800x600/0A3D62/ffffff?text=Photo"; };
+
+  if (count === 0) return (
+    <div className="hdp-hero-image">
+      <div className="hdp-hero-placeholder"><i className="bi bi-image" /></div>
+      <Badges />
+    </div>
+  );
+  if (count === 1) return (
+    <div className="hdp-hero-image">
+      <img className="hdp-hero-img" src={imgSrc(imgs[0].name)} alt={title}
+        onClick={() => onOpen(0)} style={{ cursor: "pointer" }} onError={fallback} />
+      <Badges />
+    </div>
+  );
+  if (count <= 3) return (
+    <div className={`hdp-gallery-row hdp-gallery-${count}`}>
+      {imgs.map((img, i) => (
+        <div key={img.id} className="hdp-gallery-cell" onClick={() => onOpen(i)}>
+          <img src={imgSrc(img.name)} alt={`Photo ${i + 1}`} onError={fallback} />
+        </div>
+      ))}
+      <Badges />
+    </div>
+  );
+  return (
+    <div className="hdp-gallery-airbnb">
+      <div className="hdp-gallery-main" onClick={() => onOpen(0)}>
+        <img src={imgSrc(imgs[0].name)} alt="Photo principale" onError={fallback} />
+      </div>
+      <div className="hdp-gallery-grid">
+        {imgs.slice(1, 5).map((img, i) => (
+          <div key={img.id} className="hdp-gallery-cell" onClick={() => onOpen(i + 1)}>
+            <img src={imgSrc(img.name)} alt={`Photo ${i + 2}`} onError={fallback} />
+            {i === 3 && count > 5 && (
+              <div className="hdp-gallery-more">+{count - 5} photos</div>
+            )}
+          </div>
+        ))}
+      </div>
+      <Badges />
+      <button className="hdp-gallery-all-btn" onClick={() => onOpen(0)}>
+        <i className="bi bi-camera" /> Voir toutes les photos ({count})
+      </button>
+    </div>
+  );
+};
+
+/* ─────────────────────────────────────────────
+   LIGHTBOX
+───────────────────────────────────────────── */
+const Lightbox = ({ imgs, index, onClose, onPrev, onNext, onThumb }) => {
+  const total = imgs.length;
+  const imgSrc = (name, size = "large") =>
+    `${fileUrl}uploads/services/${size}/${name}`;
+
+  return (
+    <div className="hdp-lightbox" onClick={onClose}>
+      <button className="hdp-lb-close" onClick={onClose}><i className="bi bi-x-lg" /></button>
+      <button className="hdp-lb-prev" onClick={(e) => { e.stopPropagation(); onPrev(); }}>
+        <i className="bi bi-chevron-left" />
+      </button>
+      <div className="hdp-lb-img-wrap" onClick={(e) => e.stopPropagation()}>
+        <img
+          src={imgSrc(imgs[index].name)}
+          alt={`Photo ${index + 1}`}
+          onError={(e) => { e.target.src = "https://placehold.co/1200x800/0A3D62/ffffff?text=Photo"; }}
+        />
+        <div className="hdp-lb-counter">{index + 1} / {total}</div>
+      </div>
+      <button className="hdp-lb-next" onClick={(e) => { e.stopPropagation(); onNext(); }}>
+        <i className="bi bi-chevron-right" />
+      </button>
+      {total > 1 && (
+        <div className="hdp-lb-thumbs" onClick={(e) => e.stopPropagation()}>
+          {imgs.map((img, i) => (
+            <div
+              key={img.id}
+              className={`hdp-lb-thumb${i === index ? " hdp-lb-thumb--active" : ""}`}
+              onClick={() => onThumb(i)}
+            >
+              <img src={imgSrc(img.name, "small")} alt={`Miniature ${i + 1}`}
+                onError={(e) => { e.target.src = "https://placehold.co/100x70/0A3D62/ffffff?text=P"; }} />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+/* ─────────────────────────────────────────────
+   QUICK STATS BAR
+───────────────────────────────────────────── */
+const QuickStats = ({ homeDetails }) => {
+  const rt = homeDetails.rental_type;
+  const ppd = parseFloat(homeDetails.price_per_day || 0);
+  const ppm = parseFloat(homeDetails.price_per_month || 0);
+  const isAvail = homeDetails.availability === "available";
+  const from = homeDetails.end_date || homeDetails.reserved_until || null;
+  const fromStr = from
+    ? new Date(from).toLocaleDateString("fr-TN", { day: "2-digit", month: "long", year: "numeric" })
+    : null;
+
+  return (
+    <div className="hdp-quick-stats">
+      <div className="hdp-qs-inner">
+        <div className="hdp-qs-item">
+          <span className="hdp-qs-icon"><i className="bi bi-house-door-fill" /></span>
+          <div>
+            <span className="hdp-qs-label">Type</span>
+            <span className="hdp-qs-val">
+              {{ apartment: "Appartement", house: "Maison", villa: "Villa" }[homeDetails.type] || homeDetails.type}
+            </span>
+          </div>
+        </div>
+        <div className="hdp-qs-divider" />
+        <div className="hdp-qs-item">
+          <span className="hdp-qs-icon"><i className="bi bi-geo-alt-fill" /></span>
+          <div>
+            <span className="hdp-qs-label">Localisation</span>
+            <span className="hdp-qs-val">{homeDetails.localisation}</span>
+          </div>
+        </div>
+        <div className="hdp-qs-divider" />
+        <div className="hdp-qs-item">
+          <span className="hdp-qs-icon hdp-qs-icon--price"><i className="bi bi-cash-coin" /></span>
+          <div>
+            <span className="hdp-qs-label">Tarif</span>
+            {rt === "both" ? (
+              <div className="hdp-qs-price-stack">
+                <span className="hdp-qs-val hdp-qs-val--price">
+                  {ppd.toFixed(0)} DT<span className="hdp-qs-period">/jour</span>
+                </span>
+                <span className="hdp-qs-val hdp-qs-val--secondary">
+                  {ppm.toFixed(0)} DT<span className="hdp-qs-period">/mois</span>
+                </span>
+              </div>
+            ) : (
+              <span className="hdp-qs-val hdp-qs-val--price">
+                {rt === "daily" ? ppd.toFixed(0) : (ppm || ppd).toFixed(0)} DT
+                <span className="hdp-qs-period">/{rt === "daily" ? "jour" : "mois"}</span>
+              </span>
+            )}
+          </div>
+        </div>
+        <div className="hdp-qs-divider" />
+        <div className="hdp-qs-item">
+          <span className={`hdp-qs-icon ${isAvail ? "hdp-qs-icon--green" : "hdp-qs-icon--amber"}`}>
+            <i className={`bi ${isAvail ? "bi-check-circle-fill" : "bi-lock-fill"}`} />
+          </span>
+          <div>
+            <span className="hdp-qs-label">Statut</span>
+            <span className={`hdp-qs-val ${isAvail ? "hdp-qs-val--green" : "hdp-qs-val--amber"}`}>
+              {isAvail ? "Disponible" : fromStr ? `Dès le ${fromStr}` : "Réservé"}
+            </span>
+          </div>
+        </div>
+        {(homeDetails.images?.length ?? 0) > 0 && (
+          <>
+            <div className="hdp-qs-divider" />
+            <div className="hdp-qs-item">
+              <span className="hdp-qs-icon"><i className="bi bi-images" /></span>
+              <div>
+                <span className="hdp-qs-label">Photos</span>
+                <span className="hdp-qs-val">
+                  {homeDetails.images.length} photo{homeDetails.images.length > 1 ? "s" : ""}
+                </span>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+};
+
+/* ─────────────────────────────────────────────
+   SIDEBAR INFO CARD
+───────────────────────────────────────────── */
+const SidebarInfoCard = ({ homeDetails }) => {
+  const rt = homeDetails.rental_type;
+  const ppd = parseFloat(homeDetails.price_per_day || 0);
+  const ppm = parseFloat(homeDetails.price_per_month || 0);
+  const isAvail = homeDetails.availability === "available";
+  const from = homeDetails.end_date || homeDetails.reserved_until || null;
+  const fromStr = from
+    ? new Date(from).toLocaleDateString("fr-TN", { day: "2-digit", month: "long", year: "numeric" })
+    : null;
+  const typeLabel = { apartment: "Appartement", house: "Maison", villa: "Villa" }[homeDetails.type] || homeDetails.type;
+
+  return (
+    <div className="hdp-sidebar-info-card">
+      <h4 className="hdp-sidebar-info-title">
+        <i className="bi bi-info-circle-fill" /> Infos rapides
+      </h4>
+      <ul className="hdp-sidebar-info-list">
+        {[
+          { icon: "bi-house-door-fill", cls: "hdp-fi--blue", label: "Type", val: typeLabel },
+          { icon: "bi-geo-alt-fill", cls: "hdp-fi--teal", label: "Localisation", val: homeDetails.localisation },
+        ].map((item) => (
+          <li key={item.label} className="hdp-sidebar-info-item">
+            <span className={`hdp-sidebar-info-icon ${item.cls}`}>
+              <i className={`bi ${item.icon}`} />
+            </span>
+            <span className="hdp-sidebar-info-label">{item.label}</span>
+            <span className="hdp-sidebar-info-val">{item.val}</span>
+          </li>
+        ))}
+
+        {rt === "both" ? (
+          <>
+            <li className="hdp-sidebar-info-item">
+              <span className="hdp-sidebar-info-icon hdp-fi--gold"><i className="bi bi-sun-fill" /></span>
+              <span className="hdp-sidebar-info-label">Tarif / jour</span>
+              <span className="hdp-sidebar-info-val hdp-sidebar-info-val--price">{ppd.toFixed(0)} DT</span>
+            </li>
+            <li className="hdp-sidebar-info-item">
+              <span className="hdp-sidebar-info-icon hdp-fi--teal"><i className="bi bi-calendar-month-fill" /></span>
+              <span className="hdp-sidebar-info-label">Tarif / mois</span>
+              <span className="hdp-sidebar-info-val hdp-sidebar-info-val--price">{ppm.toFixed(0)} DT</span>
+            </li>
+          </>
+        ) : (
+          <li className="hdp-sidebar-info-item">
+            <span className="hdp-sidebar-info-icon hdp-fi--gold"><i className="bi bi-cash-coin" /></span>
+            <span className="hdp-sidebar-info-label">Tarif</span>
+            <span className="hdp-sidebar-info-val hdp-sidebar-info-val--price">
+              {rt === "daily" ? `${ppd.toFixed(0)} DT/jour` : `${(ppm || ppd).toFixed(0)} DT/mois`}
+            </span>
+          </li>
+        )}
+
+        <li className="hdp-sidebar-info-item">
+          <span className={`hdp-sidebar-info-icon ${isAvail ? "hdp-fi--green" : "hdp-fi--amber"}`}>
+            <i className={`bi ${isAvail ? "bi-check-circle-fill" : "bi-lock-fill"}`} />
+          </span>
+          <span className="hdp-sidebar-info-label">Disponibilité</span>
+          <span className={`hdp-sidebar-info-val ${isAvail ? "hdp-available" : "hdp-reserved"}`}>
+            {isAvail ? "Disponible" : fromStr ? `Dès le ${fromStr}` : "Réservé"}
+          </span>
+        </li>
+
+        {[
+          homeDetails.rooms && { icon: "bi-door-open-fill", cls: "hdp-fi--blue", label: "Chambres", val: homeDetails.rooms },
+          homeDetails.surface && { icon: "bi-arrows-angle-expand", cls: "hdp-fi--teal", label: "Superficie", val: `${homeDetails.surface} m²` },
+          homeDetails.bathrooms && { icon: "bi-droplet-fill", cls: "hdp-fi--blue", label: "Salles de bain", val: homeDetails.bathrooms },
+          homeDetails.capacity && { icon: "bi-people-fill", cls: "hdp-fi--purple", label: "Capacité", val: `${homeDetails.capacity} pers.` },
+          (homeDetails.images?.length > 0) && { icon: "bi-images", cls: "hdp-fi--purple", label: "Photos", val: `${homeDetails.images.length} photo${homeDetails.images.length > 1 ? "s" : ""}` },
+        ].filter(Boolean).map((item) => (
+          <li key={item.label} className="hdp-sidebar-info-item">
+            <span className={`hdp-sidebar-info-icon ${item.cls}`}><i className={`bi ${item.icon}`} /></span>
+            <span className="hdp-sidebar-info-label">{item.label}</span>
+            <span className="hdp-sidebar-info-val">{item.val}</span>
+          </li>
+        ))}
+
+        <li className="hdp-sidebar-info-item">
+          <span className="hdp-sidebar-info-icon hdp-fi--slate"><i className="bi bi-hash" /></span>
+          <span className="hdp-sidebar-info-label">Référence</span>
+          <span className="hdp-sidebar-info-val">TL-{String(homeDetails.id || "").padStart(4, "0")}</span>
+        </li>
+      </ul>
+    </div>
+  );
+};
+
+/* ─────────────────────────────────────────────
+   MAIN COMPONENT
+───────────────────────────────────────────── */
+const HomeDetails = () => {
+  const { id } = useParams();
+  const { user } = useContext(Authcontext) || {};
+  const [homeDetails, setHomeDetails] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [lightbox, setLightbox] = useState({ open: false, index: 0 });
+
+  /* Reviews */
+  const [reviews, setReviews] = useState([]);
+  const [reviewsLoading, setReviewsLoading] = useState(true);
+  const [newReview, setNewReview] = useState({ rating: 0, comment: "" });
+  const [hoverRating, setHoverRating] = useState(0);
+  const [submittingReview, setSubmittingReview] = useState(false);
+
+  /* Fetch service */
+  useEffect(() => {
+    (async () => {
+      try {
+        setLoading(true);
+        const res = await fetch(`${apiUrl}service-detail/${id}`);
+        if (!res.ok) throw new Error();
+        const result = await res.json();
+        setHomeDetails(result.status === true ? result.data : null);
+        if (!result.status) setError("Introuvable");
+      } catch { setError("Erreur"); }
+      finally { setLoading(false); }
+    })();
+  }, [id]);
+
+  /* Fetch reviews */
+  const fetchReviews = async () => {
+    try {
+      setReviewsLoading(true);
+      const res = await fetch(`${apiUrl}services/${id}/reviews`);
+      const data = await res.json();
+      const list = data.reviews?.data ?? data.data ?? [];
+      setReviews(Array.isArray(list) ? list : []);
+    } catch { setReviews([]); }
+    finally { setReviewsLoading(false); }
+  };
+  useEffect(() => { fetchReviews(); }, [id]);
+
+  /* Submit review */
+  const handleSubmitReview = async (e) => {
+    e.preventDefault();
+    if (!newReview.rating) { toast.warning("Veuillez sélectionner une note."); return; }
+    if (!newReview.comment.trim()) { toast.warning("Veuillez écrire un commentaire."); return; }
+    setSubmittingReview(true);
+    try {
+      const res = await fetch(`${apiUrl}reviews`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+          Authorization: "Bearer " + token(),
+        },
+        body: JSON.stringify({
+          service_id: id,
+          rating: newReview.rating,
+          comment: newReview.comment,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Erreur");
+      toast.success("✅ Avis publié avec succès !");
+      setNewReview({ rating: 0, comment: "" });
+      fetchReviews();
+    } catch (err) { toast.error(err.message || "Une erreur est survenue."); }
+    finally { setSubmittingReview(false); }
+  };
+
+  /* Lightbox helpers */
+  const imgs = homeDetails?.images ?? [];
+  const openLightbox = (i) => setLightbox({ open: true, index: i });
+  const closeLightbox = () => setLightbox({ open: false, index: 0 });
+  const prevImg = () => setLightbox((lb) => ({ ...lb, index: (lb.index - 1 + imgs.length) % imgs.length }));
+  const nextImg = () => setLightbox((lb) => ({ ...lb, index: (lb.index + 1) % imgs.length }));
+
+  /* Avg rating */
+  const avgRating = reviews.length
+    ? (reviews.reduce((s, r) => s + (r.rating || 0), 0) / reviews.length).toFixed(1)
+    : null;
+
+  /* ── Loading ── */
+  if (loading) return (
+    <>
+      <Header />
+      <div className="hdp-loading">
+        <div className="hdp-skeleton-hero" />
+        <div className="container">
+          <div className="hdp-layout">
+            <div className="hdp-main">
+              <div className="hdp-skeleton-block hdp-skeleton-title" />
+              <div className="hdp-skeleton-block hdp-skeleton-text" />
+              <div className="hdp-skeleton-block hdp-skeleton-text hdp-skeleton-short" />
+            </div>
+            <div className="hdp-sidebar">
+              <div className="hdp-skeleton-block hdp-skeleton-card" />
+            </div>
+          </div>
+        </div>
+      </div>
+      <SponsorsBar /><Footer />
+    </>
+  );
+
+  /* ── Error ── */
+  if (error || !homeDetails) return (
+    <>
+      <Header />
+      <div className="hdp-error-state">
+        <div className="hdp-error-icon"><i className="bi bi-house-x" /></div>
+        <h2>Hébergement introuvable</h2>
+        <p>L'hébergement que vous recherchez n'existe pas ou a été supprimé.</p>
+        <Link to="/homes" className="hdp-back-btn">
+          <i className="bi bi-arrow-left" /> Retour aux hébergements
+        </Link>
+      </div>
+      <SponsorsBar /><Footer />
+    </>
+  );
+
+  /* Host info */
+  const host = homeDetails.user || homeDetails.partner || null;
+  const hostName = host?.name || "TuniLoc";
+  const isPartner = !!host && host.role !== "admin";
+  const hostRole = isPartner ? "Partenaire certifié" : "Équipe TuniLoc";
+
+  return (
+    <>
+      <Header />
+      <div className="hdp-page">
+
+        {/* Breadcrumb */}
+        <div className="hdp-breadcrumb">
+          <div className="container">
+            <Link to="/homes" className="hdp-back-link">
+              <i className="bi bi-arrow-left" /> Retour
+            </Link>
+            <span className="hdp-bc-sep">/</span>
+            <span className="hdp-bc-current">{homeDetails.title}</span>
+          </div>
+        </div>
+
+        {/* Gallery */}
+        <div className="hdp-gallery-wrap">
+          <Gallery
+            imgs={imgs} title={homeDetails.title}
+            homeDetails={homeDetails} onOpen={openLightbox}
+          />
+        </div>
+
+        {/* Quick stats */}
+        <QuickStats homeDetails={homeDetails} />
+
+        {/* Layout */}
+        <div className="container">
+          <div className="hdp-layout">
+
+            {/* ── Main ── */}
+            <div className="hdp-main">
+
+              {/* Info card */}
+              <div className="hdp-info-card">
+                <div className="hdp-title-row">
+                  <h1 className="hdp-property-title">{homeDetails.title}</h1>
+                  <p className="hdp-location">
+                    <i className="bi bi-geo-alt-fill" /> {homeDetails.localisation}
+                  </p>
+                </div>
+
+                {homeDetails.short_description && (
+                  <div className="hdp-short-desc">
+                    <p>{homeDetails.short_description}</p>
+                  </div>
+                )}
+
+                {homeDetails.full_description && (
+                  <div className="hdp-section">
+                    <h3 className="hdp-section-title">
+                      <span className="hdp-section-icon"><i className="bi bi-text-paragraph" /></span>
+                      Description complète
+                    </h3>
+                    <div className="hdp-desc-content"
+                      dangerouslySetInnerHTML={{ __html: homeDetails.full_description }} />
+                  </div>
+                )}
+
+                {homeDetails.amenities?.length > 0 && (
+                  <AmenitiesSection amenities={homeDetails.amenities} />
+                )}
+              </div>
+
+              {/* Host card */}
+              <div className="hdp-host-card">
+                <h3 className="hdp-section-title">
+                  <span className="hdp-section-icon"><i className="bi bi-person-badge-fill" /></span>
+                  Publié par
+                </h3>
+                <div className="hdp-host-inner">
+                  <div className="hdp-host-avatar">{hostName[0]?.toUpperCase()}</div>
+                  <div className="hdp-host-info">
+                    <p className="hdp-host-name">{hostName}</p>
+                    <p className="hdp-host-role">
+                      <i className={`bi ${isPartner ? "bi-patch-check-fill" : "bi-shield-fill-check"}`} />
+                      {hostRole}
+                    </p>
+                  </div>
+                  {avgRating && (
+                    <div style={{ textAlign: "center", padding: "8px 16px", background: "var(--hdp-bg)", borderRadius: 10 }}>
+                      <div style={{ fontSize: "0.9rem", fontWeight: 800, color: "var(--hdp-text)" }}>⭐ {avgRating}</div>
+                      <div style={{ fontSize: "0.68rem", color: "var(--hdp-muted)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+                        {reviews.length} avis
+                      </div>
+                    </div>
+                  )}
+                </div>
+                <div className="hdp-host-features">
+                  {[
+                    { icon: "bi-shield-check", label: "Identité vérifiée" },
+                    { icon: "bi-star-fill", label: "Hôte de confiance" },
+                    { icon: "bi-clock-fill", label: "Répond rapidement" },
+                  ].map((f) => (
+                    <div key={f.label} className="hdp-host-feat">
+                      <i className={`bi ${f.icon}`} /> <span>{f.label}</span>
+                    </div>
+                  ))}
+                </div>
+                {isPartner && host?.id && (
+                  <div className="hdp-host-profile-btn-wrap">
+                    <Link to={`/partner/${host.id}`} className="hdp-host-profile-btn">
+                      <i className="bi bi-person-circle" /> Voir le profil
+                      <i className="bi bi-arrow-right" />
+                    </Link>
+                  </div>
+                )}
+              </div>
+
+              {/* Reviews */}
+              <div className="hdp-reviews-card" id="reviews">
+                <h3 className="hdp-section-title hdp-reviews-heading">
+                  <span className="hdp-section-icon"><i className="bi bi-star-fill" /></span>
+                  Avis &amp; Commentaires
+                  {!reviewsLoading && (
+                    <span className="hdp-reviews-count">{reviews.length} avis</span>
+                  )}
+                </h3>
+
+                {/* Average */}
+                {!reviewsLoading && reviews.length > 0 && (
+                  <div className="hdp-reviews-summary">
+                    <div className="hdp-reviews-avg-score">{avgRating}</div>
+                    <div className="hdp-reviews-avg-right">
+                      <StarDisplay rating={Math.round(parseFloat(avgRating))} size="0.95rem" />
+                      <p className="hdp-reviews-avg-label">
+                        Note moyenne sur {reviews.length} avis
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* List */}
+                {reviewsLoading ? (
+                  <div className="hdp-reviews-loading">
+                    {[1, 2].map((i) => (
+                      <div key={i} className="hdp-review-skeleton">
+                        <div className="hdp-skeleton-block" style={{ width: 44, height: 44, borderRadius: "50%", flexShrink: 0 }} />
+                        <div style={{ flex: 1 }}>
+                          <div className="hdp-skeleton-block" style={{ height: 14, width: "40%", marginBottom: 8 }} />
+                          <div className="hdp-skeleton-block" style={{ height: 12, width: "80%" }} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : reviews.length === 0 ? (
+                  <div className="hdp-reviews-empty">
+                    <i className="bi bi-chat-square-text" />
+                    <p>Aucun avis pour le moment. Soyez le premier !</p>
+                  </div>
+                ) : (
+                  <div className="hdp-reviews-list">
+                    {reviews.map((review, idx) => (
+                      <div key={review.id ?? idx} className="hdp-review-item">
+                        <div className="hdp-review-avatar">
+                          {(review.user?.name || review.user_name || "?")[0].toUpperCase()}
+                        </div>
+                        <div className="hdp-review-body">
+                          <div className="hdp-review-meta">
+                            <span className="hdp-review-name">
+                              {review.user?.name || review.user_name || "Utilisateur"}
+                            </span>
+                            {review.user?.member_since && (
+                              <span className="hdp-review-member">
+                                · Membre depuis {review.user.member_since}
+                              </span>
+                            )}
+                            <span className="hdp-review-date">
+                              {review.created_at
+                                ? new Date(review.created_at).toLocaleDateString("fr-FR", {
+                                    day: "2-digit", month: "long", year: "numeric",
+                                  })
+                                : ""}
+                            </span>
+                          </div>
+                          <StarDisplay rating={review.rating} />
+                          <p className="hdp-review-text">{review.comment}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Form */}
+                <div className="hdp-reviews-form-wrap">
+                  {user ? (
+                    <form className="hdp-reviews-form" onSubmit={handleSubmitReview}>
+                      <h4 className="hdp-reviews-form-title">Laisser un avis</h4>
+                      <div className="hdp-star-picker">
+                        <span className="hdp-star-picker-label">Votre note :</span>
+                        <div className="hdp-star-picker-stars">
+                          {[1, 2, 3, 4, 5].map((s) => (
+                            <button key={s} type="button"
+                              className={`hdp-star-btn ${s <= (hoverRating || newReview.rating) ? "hdp-star-btn--active" : ""}`}
+                              onMouseEnter={() => setHoverRating(s)}
+                              onMouseLeave={() => setHoverRating(0)}
+                              onClick={() => setNewReview((r) => ({ ...r, rating: s }))}
+                            >
+                              <i className="bi bi-star-fill" />
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <textarea
+                        className="hdp-reviews-textarea"
+                        rows={4}
+                        placeholder="Partagez votre expérience avec cet hébergement..."
+                        value={newReview.comment}
+                        onChange={(e) => setNewReview((r) => ({ ...r, comment: e.target.value }))}
+                      />
+                      <button type="submit" className="hdp-reviews-submit-btn" disabled={submittingReview}>
+                        {submittingReview
+                          ? <><i className="bi bi-arrow-repeat hdp-spin" /> Envoi…</>
+                          : <><i className="bi bi-send-fill" /> Publier l'avis</>}
+                      </button>
+                    </form>
+                  ) : (
+                    <div className="hdp-reviews-login-prompt">
+                      <i className="bi bi-lock-fill" />
+                      <p>
+                        <Link to="/auth/signin" className="hdp-reviews-login-link">Connectez-vous</Link>
+                        {" "}pour laisser un avis.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+            {/* end main */}
+
+            {/* ── Sidebar ── */}
+            <div className="hdp-sidebar">
+              <div className="hdp-booking-card-wrap">
+                <BookingForm service={homeDetails} />
+              </div>
+              <SidebarInfoCard homeDetails={homeDetails} />
+            </div>
+
+          </div>
+        </div>
+
+        {/* Lightbox */}
+        {lightbox.open && imgs.length > 0 && (
+          <Lightbox
+            imgs={imgs}
+            index={lightbox.index}
+            onClose={closeLightbox}
+            onPrev={prevImg}
+            onNext={nextImg}
+            onThumb={(i) => setLightbox((lb) => ({ ...lb, index: i }))}
+          />
+        )}
+
+        <SuggestedProperties serviceId={id} currentPath="/home" />
+      </div>
+
+      <SponsorsBar />
+      <Footer />
+    </>
+  );
 };
 
 export default HomeDetails;

@@ -98,19 +98,12 @@ const ReservationTicket = ({
     }
   };
 
-  // Empecher le scroll du body quand la modale est ouverte
-  React.useEffect(() => {
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, []);
 
   // ══════════════════════════════════════════════════════════════
   // Render
   // ══════════════════════════════════════════════════════════════
   return (
-    <div className="rkt-overlay" onClick={onCancel}>
+    <div className="rkt-overlay">
       <div className="rkt-ticket" onClick={(e) => e.stopPropagation()}>
 
         {/* Scrollable Content */}

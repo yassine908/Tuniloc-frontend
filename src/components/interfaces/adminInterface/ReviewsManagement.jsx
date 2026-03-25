@@ -150,6 +150,7 @@ const ReviewsManagement = () => {
         (review) =>
           (review.user?.name || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
           (review.service?.title || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+          (review.service?.owner?.name || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
           (review.comment || "").toLowerCase().includes(searchQuery.toLowerCase())
       )
     : reviews;
@@ -238,6 +239,7 @@ const ReviewsManagement = () => {
               <tr>
                 <th>{t("Client", "Client", "العميل")}</th>
                 <th>{t("Service", "Service", "الخدمة")}</th>
+                <th>{t("Propriétaire", "Owner", "المالك")}</th>
                 <th>{t("Note", "Rating", "التقييم")}</th>
                 <th>{t("Commentaire", "Comment", "التعليق")}</th>
                 <th>{t("Date", "Date", "التاريخ")}</th>
@@ -272,6 +274,11 @@ const ReviewsManagement = () => {
                   <td>
                     <span className="text-truncate" style={{ maxWidth: 150, display: "inline-block" }}>
                       {review.service?.title || "-"}
+                    </span>
+                  </td>
+                  <td>
+                    <span className="text-truncate" style={{ maxWidth: 120, display: "inline-block" }}>
+                      {review.service?.owner?.name || "-"}
                     </span>
                   </td>
                   <td>{renderStars(review.rating)}</td>

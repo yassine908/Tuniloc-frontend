@@ -1,318 +1,440 @@
+/* =============================================
+   SUGGESTED PROPERTIES - Modern Compact Design
+============================================= */
+
 .sp-wrap {
-  padding: 50px 0;
-  background: #f9fafb;
+  padding: 24px 0 16px;
+  background: transparent;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.sp-wrap .container {
+  box-sizing: border-box;
 }
 
 .sp-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 2rem;
+  margin-bottom: 1.25rem;
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: 0.75rem;
+}
+
+.sp-head > div {
+  max-width: 500px;
 }
 
 .sp-title {
-  font-size: 1.8rem;
-  font-weight: 700;
-  color: #1e293b;
-  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin: 0 0 2px;
+  font-family: inherit;
+  letter-spacing: -0.01em;
 }
 
 .sp-subtitle {
-  color: #64748b;
-  margin: 0.25rem 0 0;
-  font-size: 1rem;
+  color: #737373;
+  margin: 0;
+  font-size: 0.875rem;
 }
 
-.sp-more-btn,
-.sp-view-more-btn {
-  background: #3b82f6;
-  color: white;
-  border: none;
-  padding: 10px 24px;
-  border-radius: 50px;
+.sp-more-btn {
+  background: transparent;
+  color: #1a1a1a;
+  border: 1px solid #e5e5e5;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 0.8rem;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.25s;
-  display: flex;
+  transition: all 0.15s ease;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
-.sp-more-btn:hover,
-.sp-view-more-btn:hover {
-  background: #2563eb;
-  transform: translateY(-2px);
+.sp-more-btn:hover {
+  background: #fafafa;
+  border-color: #d4d4d4;
 }
 
+/* ─────────────────────────────────────────────
+   GRID LAYOUT - Compact cards
+───────────────────────────────────────────── */
 .sp-track {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 1.5rem;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  width: 100%;
+  box-sizing: border-box;
 }
 
-/* Cas spécial : exactement 2 cartes → centrées */
 .sp-track.sp-track--centered {
-  grid-template-columns: repeat(2, minmax(280px, 420px));
-  justify-content: center;
-  max-width: 920px;
-  margin: 0 auto;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 260px));
+  justify-content: start;
 }
 
+/* ─────────────────────────────────────────────
+   CARD - Compact Modern Style
+───────────────────────────────────────────── */
 .sp-card {
-  background: white;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-  transition: all 0.22s ease;
+  display: flex;
+  flex-direction: column;
   text-decoration: none;
   color: inherit;
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid #f0f0f0;
 }
 
 .sp-card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 12px 24px rgba(0,0,0,0.12);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  border-color: transparent;
 }
 
+/* ─────────────────────────────────────────────
+   IMAGE - Compact ratio
+───────────────────────────────────────────── */
 .sp-image-wrap {
   position: relative;
-  height: 180px;
+  width: 100%;
+  aspect-ratio: 16 / 10;
   overflow: hidden;
+  background: linear-gradient(135deg, #f5f5f5 0%, #ebebeb 100%);
+  isolation: isolate;
+}
+
+.sp-image-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.03) 0%, transparent 30%);
+  pointer-events: none;
+  z-index: 5;
 }
 
 .sp-image {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.4s;
+  transition: transform 0.4s ease;
 }
 
 .sp-card:hover .sp-image {
-  transform: scale(1.07);
+  transform: scale(1.03);
 }
 
+/* ─────────────────────────────────────────────
+   BADGES - Minimal & Clean
+───────────────────────────────────────────── */
 .sp-badge {
   position: absolute;
-  padding: 6px 12px;
-  border-radius: 20px;
-  font-size: 0.8rem;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.65rem;
   font-weight: 600;
+  letter-spacing: 0.02em;
+  z-index: 20;
+  text-transform: uppercase;
 }
 
 .sp-badge--status {
-  top: 12px;
-  right: 12px;
+  top: 8px;
+  right: 8px;
 }
 
 .sp-badge--best {
-  top: 12px;
-  left: 12px;
-  background: linear-gradient(135deg, #f59e0b, #d97706);
-  color: white;
+  top: 8px;
+  left: 8px;
+  background: #fff;
+  color: #1a1a1a;
   display: flex;
   align-items: center;
-  gap: 5px;
-  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
-}
-
-.sp-badge--best i {
-  font-size: 0.7rem;
+  gap: 3px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
 }
 
 .sp-badge--ok {
-  background: #10b981;
-  color: white;
+  background: rgba(255, 255, 255, 0.95);
+  color: #16a34a;
+  font-size: 0.6rem;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
 }
 
 .sp-badge--ko {
-  background: #ef4444;
-  color: white;
+  background: rgba(255, 255, 255, 0.95);
+  color: #dc2626;
+  font-size: 0.6rem;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
 }
 
+/* ─────────────────────────────────────────────
+   BODY - Compact spacing
+───────────────────────────────────────────── */
 .sp-body {
-  padding: 1.1rem;
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
 .sp-card-title {
-  font-size: 1.1rem;
-  font-weight: 600;
-  margin: 0 0 0.5rem;
-  line-height: 1.4;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #1a1a1a;
+  margin: 0;
+  line-height: 1.3;
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .sp-location {
-  color: #64748b;
-  font-size: 0.9rem;
-  margin: 0 0 0.8rem;
+  color: #737373;
+  font-size: 0.75rem;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .sp-location i {
-  margin-right: 6px;
+  display: none;
 }
 
 .sp-price {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: #0ea5e9;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-top: 4px;
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
 }
 
 .sp-price span {
   font-weight: 400;
-  font-size: 0.9rem;
-  color: #64748b;
+  font-size: 0.75rem;
+  color: #737373;
 }
 
-/* Dual price for 'both' rental type */
+/* Dual price */
 .sp-price-dual {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
 }
 
 .sp-price-row {
-  display: flex;
+  display: inline-flex;
   align-items: baseline;
-  gap: 4px;
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: #0ea5e9;
+  gap: 2px;
 }
 
 .sp-price-row span {
-  font-size: 0.75rem;
+  font-size: 0.7rem;
+  color: #737373;
   font-weight: 400;
-  color: #64748b;
 }
 
 .sp-price-row--secondary {
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: #0A3D62;
-  opacity: 0.85;
+  color: #525252;
+  font-weight: 500;
+  font-size: 0.8rem;
 }
 
 .sp-price-separator {
-  color: #cbd5e1;
-  font-weight: 300;
-  font-size: 0.9rem;
+  color: #d4d4d4;
+  font-size: 0.7rem;
 }
 
-/* Error message */
+/* ─────────────────────────────────────────────
+   ERROR STATE
+───────────────────────────────────────────── */
 .sp-wrap--error {
-  padding: 30px 0;
+  padding: 16px 0;
 }
 
 .sp-error-msg {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding: 16px 24px;
+  gap: 8px;
+  padding: 12px 20px;
   background: #fef2f2;
-  border: 1px solid #fecaca;
-  border-radius: 10px;
+  border-radius: 6px;
   color: #dc2626;
-  font-size: 0.95rem;
-  margin: 0;
-  max-width: 600px;
+  font-size: 0.85rem;
   margin: 0 auto;
+  max-width: max-content;
 }
 
-.sp-error-msg i {
-  color: #f59e0b;
-  font-size: 1.1rem;
-}
-
-/* Skeleton */
+/* ─────────────────────────────────────────────
+   SKELETON
+───────────────────────────────────────────── */
 .sp-skeleton {
-  background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%);
+  background: linear-gradient(90deg, #f5f5f5 25%, #fafafa 50%, #f5f5f5 75%);
   background-size: 200% 100%;
-  animation: loading 1.5s infinite;
+  animation: sp-loading 1.2s infinite ease-in-out;
+}
+
+.sp-card--skeleton {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #f0f0f0;
 }
 
 .sp-skeleton--image {
-  height: 180px;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+}
+
+.sp-card--skeleton .sp-body {
+  padding: 10px 12px 12px;
 }
 
 .sp-skeleton--title {
-  height: 20px;
-  width: 80%;
-  margin-bottom: 10px;
-  border-radius: 6px;
+  height: 14px;
+  width: 75%;
+  border-radius: 3px;
+  margin-bottom: 6px;
 }
 
 .sp-skeleton--text {
-  height: 14px;
-  width: 60%;
-  margin-bottom: 12px;
-  border-radius: 6px;
+  height: 12px;
+  width: 50%;
+  border-radius: 3px;
+  margin-bottom: 6px;
 }
 
 .sp-skeleton--price {
-  height: 24px;
-  width: 50%;
-  border-radius: 6px;
+  height: 14px;
+  width: 35%;
+  border-radius: 3px;
+  margin-top: 4px;
 }
 
+/* ─────────────────────────────────────────────
+   VIEW MORE BUTTON
+───────────────────────────────────────────── */
 .sp-view-more {
   text-align: center;
-  margin-top: 2.5rem;
+  margin-top: 1.25rem;
+  display: flex;
+  justify-content: center;
 }
 
 .sp-view-more-btn {
-  margin: 0 auto;
-  justify-content: center;
-  min-width: 250px;
-  border: 1px solid #bfdbfe;
-  background: linear-gradient(135deg, #2564ebc0, #1d68d8);
-  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.25);
+  background: #1a1a1a;
+  color: #fff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .sp-view-more-btn:hover {
-  background: linear-gradient(135deg, #1d4ed8, #1e40af);
-  box-shadow: 0 14px 28px rgba(29, 78, 216, 0.32);
-}
-
-.sp-view-more-btn:active {
-  transform: translateY(0);
-  box-shadow: 0 8px 18px rgba(29, 78, 216, 0.25);
-}
-
-.sp-view-more-btn i {
-  transition: transform 0.25s ease;
-}
-
-.sp-view-more-btn:hover i {
-  transform: translateY(2px);
+  background: #000;
 }
 
 .sp-view-more-btn:disabled {
+  opacity: 0.5;
   cursor: not-allowed;
-  opacity: 0.75;
-  box-shadow: none;
 }
 
-@keyframes loading {
+.sp-view-more-btn i {
+  font-size: 0.75rem;
+}
+
+@keyframes sp-loading {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
 }
 
-/* Responsive */
-@media (max-width: 768px) {
-  .sp-track,
-  .sp-track.sp-track--centered {
+/* ─────────────────────────────────────────────
+   RESPONSIVE
+───────────────────────────────────────────── */
+@media (max-width: 1200px) {
+  .sp-track {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .sp-track {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.875rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .sp-wrap {
+    padding: 20px 0;
+  }
+
+  .sp-track {
     grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .sp-card {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .sp-image-wrap {
+    width: 120px;
+    min-width: 120px;
+    aspect-ratio: auto;
+    height: auto;
+  }
+
+  .sp-body {
+    flex: 1;
+    padding: 10px 12px;
+    justify-content: center;
+  }
+
+  .sp-title {
+    font-size: 1.1rem;
+  }
+
+  .sp-subtitle {
+    display: none;
   }
 
   .sp-view-more-btn {
     width: 100%;
-    min-width: 0;
-    max-width: 340px;
+    justify-content: center;
+  }
+
+  .sp-badge--status {
+    top: 6px;
+    right: 6px;
+    padding: 3px 6px;
+    font-size: 0.55rem;
+  }
+
+  .sp-badge--best {
+    top: 6px;
+    left: 6px;
+    padding: 3px 6px;
+    font-size: 0.55rem;
   }
 }

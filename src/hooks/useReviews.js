@@ -14,6 +14,11 @@ const useReviews = (serviceId) => {
   const [page, setPage] = useState(1);
   const [error, setError] = useState(null);
 
+  // Review eligibility state
+  const [canReview, setCanReview] = useState(false);
+  const [alreadyReviewed, setAlreadyReviewed] = useState(false);
+  const [eligibilityLoading, setEligibilityLoading] = useState(false);
+
   const fetchReviews = useCallback(
     async (pageNum = 1, append = false) => {
       if (!serviceId) return;
@@ -34,24 +39,49 @@ const useReviews = (serviceId) => {
         );
 
         if (!response.ok) {
+          const errorText = await response.text();
+          console.error("Failed to fetch reviews:", response.status, errorText);
           throw new Error("Failed to fetch reviews");
         }
 
         const data = await response.json();
+        console.log("Reviews API response:", data);
+
+        // Handle different response structures
+        let reviewsData = [];
+        if (Array.isArray(data)) {
+          reviewsData = data;
+        } else if (data.data) {
+          reviewsData = Array.isArray(data.data) ? data.data : [];
+        } else if (data.reviews) {
+          reviewsData = Array.isArray(data.reviews) ? data.reviews : [];
+        }
 
         if (append) {
-          setReviews((prev) => [...prev, ...(data.data || [])]);
+          setReviews((prev) => [...prev, ...reviewsData]);
         } else {
-          setReviews(data.data || []);
+          setReviews(reviewsData);
         }
 
+        // Handle stats from different possible locations
         if (data.stats) {
           setStats(data.stats);
+        } else if (data.statistics) {
+          setStats(data.statistics);
+        } else if (data.data?.stats) {
+          setStats(data.data.stats);
         }
 
-        setHasMore(data.meta?.current_page < data.meta?.last_page);
+        // Handle pagination
+        const meta = data.meta || data.pagination || {};
+        setHasMore(
+          meta.current_page < meta.last_page ||
+          meta.currentPage < meta.lastPage ||
+          false
+        );
         setPage(pageNum);
       } catch (err) {
+        console.error("Error fetching reviews:", err);
         setError(err.message);
       } finally {
         setLoading(false);
@@ -65,6 +95,61 @@ const useReviews = (serviceId) => {
       fetchReviews(page + 1, true);
     }
   }, [loading, hasMore, page, fetchReviews]);
+
+  /**
+   * Check if user can review a specific reservation
+   * Calls the backend canReview endpoint
+   * @param {number|string} reservationId - The reservation ID to check
+   * @returns {Promise<object>} The eligibility result
+   */
+  const checkCanReview = useCallback(async (reservationId) => {
+    if (!reservationId) {
+      setCanReview(false);
+      setAlreadyReviewed(false);
+      return { canReview: false, alreadyReviewed: false };
+    }
+
+    setEligibilityLoading(true);
+
+    try {
+      const response = await fetch(
+        `${apiUrl}reviews/can-review/${reservationId}`,
+        {
+          headers: {
+            Accept: "application/json",
+            Authorization: `Bearer ${token()}`,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        // Handle 403/404 errors gracefully
+        const errorData = await response.json().catch(() => ({}));
+        console.warn("canReview check failed:", errorData.message || response.status);
+        setCanReview(false);
+        setAlreadyReviewed(false);
+        return { canReview: false, alreadyReviewed: false, error: errorData.message };
+      }
+
+      const data = await response.json();
+
+      setCanReview(data.can_review || false);
+      setAlreadyReviewed(data.already_reviewed || false);
+
+      return {
+        canReview: data.can_review || false,
+        alreadyReviewed: data.already_reviewed || false,
+        reservationStatus: data.reservation_status,
+      };
+    } catch (err) {
+      console.error("Error checking review eligibility:", err);
+      setCanReview(false);
+      setAlreadyReviewed(false);
+      return { canReview: false, alreadyReviewed: false, error: err.message };
+    } finally {
+      setEligibilityLoading(false);
+    }
+  }, []);
 
   const submitReview = useCallback(
     async (reviewData) => {
@@ -92,6 +177,10 @@ const useReviews = (serviceId) => {
 
       const result = await response.json();
 
+      // Update eligibility state after successful submission
+      setCanReview(false);
+      setAlreadyReviewed(true);
+
       // Reset to page 1 and refetch
       setPage(1);
       await fetchReviews(1, false);
@@ -116,6 +205,11 @@ const useReviews = (serviceId) => {
     loadMore,
     submitReview,
     refetch: () => fetchReviews(1, false),
+    // Review eligibility
+    canReview,
+    alreadyReviewed,
+    eligibilityLoading,
+    checkCanReview,
   };
 };
 

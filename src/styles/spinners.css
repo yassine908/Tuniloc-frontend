@@ -1,0 +1,62 @@
+/* Unified Spinner Styles for Tuniloc Dashboards */
+
+/* Default Medium Spinner */
+.tl-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid rgba(59, 130, 246, 0.2);
+  border-top-color: #3b82f6;
+  border-radius: 50%;
+  animation: tl-spin 1s linear infinite;
+}
+
+/* Small Spinner - for inline/compact spaces */
+.tl-spinner-sm {
+  width: 24px;
+  height: 24px;
+  border: 2px solid rgba(59, 130, 246, 0.2);
+  border-top-color: #3b82f6;
+  border-radius: 50%;
+  animation: tl-spin 1s linear infinite;
+}
+
+/* Large Spinner - for full page loading */
+.tl-spinner-lg {
+  width: 56px;
+  height: 56px;
+  border: 4px solid rgba(59, 130, 246, 0.2);
+  border-top-color: #3b82f6;
+  border-radius: 50%;
+  animation: tl-spin 1s linear infinite;
+}
+
+/* Spinner with custom color - use --spinner-color variable */
+.tl-spinner.tl-spinner-primary {
+  border-top-color: #3b82f6;
+}
+
+.tl-spinner.tl-spinner-success {
+  border-top-color: #10b981;
+}
+
+.tl-spinner.tl-spinner-danger {
+  border-top-color: #ef4444;
+}
+
+.tl-spinner.tl-spinner-warning {
+  border-top-color: #f59e0b;
+}
+
+.tl-spinner.tl-spinner-info {
+  border-top-color: #0ea5e9;
+}
+
+/* Animation - consistent 1s rotation */
+@keyframes tl-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}

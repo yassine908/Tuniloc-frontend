@@ -1,4 +1,5 @@
 /* ================================================================
+@import '../../../styles/spinners.css';
    Clientlist.css — Liste Clients & Partenaires — Admin TuniLoc
    Thème : Bleu cohérent avec l'interface admin
 ================================================================ */
@@ -463,7 +464,7 @@
   border: 3px solid #e2e8f0;
   border-top-color: #2563eb;
   border-radius: 50%;
-  animation: cl-spin .7s linear infinite;
+  animation: tl-spin .7s linear infinite;
 }
 
 .loading-container p {

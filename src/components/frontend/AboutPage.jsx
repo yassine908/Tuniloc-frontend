@@ -72,6 +72,14 @@ function Reveal({ children, className = "", delay = 0 }) {
   );
 }
 
+function normalizeSectionText(value) {
+  return value
+    .normalize("NFC")
+    .replace(/\s+,/g, ",")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 /* ═══════════════════════════════════════════
    ABOUT PAGE — FULL COMPONENT
    ═══════════════════════════════════════════ */
@@ -365,8 +373,8 @@ export default function AboutPage() {
           <Reveal className="abt-section-header">
             <span className="abt-tag abt-tag--light">{t("Problemes resolus", "Problems We Solve", "المشكلات التي نحلها")}</span>
             <h2 className="abt-section-title abt-section-title--light">
-              {t("De vrais problemes,", "Real Issues,", "مشاكل حقيقية،")}{" "}
-              <span className="abt-gradient-text">{t("de vraies solutions", "Real Solutions", "حلول حقيقية")}</span>
+              {normalizeSectionText(t("De vrais problemes,", "Real Issues,", "مشاكل حقيقية،"))}{" "}
+              <span className="abt-gradient-text">{normalizeSectionText(t("de vraies solutions", "Real Solutions", "حلول حقيقية"))}</span>
             </h2>
             <p className="abt-section-sub abt-section-sub--light">
               {t("Le marche locatif tunisien a ses defis. TuniLoc a ete creee pour y repondre.", "The Tunisian rental market has challenges. We built TuniLoc to solve them.", "سوق الإيجار التونسي يواجه تحديات. وقد أنشأنا تونيلوك لحلها.")}

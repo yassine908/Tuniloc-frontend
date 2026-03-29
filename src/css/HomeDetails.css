@@ -1,4 +1,5 @@
 /* =============================================
+@import '../../../styles/spinners.css';
    HOME DETAILS PAGE — hdp- prefix  v2
    TuniLoc Palette: #0A3D62 | #82CCDD | #FAD4C0
    Typography: Playfair Display + DM Sans
@@ -793,7 +794,7 @@
    UTILITY
 ============================================= */
 @keyframes hdp-spin { to { transform: rotate(360deg); } }
-.hdp-spin { display: inline-block; animation: hdp-spin 0.7s linear infinite; }
+.hdp-spin { display: inline-block; animation: tl-spin 0.7s linear infinite; }
 
 /* =============================================
    RESPONSIVE

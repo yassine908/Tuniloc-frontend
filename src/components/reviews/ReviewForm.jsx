@@ -3,13 +3,14 @@ import { useForm } from "react-hook-form";
 import { Spinner } from "react-bootstrap";
 import StarRating from "./StarRating";
 
+// Les 5 critères obligatoires - la note globale sera calculée automatiquement par le backend
 const CRITERIA = [
-  { key: "cleanliness", label: "Propreté" },
-  { key: "accuracy", label: "Précision" },
-  { key: "checkin", label: "Arrivée" },
-  { key: "communication", label: "Communication" },
-  { key: "location", label: "Emplacement" },
-  { key: "value", label: "Qualité-prix" },
+  { key: "cleanliness", label: "Propreté", required: true },
+  { key: "accuracy", label: "Précision", required: true },
+  { key: "checkin", label: "Arrivée", required: true },
+  { key: "communication", label: "Communication", required: true },
+  { key: "location", label: "Emplacement", required: true },
+  { key: "value", label: "Qualité-prix", required: false },
 ];
 
 const ReviewForm = ({
@@ -24,7 +25,6 @@ const ReviewForm = ({
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState(null);
 
-  const [rating, setRating] = useState(0);
   const [criteria, setCriteria] = useState({
     cleanliness: 0,
     accuracy: 0,
@@ -93,8 +93,24 @@ const ReviewForm = ({
     setCriteria((prev) => ({ ...prev, [key]: value }));
   };
 
+  // Vérifie que tous les critères obligatoires ont été notés
+  const allRequiredCriteriaFilled = () => {
+    return CRITERIA.filter(c => c.required).every(c => criteria[c.key] > 0);
+  };
+
+  // Calcule la note moyenne pour l'affichage
+  const calculateAverageRating = () => {
+    const requiredScores = CRITERIA.filter(c => c.required).map(c => criteria[c.key]).filter(v => v > 0);
+    if (requiredScores.length === 0) return 0;
+    return Math.round(requiredScores.reduce((a, b) => a + b, 0) / requiredScores.length);
+  };
+
   const handleFormSubmit = async (formData) => {
-    if (rating === 0) return;
+    // Vérifier que tous les critères obligatoires sont remplis
+    if (!allRequiredCriteriaFilled()) {
+      setError("Veuillez noter tous les critères obligatoires (marqués d'une étoile)");
+      return;
+    }
 
     setSubmitting(true);
     setError(null);
@@ -103,7 +119,6 @@ const ReviewForm = ({
       const reviewData = {
         service_id: serviceId,
         reservation_id: reservationId,
-        rating,
         comment: formData.comment,
         ...criteria,
       };
@@ -119,6 +134,8 @@ const ReviewForm = ({
       setSubmitting(false);
     }
   };
+
+  const averageRating = calculateAverageRating();
 
   if (success) {
     return (
@@ -147,28 +164,35 @@ const ReviewForm = ({
       )}
 
       <form onSubmit={handleSubmit(handleFormSubmit)}>
-        {/* Global rating */}
-        <div className="review-form-section">
-          <label className="review-form-label">
-            Note globale <span className="text-danger">*</span>
-          </label>
-          <div className="review-rating-input">
-            <StarRating value={rating} onChange={setRating} size={32} />
-            {rating > 0 && (
+        {/* Note moyenne calculée (affichage uniquement) */}
+        {averageRating > 0 && (
+          <div className="review-form-section">
+            <label className="review-form-label">
+              Note globale calculée
+            </label>
+            <div className="review-rating-input">
+              <StarRating value={averageRating} onChange={() => {}} size={32} readOnly />
               <span className="review-rating-text">
-                {rating === 5 ? 'Excellent' : rating === 4 ? 'Très bien' : rating === 3 ? 'Bien' : rating === 2 ? 'Moyen' : 'Insuffisant'}
+                {averageRating === 5 ? 'Excellent' : averageRating === 4 ? 'Très bien' : averageRating === 3 ? 'Bien' : averageRating === 2 ? 'Moyen' : 'Insuffisant'}
               </span>
-            )}
+            </div>
+            <p className="text-muted mt-1" style={{ fontSize: 12 }}>
+              Cette note est calculée automatiquement selon vos évaluations ci-dessous
+            </p>
           </div>
-        </div>
+        )}
 
-        {/* Sub-criteria */}
+        {/* Sub-criteria - Les 5 critères obligatoires */}
         <div className="review-form-section">
-          <label className="review-form-label mb-3">Évaluations détaillées</label>
+          <label className="review-form-label mb-3">
+            Évaluez votre séjour <span className="text-danger">*</span>
+          </label>
           <div className="review-criteria-grid">
-            {CRITERIA.map(({ key, label }) => (
-              <div key={key} className="review-criterion-input">
-                <label className="review-criterion-label">{label}</label>
+            {CRITERIA.map(({ key, label, required }) => (
+              <div key={key} className={`review-criterion-input ${required && criteria[key] === 0 ? 'review-criterion-required' : ''}`}>
+                <label className="review-criterion-label">
+                  {label} {required && <span className="text-danger">*</span>}
+                </label>
                 <StarRating
                   value={criteria[key]}
                   onChange={(v) => handleCriteriaChange(key, v)}
@@ -209,7 +233,7 @@ const ReviewForm = ({
         <button
           type="submit"
           className="btn review-form-submit"
-          disabled={rating === 0 || submitting}
+          disabled={!allRequiredCriteriaFilled() || submitting}
         >
           {submitting ? (
             <>
@@ -292,6 +316,11 @@ const ReviewForm = ({
         .review-criterion-input:hover {
           background: #f1f5f9;
           border-color: #cbd5e1;
+        }
+
+        .review-criterion-required {
+          border-color: #fca5a5;
+          background: #fef2f2;
         }
 
         .review-criterion-label {

@@ -1,4 +1,5 @@
 ﻿/* AdminSettings.css — Modern blue admin theme */
+@import '../../styles/spinners.css';
 
 /* ── Page ── */
 .st-page {
@@ -363,11 +364,9 @@
   border: 2px solid rgba(255, 255, 255, 0.35);
   border-top-color: #fff;
   border-radius: 50%;
-  animation: st-spin 0.7s linear infinite;
+  animation: tl-spin 1s linear infinite;
   flex-shrink: 0;
 }
-
-@keyframes st-spin { to { transform: rotate(360deg); } }
 
 /* ── Responsive ── */
 @media (max-width: 840px) {

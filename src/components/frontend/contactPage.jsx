@@ -11,7 +11,7 @@ function ContactPage() {
         name: '',
         email: '',
         phone: '',
-        subject: 'general', // ✅ Valeur par défaut
+        subject: 'general',
         message: ''
     });
 
@@ -50,10 +50,7 @@ function ContactPage() {
             }, 5000);
 
         } catch (err) {
-            console.error("Error details:", err.response?.data);
-
             if (err.response?.data?.errors) {
-                // Afficher les erreurs de validation Laravel
                 const errorMessages = Object.values(err.response.data.errors).flat().join(', ');
                 setError(errorMessages);
             } else if (err.response?.data?.message) {
@@ -65,29 +62,6 @@ function ContactPage() {
             setLoading(false);
         }
     };
-
-    const contactInfo = [
-        {
-            icon: "📍",
-            title: "Visit Us",
-            info: "Avenue Ali riahi, kelibia, Tunisia"
-        },
-        {
-            icon: "📧",
-            title: "Email Us",
-            info: "yassine.charcheri@gmail.com"
-        },
-        {
-            icon: "📞",
-            title: "Call Us",
-            info: "+216 92 037 668"
-        },
-        {
-            icon: "🕒",
-            title: "Working Hours",
-            info: "Mon - Fri: 9:00 AM - 6:00 PM"
-        }
-    ];
 
     return (
         <>
@@ -161,15 +135,15 @@ function ContactPage() {
                                 <p className="form-subtitle">{t("Remplissez le formulaire et nous vous repondrons rapidement.", "Fill out the form below and we'll get back to you shortly.", "املأ النموذج وسنعود إليك قريبا.")}</p>
                                 
                                 {submitted && (
-                                    <div className="alert alert-success success-message" role="alert">
-                                        <span className="success-icon">✓</span>
+                                    <div className="alert alert-success success-message" role="status" aria-live="polite">
+                                        <span className="success-icon" aria-hidden="true"><i class="bi bi-check-lg"></i></span>
                                         <strong>{t("Succes !", "Success!", "تم بنجاح!")}</strong> {t("Votre message a ete envoye avec succes. Nous vous contacterons bientot.", "Your message has been sent successfully. We'll contact you soon.", "تم إرسال رسالتك بنجاح. سنتواصل معك قريبا.")}
                                     </div>
                                 )}
 
                                 {error && (
-                                    <div className="alert alert-danger error-message" role="alert">
-                                        <span className="error-icon">✗</span>
+                                    <div className="alert alert-danger error-message" role="alert" aria-live="assertive">
+                                        <span className="error-icon" aria-hidden="true"><i class="bi bi-x-lg"></i></span>
                                         <strong>{t("Erreur !", "Error!", "خطأ!")}</strong> {error}
                                     </div>
                                 )}
@@ -184,11 +158,15 @@ function ContactPage() {
                                                     name="name" 
                                                     id="name" 
                                                     type="text"
+                                                    autoComplete="name"
+                                                    maxLength={100}
+                                                    aria-describedby="name-hint"
                                                     placeholder={t("Jean Dupont", "John Doe", "محمد علي")}
                                                     value={formData.name}
                                                     onChange={handleChange}
                                                     disabled={loading}
                                                 />
+                                                <span id="name-hint" className="visually-hidden">{t("Entrez votre nom complet", "Enter your full name", "أدخل اسمك الكامل")}</span>
                                             </div>
                                         </div>
                                         
@@ -200,11 +178,17 @@ function ContactPage() {
                                                     name="email" 
                                                     id="email" 
                                                     type="email"
-                                                    placeholder="john@example.com"
+                                                    autoComplete="email"
+                                                    inputMode="email"
+                                                    maxLength={254}
+                                                    pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+                                                    aria-describedby="email-hint"
+                                                    placeholder="name@example.com"
                                                     value={formData.email}
                                                     onChange={handleChange}
                                                     disabled={loading}
                                                 />
+                                                <span id="email-hint" className="visually-hidden">{t("Entrez une adresse email valide", "Enter a valid email address", "أدخل بريد إلكتروني صحيح")}</span>
                                             </div>
                                         </div>
 
@@ -215,11 +199,17 @@ function ContactPage() {
                                                     name="phone" 
                                                     id="phone" 
                                                     type="tel"
+                                                    autoComplete="tel"
+                                                    inputMode="tel"
+                                                    maxLength={20}
+                                                    pattern="[\+]?[0-9\s\-\(\)]{8,20}"
+                                                    aria-describedby="phone-hint"
                                                     placeholder="+216 XX XXX XXX"
                                                     value={formData.phone}
                                                     onChange={handleChange}
                                                     disabled={loading}
                                                 />
+                                                <span id="phone-hint" className="visually-hidden">{t("Entrez votre numero de telephone", "Enter your phone number", "أدخل رقم هاتفك")}</span>
                                             </div>
                                         </div>
 
@@ -233,6 +223,7 @@ function ContactPage() {
                                                     value={formData.subject}
                                                     onChange={handleChange}
                                                     disabled={loading}
+                                                    aria-describedby="subject-hint"
                                                 >
                                                     <option value="general">{t("Demande generale", "General Inquiry", "استفسار عام")}</option>
                                                     <option value="property">{t("Annonce de bien", "Property Listing", "إعلان عقار")}</option>
@@ -240,6 +231,7 @@ function ContactPage() {
                                                     <option value="partnership">{t("Partenariat", "Partnership", "شراكة")}</option>
                                                     <option value="other">{t("Autre", "Other", "أخرى")}</option>
                                                 </select>
+                                                <span id="subject-hint" className="visually-hidden">{t("Selectionnez le sujet de votre message", "Select the subject of your message", "اختر موضوع رسالتك")}</span>
                                             </div>
                                         </div>
 
@@ -252,11 +244,14 @@ function ContactPage() {
                                                     rows="6" 
                                                     id="message" 
                                                     name="message"
+                                                    maxLength={2000}
+                                                    aria-describedby="message-hint"
                                                     placeholder={t("Dites-nous comment nous pouvons vous aider...", "Tell us how we can help you...", "أخبرنا كيف يمكننا مساعدتك...")}
                                                     value={formData.message}
                                                     onChange={handleChange}
                                                     disabled={loading}
                                                 />
+                                                <span id="message-hint" className="visually-hidden">{t("Entrez votre message (max 2000 caracteres)", "Enter your message (max 2000 characters)", "أدخل رسالتك (الحد الأقصى 2000 حرف)")}</span>
                                             </div>
                                         </div>
                                     </div>
@@ -265,16 +260,18 @@ function ContactPage() {
                                         type="submit" 
                                         className="form-submit-btn"
                                         disabled={loading}
+                                        aria-busy={loading}
                                     >
                                         {loading ? (
                                             <>
                                                 <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                                                {t("Envoi...", "Sending...", "جاري الإرسال...")}
+                                                {t("Envoi en cours...", "Sending...", "جاري الإرسال...")}
+                                                <span className="visually-hidden">{t("Veuillez patienter", "Please wait", "يرجى الانتظار")}</span>
                                             </>
                                         ) : (
                                             <>
                                                 {t("Envoyer le message", "Send Message", "إرسال الرسالة")}
-                                                <span className="btn-arrow">→</span>
+                                                <span className="btn-arrow" aria-hidden="true">→</span>
                                             </>
                                         )}
                                     </button>
@@ -287,8 +284,9 @@ function ContactPage() {
                             <div className="contact-image-container">
                                 <img 
                                     src="https://images.unsplash.com/photo-1423666639041-f56000c27a9a?w=600&h=800&fit=crop" 
-                                    alt={t("Contactez-nous", "Contact Us", "اتصل بنا")}
+                                    alt={t("Equipe Tuniloc prete a vous accueillir", "TuniLoc team ready to assist you", "فريق تونيلوك جاهز لمساعدتك")}
                                     className="contact-image"
+                                    loading="lazy"
                                 />
                                 <div className="contact-image-overlay">
                                     <div className="overlay-content">

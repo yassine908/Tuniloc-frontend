@@ -3,7 +3,7 @@ import axios from 'axios';
 import { apiUrl, token } from '../../common/http';
 import { toast } from 'react-toastify';
 import {
-  Star, Plus, Edit2, Power, PowerOff, RefreshCw, Search, X, Grid3x3, Tag
+  Star, Plus, Edit2, Power, PowerOff, RefreshCw, Search, X, Grid3x3, Tag, Trash2
 } from 'lucide-react';
 import '../../../css/adminInetrface/AmenitiesAdmin.css';
 
@@ -241,6 +241,21 @@ const S = {
     alignItems: 'center',
     gap: '.35rem',
     transition: 'all .2s',
+  },
+  btnDelete: {
+    padding: '.5rem .85rem',
+    background: 'linear-gradient(135deg, #dc2626 0%, #991b1b 100%)',
+    color: '#fff',
+    border: 'none',
+    borderRadius: 10,
+    fontSize: '.8rem',
+    fontWeight: 600,
+    cursor: 'pointer',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '.35rem',
+    transition: 'all .2s',
+    boxShadow: '0 2px 8px rgba(220,38,38,.25)',
   },
 
   /* Modal */
@@ -615,6 +630,25 @@ const loadAmenities = async () => {
     }
   };
 
+  // Delete amenity permanently
+  const handleDelete = async (amenity) => {
+    if (!window.confirm(`Êtes-vous sûr de vouloir supprimer définitivement "${amenity.name}" ?\n\nCette action est irréversible et supprimera également l'équipement de toutes les annonces associées.`)) {
+      return;
+    }
+
+    try {
+      await axios.delete(
+        `${apiUrl}admin/amenities/${amenity.id}/force`,
+        { headers: { Authorization: `Bearer ${token()}` } }
+      );
+      toast.success('Équipement supprimé définitivement');
+      loadAmenities();
+    } catch (error) {
+      console.error('Error deleting amenity:', error);
+      toast.error('Erreur lors de la suppression');
+    }
+  };
+
   // Submit form
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -802,6 +836,15 @@ const loadAmenities = async () => {
                           Activer
                         </button>
                       )}
+                      <button
+                        style={S.btnDelete}
+                        className="amenities-btn-delete"
+                        onClick={() => handleDelete(amenity)}
+                        title="Supprimer définitivement"
+                      >
+                        <Trash2 size={14} />
+                        Supprimer
+                      </button>
                     </div>
                   </td>
                 </tr>

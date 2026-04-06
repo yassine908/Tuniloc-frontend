@@ -22,3 +22,46 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# AI Agent Skills and Configuration
+# Impeccable design system skills
+.agents/
+.augment/
+.claude/
+.codebuddy/
+.codex/
+.commandcode/
+.continue/
+.cortex/
+.crush/
+.cursor/
+.factory/
+.gemini/
+.goose/
+.iflow/
+.junie/
+.kilocode/
+.kiro/
+.kode/
+.mcpjam/
+.mux/
+.neovate/
+.opencode/
+.openhands/
+.pi/
+.pochi/
+.qoder/
+.qwen/
+.roo/
+.specify/
+.trae/
+.trae-cn/
+.vibe/
+.windsurf/
+.zencoder/
+.adal/
+skills/
+skills-lock.json
+
+# Keep impeccable design context
+!.impeccable.md

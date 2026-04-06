@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
+import { BarChart3, Clock, CheckCircle, XCircle } from 'lucide-react';
 import '../../../css/adminInetrface/ListePartnerRequest.scss';
 import { apiUrl, token } from '../../common/http';
 import { toast } from 'react-toastify';
@@ -277,28 +278,36 @@ const ListePartnerRequest = () => {
       {/* Statistiques */}
       <div className="stats-cards">
         <div className="stat-card total">
-          <div className="stat-icon">📊</div>
+          <div className="stat-icon" style={{ background: '#dbeafe', color: '#1e40af', display: 'flex', alignItems: 'center', justifyContent: 'center', width: '48px', height: '48px', borderRadius: '12px' }}>
+            <BarChart3 size={22} />
+          </div>
           <div className="stat-info">
             <h3>{stats.total}</h3>
             <p>{t('Total Demandes', 'Total Requests', 'اجمالي الطلبات')}</p>
           </div>
         </div>
         <div className="stat-card pending">
-          <div className="stat-icon">⏳</div>
+          <div className="stat-icon" style={{ background: '#fef3c7', color: '#d97706', display: 'flex', alignItems: 'center', justifyContent: 'center', width: '48px', height: '48px', borderRadius: '12px' }}>
+            <Clock size={22} />
+          </div>
           <div className="stat-info">
             <h3>{stats.pending}</h3>
             <p>{t('En Attente', 'Pending', 'قيد الانتظار')}</p>
           </div>
         </div>
         <div className="stat-card approved">
-          <div className="stat-icon">✅</div>
+          <div className="stat-icon" style={{ background: '#d1fae5', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', width: '48px', height: '48px', borderRadius: '12px' }}>
+            <CheckCircle size={22} />
+          </div>
           <div className="stat-info">
             <h3>{stats.approved}</h3>
             <p>{t('Approuvees', 'Approved', 'موافق عليها')}</p>
           </div>
         </div>
         <div className="stat-card rejected">
-          <div className="stat-icon">❌</div>
+          <div className="stat-icon" style={{ background: '#fee2e2', color: '#dc2626', display: 'flex', alignItems: 'center', justifyContent: 'center', width: '48px', height: '48px', borderRadius: '12px' }}>
+            <XCircle size={22} />
+          </div>
           <div className="stat-info">
             <h3>{stats.rejected}</h3>
             <p>{t('Refusees', 'Rejected', 'مرفوضة')}</p>
@@ -435,9 +444,18 @@ const ListePartnerRequest = () => {
 
                   <td className="td-status">
                     <span className={`badge-status ${request.status}`}>
-                      {request.status === 'pending' && `⏳ ${t('En attente', 'Pending', 'قيد الانتظار')}`}
-                      {request.status === 'approved' && `✅ ${t('Approuvee', 'Approved', 'موافق عليها')}`}
-                      {request.status === 'rejected' && `❌ ${t('Refusee', 'Rejected', 'مرفوضة')}`}
+                      {request.status === 'pending' && <>
+                        <Clock size={16} style={{ display: 'inline', marginRight: '4px' }} />
+                        {t('En attente', 'Pending', 'قيد الانتظار')}
+                      </>}
+                      {request.status === 'approved' && <>
+                        <CheckCircle size={16} style={{ display: 'inline', marginRight: '4px' }} />
+                        {t('Approuvee', 'Approved', 'موافق عليها')}
+                      </>}
+                      {request.status === 'rejected' && <>
+                        <XCircle size={16} style={{ display: 'inline', marginRight: '4px' }} />
+                        {t('Refusee', 'Rejected', 'مرفوضة')}
+                      </>}
                     </span>
                     {request.rejection_reason && (
                       <div className="rejection-reason" title={request.rejection_reason}>

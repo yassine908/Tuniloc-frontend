@@ -1,18 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Mail, 
-  Phone, 
-  User, 
-  Calendar, 
-  MessageSquare, 
-  Send, 
-  X, 
+import {
+  Mail,
+  Phone,
+  User,
+  Calendar,
+  MessageSquare,
+  Send,
+  X,
   Eye,
   CheckCircle,
   Clock,
   Archive,
   AlertCircle
 } from 'lucide-react';
+import '../../../styles/spinners.css';
 
 // Configuration API
 const apiUrl = "http://127.0.0.1:8000/api";
@@ -698,11 +699,7 @@ const AdminContactMessages = () => {
           border: 4px solid #e2e8f0;
           border-top-color: #1e40af;
           border-radius: 50%;
-          animation: spin 0.8s linear infinite;
-        }
-
-        @keyframes spin {
-          to { transform: rotate(360deg); }
+          animation: tl-spin 1s linear infinite;
         }
 
         /* Empty state */

@@ -57,7 +57,6 @@ const AdminNavbar = ({ onSearchChange, searchQuery = "" }) => {
           <div style={styles.logo}>
             <div style={styles.logoIcon}>TL</div>
             <span style={styles.logoText}>TuniLoc</span>
-            <span style={styles.logoBadge}>Admin</span>
           </div>
 
           {/* Search Bar - Desktop avec effet glassmorphism */}

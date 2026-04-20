@@ -10,7 +10,9 @@ import SuggestedProperties from "./SuggestedProperties";
 import AmenitiesSection from "./AmenitiesSection";
 import BookingForm from "../reservations/BookingForm";
 import ServiceSharePanel from "./ServiceSharePanel";
+import PropertyMap from "./PropertyMap";
 import "../../css/HomeDetails.css";
+import "../../css/PropertyMap.css";
 
 /* ─────────────────────────────────────────────
    SUB-COMPONENTS
@@ -344,6 +346,7 @@ const HomeDetails = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [lightbox, setLightbox] = useState({ open: false, index: 0 });
+  const [activeTab, setActiveTab] = useState("photos");
 
   /* Reviews */
   const [reviews, setReviews] = useState([]);
@@ -483,12 +486,39 @@ const HomeDetails = () => {
           </div>
         </div>
 
-        {/* Gallery */}
+        {/* Gallery + Map tabs */}
         <div className="hdp-gallery-wrap">
-          <Gallery
-            imgs={imgs} title={homeDetails.title}
-            homeDetails={homeDetails} onOpen={openLightbox}
-          />
+          {/* Tab bar */}
+          <div className="pmap-tabs">
+            <button
+              className={`pmap-tab${activeTab === "photos" ? " active" : ""}`}
+              onClick={() => setActiveTab("photos")}
+              type="button"
+            >
+              <i className="bi bi-images" /> Photos
+            </button>
+            <button
+              className={`pmap-tab${activeTab === "map" ? " active" : ""}`}
+              onClick={() => setActiveTab("map")}
+              type="button"
+            >
+              <i className="bi bi-map" /> Carte
+            </button>
+          </div>
+
+          {activeTab === "photos" ? (
+            <Gallery
+              imgs={imgs} title={homeDetails.title}
+              homeDetails={homeDetails} onOpen={openLightbox}
+            />
+          ) : (
+            <PropertyMap
+              latitude={homeDetails.latitude ?? null}
+              longitude={homeDetails.longitude ?? null}
+              localisation={homeDetails.localisation}
+              serviceTitle={homeDetails.title}
+            />
+          )}
         </div>
 
         {/* Quick stats */}

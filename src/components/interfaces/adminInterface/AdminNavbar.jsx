@@ -6,6 +6,7 @@ import LanguageDropdown from "../../common/LanguageDropdown";
 import { useTheme } from "../../common/ThemeContext";
 import { useLanguage } from "../../common/LanguageContext";
 import { getInitials, readStoredUser, resolveAvatarUrl } from "../../common/profileUtils";
+import NotificationBell from "../../common/notifications/NotificationBell";
 
 const AdminNavbar = ({ onSearchChange, searchQuery = "" }) => {
   const navigate = useNavigate();
@@ -102,10 +103,7 @@ const AdminNavbar = ({ onSearchChange, searchQuery = "" }) => {
             </button>
 
             {/* Notifications */}
-            <button style={styles.iconButton} className="icon-btn">
-              <Bell size={20} />
-              <span style={styles.notificationBadge}>3</span>
-            </button>
+            <NotificationBell />
 
             {/* Profil avec dropdown amélioré */}
             <div style={styles.profileDropdown}>
@@ -219,11 +217,7 @@ const AdminNavbar = ({ onSearchChange, searchQuery = "" }) => {
 
               <div style={styles.mobileDivider}></div>
 
-              <button style={styles.mobileMenuItem} className="mobile-item">
-                <Bell size={20} />
-                <span>{t("Notifications", "Notifications", "الإشعارات")}</span>
-                <span style={styles.mobileBadge}>3</span>
-              </button>
+              {/* Mobile Notifications - Hide since NotificationBell handles both */}
 
               <div style={{ padding: "0.75rem 1rem" }}>
                 <LanguageDropdown onDark className="dashboard-lang-dropdown" />

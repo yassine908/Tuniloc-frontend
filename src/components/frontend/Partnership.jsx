@@ -29,9 +29,9 @@ const Card = forwardRef(({ customClass, ...rest }, ref) => (
 ));
 Card.displayName = 'Card';
 
-const makeSlot = (i, distX, distY, total) => ({
+const makeSlot = (i, distX, distY, total, yOffset = 35) => ({
     x: i * distX,
-    y: -i * distY,
+    y: yOffset - i * distY,
     z: -i * distX * 1.5,
     zIndex: total - i
 });

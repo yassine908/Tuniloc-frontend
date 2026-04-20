@@ -1,11 +1,12 @@
 import React, { useEffect, useState, useContext } from "react";
 import { useParams, useNavigate, useOutletContext, Link } from "react-router-dom";
-import { toast } from "react-toastify";
+import { toast } from "@toast";
 import { apiUrl, fileUrl, token } from "../../common/http";
 import { Authcontext } from "../../authentication/Auth";
 import SuggestedProperties from "../../common/SuggestedProperties";
 import BookingForm from "../../reservations/BookingForm";
 import { ReviewsSection } from "../../reviews";
+import ServiceSharePanel from "../../common/ServiceSharePanel";
 import PropertyMap from "../../common/PropertyMap";
 import "../../../css/HomeDetails.css";
 import "../../../css/PropertyMap.css";
@@ -411,6 +412,7 @@ const ClientDetailsPage = () => {
   const hostName = host?.name || "TuniLoc";
   const isPartner = !!host && host.role !== "admin";
   const hostRole = isPartner ? "Partenaire certifié" : "Équipe TuniLoc";
+  const shareUrl = `${window.location.origin}/service/${id}`;
 
   return (
     <div className="hdp-page">
@@ -530,6 +532,17 @@ const ClientDetailsPage = () => {
                   </Link>
                 </div>
               )}
+            </div>
+
+            <div className="hdp-share-before-reviews">
+              <ServiceSharePanel
+                shareUrl={shareUrl}
+                title={service.title}
+                serviceId={id}
+                previewImage={imgs?.[0]?.name ? `${fileUrl}uploads/services/large/${imgs[0].name}` : ""}
+                serviceType={service.type}
+                location={service.localisation}
+              />
             </div>
 
             {/* Reviews — using ReviewsSection component */}

@@ -3,8 +3,6 @@ import { Outlet, useLocation, Navigate } from 'react-router-dom';
 import '../../css/loginpage.css';
 import Silk_effect from '../effects/silk_effect';
 import Header from '../common/Header';
-import { ToastContainer } from "react-toastify";
-import 'react-toastify/dist/ReactToastify.css'
 
 function LoginPage() {
     const location = useLocation();
@@ -34,7 +32,6 @@ function LoginPage() {
                     <Outlet />
                     
                 </main>
-                <ToastContainer/>
             </div>
         </div>
     );

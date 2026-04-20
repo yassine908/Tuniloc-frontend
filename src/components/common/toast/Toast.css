@@ -1,0 +1,153 @@
+.react-aria-ToastRegion {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.625rem;
+  outline: none;
+}
+
+.react-aria-ToastRegion[data-focus-visible] {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 2px;
+  border-radius: 0.75rem;
+}
+
+.react-aria-Toast {
+  width: min(340px, calc(100vw - 2rem));
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.85rem 0.9rem;
+  border-radius: 0.9rem;
+  border: 1px solid transparent;
+  color: #ffffff;
+  box-shadow: 0 12px 35px rgba(15, 23, 42, 0.25);
+  outline: none;
+  forced-color-adjust: none;
+  view-transition-class: app-toast;
+}
+
+.react-aria-Toast[data-focus-visible] {
+  outline: 2px solid rgba(255, 255, 255, 0.85);
+  outline-offset: 2px;
+}
+
+.react-aria-Toast[data-type='success'] {
+  background: #166534;
+  border-color: #22c55e;
+}
+
+.react-aria-Toast[data-type='error'] {
+  background: #991b1b;
+  border-color: #ef4444;
+}
+
+.react-aria-Toast[data-type='warning'] {
+  background: #92400e;
+  border-color: #f59e0b;
+}
+
+.react-aria-Toast[data-type='info'] {
+  background: #1e40af;
+  border-color: #3b82f6;
+}
+
+.react-aria-ToastContent {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.react-aria-ToastContent [slot='title'] {
+  font-size: 0.93rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
+.react-aria-ToastContent [slot='description'] {
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.35;
+  opacity: 0.95;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
+.toast-close-btn {
+  flex: 0 0 auto;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s ease;
+}
+
+.toast-close-btn[data-hovered] {
+  background: rgba(255, 255, 255, 0.32);
+}
+
+.toast-close-btn[data-pressed] {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.toast-close-btn[data-focus-visible] {
+  outline: 2px solid rgba(255, 255, 255, 0.9);
+  outline-offset: 2px;
+}
+
+::view-transition-new(.app-toast):only-child {
+  animation: app-toast-in 260ms ease;
+}
+
+::view-transition-old(.app-toast):only-child {
+  animation: app-toast-out 220ms ease forwards;
+}
+
+@keyframes app-toast-in {
+  from {
+    transform: translateX(110%);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes app-toast-out {
+  to {
+    transform: translateX(110%);
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 640px) {
+  .react-aria-ToastRegion {
+    right: 0.75rem;
+    left: 0.75rem;
+    bottom: 0.75rem;
+  }
+
+  .react-aria-Toast {
+    width: 100%;
+  }
+}

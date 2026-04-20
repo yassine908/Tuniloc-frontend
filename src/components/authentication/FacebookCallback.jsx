@@ -1,8 +1,7 @@
 import React, { useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Authcontext } from './Auth';
-import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { toast } from '@toast';
 
 const FacebookCallback = () => {
   const navigate = useNavigate();
@@ -147,8 +146,6 @@ const FacebookCallback = () => {
       `}</style>
 
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50 flex items-center justify-center p-4">
-        <ToastContainer />
-
         <div className="max-w-md w-full">
           {/* Logo/Brand Section */}
           <div className="text-center mb-8">

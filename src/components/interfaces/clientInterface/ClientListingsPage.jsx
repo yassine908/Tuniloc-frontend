@@ -117,6 +117,28 @@ const ClientListingsPage = () => {
     load();
   }, []);
 
+  useEffect(() => {
+    const onFavoritesChanged = (event) => {
+      const rawServiceId = event?.detail?.serviceId;
+      const isFavorite = event?.detail?.isFavorite;
+      const serviceId = Number(rawServiceId);
+
+      if (!Number.isFinite(serviceId) || typeof isFavorite !== "boolean") {
+        return;
+      }
+
+      setFavorites((prev) => {
+        if (isFavorite) {
+          return prev.includes(serviceId) ? prev : [...prev, serviceId];
+        }
+        return prev.filter((id) => id !== serviceId);
+      });
+    };
+
+    window.addEventListener("favorites:changed", onFavoritesChanged);
+    return () => window.removeEventListener("favorites:changed", onFavoritesChanged);
+  }, []);
+
   const toggleFavorite = async (serviceId) => {
     const isFav = favorites.includes(serviceId);
     setFavorites((prev) =>

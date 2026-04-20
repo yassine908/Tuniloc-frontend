@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import '../../../css/adminInetrface/Clientlist.css';
 import { apiUrl, token } from '../../common/http';
-import { toast } from 'react-toastify';
+import { toast } from '@toast';
 import { Users, Search, RefreshCw, Eye, Trash2, UserCheck, UserPlus } from 'lucide-react';
 import { useLanguage } from '../../common/LanguageContext';
 import { resolveAvatarUrl } from '../../common/profileUtils';

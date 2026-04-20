@@ -4,7 +4,7 @@ import { Authcontext } from '../authentication/Auth';
 import { useReservations } from '../../hooks/useReservations';
 import { getMinStartDate } from '../../utils/reservationHelpers';
 import { isAuthenticated as checkAuth, getUser } from '../common/http';
-import { toast } from 'react-toastify';
+import { toast } from '@toast';
 import ReservationTicket from './ReservationTicket';
 import ReservationSuccess from './ReservationSuccess';
 import './BookingForm.css';

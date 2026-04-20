@@ -25,6 +25,7 @@ import ListingsTable from './components/interfaces/adminInterface/Listingstable.
 import ClientLayout from './components/interfaces/clientInterface/ClientLayout.jsx'; // ⚠️ Import Layout
 import ClientListingsPage from './components/interfaces/clientInterface/ClientListingsPage.jsx'; // ⚠️ Import Client Dashboard
 import ClientReservations from './components/interfaces/clientInterface/ClientReservations.jsx';
+import ClientMessages from './components/interfaces/clientInterface/ClientMessages.jsx';
 import PartnerRequestFlow from "./components/interfaces/clientInterface/PartnerRequestFlow";
 
 
@@ -58,8 +59,7 @@ import AmenitiesAdmin from './components/interfaces/adminInterface/AmenitiesAdmi
 import ReviewsManagement from './components/interfaces/adminInterface/ReviewsManagement.jsx';
 import { LanguageProvider } from './components/common/LanguageContext.jsx';
 import { ThemeProvider } from './components/common/ThemeContext.jsx';
-import { ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { MyToastRegion } from './components/common/toast/index.jsx';
 
 
 
@@ -157,9 +157,10 @@ const router = createBrowserRouter([
         path: 'partner-request',
         element: <PartnerRequestFlow />
       },
-
-
-
+      {
+        path: 'messages',
+        element: <ClientMessages />
+      },
 
     ],
   },
@@ -288,18 +289,7 @@ createRoot(document.getElementById('root')).render(
     <ThemeProvider>
       <LanguageProvider>
         <RouterProvider router={router} />
-        <ToastContainer
-          position="top-right"
-          autoClose={5000}
-          hideProgressBar={false}
-          newestOnTop={false}
-          closeOnClick
-          rtl={false}
-          pauseOnFocusLoss
-          draggable
-          pauseOnHover
-          theme="light"
-        />
+        <MyToastRegion />
       </LanguageProvider>
     </ThemeProvider>
   </AuthProvider>

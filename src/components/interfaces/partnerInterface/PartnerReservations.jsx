@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext, useMemo } from "react";
-import { toast } from "react-toastify";
+import { toast } from "@toast";
 import { apiUrl, fileUrl, token } from "../../common/http";
 import { Authcontext } from "../../authentication/Auth";
 import "./PartnerReservations.css";

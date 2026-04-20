@@ -27,6 +27,8 @@ import {
 } from "lucide-react";
 import "../../../css/adminInetrface/create.css";
 import AmenitiesSelector from "../../common/AmenitiesSelector";
+import LocationPicker from "../../common/LocationPicker";
+import PropertyMap from "../../common/PropertyMap";
 
 const MAX_IMAGES = 10;
 
@@ -44,27 +46,27 @@ const typeLabels = {
 
 const Edit = ({ placeholder }) => {
   const editor = useRef(null);
-  const [content, setContent] = useState("");
+  const [content, setContent]           = useState("");
   const [contentError, setContentError] = useState("");
-  const [service, setService] = useState(null);
-  const [isDisabled, setIsDisable] = useState(false);
+  const [service, setService]           = useState(null);
+  const [isDisabled, setIsDisable]      = useState(false);
 
-  // Toggles pour la tarification
-  const [allowDaily, setAllowDaily] = useState(true);
+  // Tarification
+  const [allowDaily, setAllowDaily]     = useState(true);
   const [allowMonthly, setAllowMonthly] = useState(false);
 
   // Image principale
-  const [mainImage, setMainImage] = useState(null);
-  const [mainImageFile, setMainImageFile] = useState(null);
+  const [mainImage, setMainImage]             = useState(null);
+  const [mainImageFile, setMainImageFile]     = useState(null);
   const [mainImagePreview, setMainImagePreview] = useState(null);
 
   // Galerie
   const [existingImages, setExistingImages] = useState([]);
   const [uploadedImages, setUploadedImages] = useState([]);
-  const [isUploading, setIsUploading] = useState(false);
+  const [isUploading, setIsUploading]       = useState(false);
 
   const [isLoading, setIsLoading] = useState(true);
-  const params = useParams();
+  const params   = useParams();
   const navigate = useNavigate();
 
   const config = useMemo(
@@ -92,11 +94,21 @@ const Edit = ({ placeholder }) => {
     watch,
     control,
     getValues,
+    setValue,                   // ← nécessaire pour LocationPicker
     formState: { errors },
-  } = useForm();
+  } = useForm({
+    defaultValues: {
+      latitude:  null,
+      longitude: null,
+    },
+  });
 
-  const watchType = watch("type");
+  const watchType         = watch("type");
+  const watchLocalisation = watch("localisation");
+  const watchLatitude     = watch("latitude");
+  const watchLongitude    = watch("longitude");
 
+  // ─── Fetch service ────────────────────────────────────────────────────────
   useEffect(() => {
     const fetchService = async () => {
       try {
@@ -104,8 +116,8 @@ const Edit = ({ placeholder }) => {
           method: "GET",
           headers: {
             "content-type": "application/json",
-            accept: "application/json",
-            Authorization: "Bearer " + token(),
+            accept:         "application/json",
+            Authorization:  "Bearer " + token(),
           },
         });
 
@@ -119,20 +131,22 @@ const Edit = ({ placeholder }) => {
           setExistingImages(result.data.images ?? []);
           setMainImage(result.data.main_image ?? null);
 
-          // Set toggles based on rental_type
-          const rentalType = result.data.rental_type || 'daily';
-          setAllowDaily(rentalType === 'daily' || rentalType === 'both');
-          setAllowMonthly(rentalType === 'monthly' || rentalType === 'both');
+          const rentalType = result.data.rental_type || "daily";
+          setAllowDaily(rentalType === "daily"   || rentalType === "both");
+          setAllowMonthly(rentalType === "monthly" || rentalType === "both");
 
           reset({
-            title: result.data.title,
+            title:             result.data.title,
             short_description: result.data.short_description || "",
-            type: result.data.type,
-            price_per_day: result.data.price_per_day || "",
-            price_per_month: result.data.price_per_month || "",
-            localisation: result.data.localisation,
-            availability: result.data.availability || "available",
-            amenity_ids: result.data.amenities?.map(a => a.id) || [],
+            type:              result.data.type,
+            price_per_day:     result.data.price_per_day    || "",
+            price_per_month:   result.data.price_per_month  || "",
+            localisation:      result.data.localisation,
+            availability:      result.data.availability     || "available",
+            amenity_ids:       result.data.amenities?.map((a) => a.id) || [],
+            // ← coordonnées existantes pré-remplies
+            latitude:          result.data.latitude  ?? null,
+            longitude:         result.data.longitude ?? null,
           });
         } else {
           toast.error("Service non trouvé");
@@ -181,13 +195,12 @@ const Edit = ({ placeholder }) => {
     if (!files.length) return;
 
     const totalExisting = existingImages.length + uploadedImages.length;
-    const remaining = MAX_IMAGES - totalExisting;
+    const remaining     = MAX_IMAGES - totalExisting;
     if (remaining <= 0) {
       toast.warning(`Nombre maximum d'images atteint (${MAX_IMAGES}).`);
       e.target.value = "";
       return;
     }
-
     if (files.length > remaining) {
       toast.warning(`Seules les ${remaining} première(s) image(s) seront ajoutées.`);
     }
@@ -216,7 +229,7 @@ const Edit = ({ placeholder }) => {
       const res = await fetch(apiUrl + "temp-images", {
         method: "POST",
         headers: {
-          accept: "application/json",
+          accept:        "application/json",
           Authorization: "Bearer " + token(),
         },
         body: formData,
@@ -252,9 +265,8 @@ const Edit = ({ placeholder }) => {
     e.target.value = "";
   };
 
-  const removeExistingImage = (id) => {
+  const removeExistingImage = (id) =>
     setExistingImages((prev) => prev.filter((img) => img.id !== id));
-  };
 
   const removeUploadedImage = (index) => {
     setUploadedImages((prev) => {
@@ -275,7 +287,7 @@ const Edit = ({ placeholder }) => {
     }
     setContentError("");
 
-    if (allowDaily && (!data.price_per_day || data.price_per_day <= 0)) {
+    if (allowDaily  && (!data.price_per_day   || data.price_per_day   <= 0)) {
       toast.error("Veuillez saisir un prix par jour valide");
       return;
     }
@@ -287,31 +299,27 @@ const Edit = ({ placeholder }) => {
     setIsDisable(true);
 
     try {
-      // Determine rental_type based on toggles
-      let rental_type = 'daily';
-      if (allowDaily && allowMonthly) {
-        rental_type = 'both';
-      } else if (allowMonthly) {
-        rental_type = 'monthly';
-      }
+      let rental_type = "daily";
+      if (allowDaily && allowMonthly) rental_type = "both";
+      else if (allowMonthly)          rental_type = "monthly";
 
       const payload = {
-        ...data,
+        ...data,                                              // ← latitude + longitude inclus automatiquement
         existing_image_ids: existingImages.map((img) => img.id),
-        temp_image_ids: uploadedImages.map((img) => img.tempId),
-        full_description: content,
-        rental_type: rental_type,
-        price_per_day: allowDaily ? data.price_per_day : null,
+        temp_image_ids:     uploadedImages.map((img) => img.tempId),
+        full_description:   content,
+        rental_type,
+        price_per_day:   allowDaily   ? data.price_per_day   : null,
         price_per_month: allowMonthly ? data.price_per_month : null,
-        amenity_ids: getValues("amenity_ids") || [],
+        amenity_ids:     getValues("amenity_ids") || [],
       };
 
       const res = await fetch(apiUrl + "services/" + params.id, {
         method: "PUT",
         headers: {
           "content-type": "application/json",
-          accept: "application/json",
-          Authorization: "Bearer " + token(),
+          accept:         "application/json",
+          Authorization:  "Bearer " + token(),
         },
         body: JSON.stringify(payload),
       });
@@ -354,9 +362,11 @@ const Edit = ({ placeholder }) => {
     }
   };
 
-  const TypeIcon = watchType ? typeIcons[watchType] : Home;
+  // ─── Helpers ──────────────────────────────────────────────────────────────
+  const TypeIcon    = watchType ? typeIcons[watchType] : Home;
   const totalImages = existingImages.length + uploadedImages.length;
 
+  // ─── Loading ──────────────────────────────────────────────────────────────
   if (isLoading) {
     return (
       <div className="loading-page">
@@ -368,10 +378,12 @@ const Edit = ({ placeholder }) => {
     );
   }
 
+  // ─── Render ───────────────────────────────────────────────────────────────
   return (
     <div className="listing-form-page">
       <div className="listing-form-container">
-        {/* Back Link */}
+
+        {/* Back */}
         <Link to="/admin/listings" className="back-link">
           <ArrowLeft size={18} />
           Retour aux annonces
@@ -380,9 +392,7 @@ const Edit = ({ placeholder }) => {
         {/* Header */}
         <div className="page-header">
           <div className="header-content">
-            <div className="header-icon">
-              <Pencil />
-            </div>
+            <div className="header-icon"><Pencil /></div>
             <div className="header-text">
               <h1 style={{ fontStyle: "normal", fontWeight: 700 }}>Modifier l'annonce</h1>
               <p>Mettez à jour les informations du bien</p>
@@ -397,25 +407,24 @@ const Edit = ({ placeholder }) => {
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)}>
-          {/* Section A: Informations principales */}
+
+          {/* ── Section A: Informations principales ── */}
           <div className="form-section">
             <div className="section-header">
-              <div className="section-icon primary">
-                <FileText />
-              </div>
+              <div className="section-icon primary"><FileText /></div>
               <div className="section-title">
                 <h2 style={{ fontStyle: "normal", fontWeight: 700 }}>Informations principales</h2>
                 <p>Détails essentiels de l'annonce</p>
               </div>
             </div>
             <div className="section-content">
-              {/* Titre */}
+
               <div className="form-group">
                 <label>Titre de l'annonce <span className="required">*</span></label>
                 <input
                   {...register("title", {
-                    required: "Le titre est requis",
-                    minLength: { value: 3, message: "Minimum 3 caractères" },
+                    required:  "Le titre est requis",
+                    minLength: { value: 3,   message: "Minimum 3 caractères" },
                     maxLength: { value: 100, message: "Maximum 100 caractères" },
                   })}
                   type="text"
@@ -423,14 +432,10 @@ const Edit = ({ placeholder }) => {
                   placeholder="Ex: Magnifique villa avec vue sur mer"
                 />
                 {errors.title && (
-                  <div className="error-message">
-                    <AlertCircle size={14} />
-                    {errors.title.message}
-                  </div>
+                  <div className="error-message"><AlertCircle size={14} />{errors.title.message}</div>
                 )}
               </div>
 
-              {/* Type + Statut + Disponibilité */}
               <div className="form-row cols-3">
                 <div className="form-group">
                   <label>Type de bien <span className="required">*</span></label>
@@ -444,15 +449,9 @@ const Edit = ({ placeholder }) => {
                     <option value="villa">Villa</option>
                   </select>
                   {errors.type && (
-                    <div className="error-message">
-                      <AlertCircle size={14} />
-                      {errors.type.message}
-                    </div>
+                    <div className="error-message"><AlertCircle size={14} />{errors.type.message}</div>
                   )}
                 </div>
-
-                
-
                 <div className="form-group">
                   <label>Disponibilité <span className="required">*</span></label>
                   <select {...register("availability")} className="form-select">
@@ -461,38 +460,30 @@ const Edit = ({ placeholder }) => {
                   </select>
                 </div>
               </div>
+
             </div>
           </div>
 
-          {/* Section B: Tarification */}
+          {/* ── Section B: Tarification ── */}
           <div className="form-section pricing">
             <div className="section-header">
-              <div className="section-icon">
-                <DollarSign />
-              </div>
+              <div className="section-icon"><DollarSign /></div>
               <div className="section-title">
                 <h2 style={{ fontStyle: "normal", fontWeight: 700 }}>Tarification & Modalités</h2>
                 <p>Définissez vos options de location et tarifs</p>
               </div>
             </div>
             <div className="section-content">
-              {/* Toggles */}
+
               <div className="toggle-grid">
-                <div
-                  className={`toggle-card ${allowDaily ? "active" : ""}`}
-                  onClick={() => setAllowDaily(!allowDaily)}
-                >
+                <div className={`toggle-card ${allowDaily ? "active" : ""}`} onClick={() => setAllowDaily(!allowDaily)}>
                   <div className="toggle-info">
                     <h4>Location journalière</h4>
                     <p>Permettre la location à la journée</p>
                   </div>
                   <div className="toggle-switch"></div>
                 </div>
-
-                <div
-                  className={`toggle-card ${allowMonthly ? "active" : ""}`}
-                  onClick={() => setAllowMonthly(!allowMonthly)}
-                >
+                <div className={`toggle-card ${allowMonthly ? "active" : ""}`} onClick={() => setAllowMonthly(!allowMonthly)}>
                   <div className="toggle-info">
                     <h4>Location mensuelle</h4>
                     <p>Permettre la location au mois</p>
@@ -501,7 +492,6 @@ const Edit = ({ placeholder }) => {
                 </div>
               </div>
 
-              {/* Warning si aucun toggle */}
               {!allowDaily && !allowMonthly && (
                 <div className="warning-alert">
                   <AlertCircle />
@@ -509,70 +499,49 @@ const Edit = ({ placeholder }) => {
                 </div>
               )}
 
-              {/* Prix */}
               <div className="price-cards">
                 {allowDaily && (
                   <div className="price-card">
-                    <label>
-                      <CalendarDays size={16} />
-                      Prix par jour <span className="required">*</span>
-                    </label>
+                    <label><CalendarDays size={16} />Prix par jour <span className="required">*</span></label>
                     <div className="input-with-suffix">
-                      <input
-                        {...register("price_per_day", { valueAsNumber: true })}
-                        type="number"
-                        step="0.01"
-                        className="form-input"
-                        placeholder="0.00"
-                      />
+                      <input {...register("price_per_day", { valueAsNumber: true })} type="number" step="0.01" className="form-input" placeholder="0.00" />
                       <span className="input-suffix">DT</span>
                     </div>
                     <p className="help-text">Tarif pour les séjours courts</p>
                   </div>
                 )}
-
                 {allowMonthly && (
                   <div className="price-card">
-                    <label>
-                      <Calendar size={16} />
-                      Prix par mois <span className="required">*</span>
-                    </label>
+                    <label><Calendar size={16} />Prix par mois <span className="required">*</span></label>
                     <div className="input-with-suffix">
-                      <input
-                        {...register("price_per_month", { valueAsNumber: true })}
-                        type="number"
-                        step="0.01"
-                        className="form-input"
-                        placeholder="0.00"
-                      />
+                      <input {...register("price_per_month", { valueAsNumber: true })} type="number" step="0.01" className="form-input" placeholder="0.00" />
                       <span className="input-suffix">DT</span>
                     </div>
                     <p className="help-text">Tarif préférentiel longue durée</p>
                   </div>
                 )}
               </div>
+
             </div>
           </div>
 
-          {/* Section C: Descriptions */}
+          {/* ── Section C: Descriptions ── */}
           <div className="form-section">
             <div className="section-header">
-              <div className="section-icon success">
-                <FileText />
-              </div>
+              <div className="section-icon success"><FileText /></div>
               <div className="section-title">
                 <h2 style={{ fontStyle: "normal", fontWeight: 700 }}>Descriptions</h2>
                 <p>Décrivez votre bien de manière attractive</p>
               </div>
             </div>
             <div className="section-content">
-              {/* Description courte */}
+
               <div className="form-group">
                 <label>Description courte <span className="required">*</span></label>
                 <textarea
                   {...register("short_description", {
-                    required: "Description requise",
-                    minLength: { value: 10, message: "Minimum 10 caractères" },
+                    required:  "Description requise",
+                    minLength: { value: 10,  message: "Minimum 10 caractères" },
                     maxLength: { value: 500, message: "Maximum 500 caractères" },
                   })}
                   className={`form-textarea ${errors.short_description ? "error" : ""}`}
@@ -580,14 +549,10 @@ const Edit = ({ placeholder }) => {
                   placeholder="Résumé accrocheur (10-500 caractères)"
                 />
                 {errors.short_description && (
-                  <div className="error-message">
-                    <AlertCircle size={14} />
-                    {errors.short_description.message}
-                  </div>
+                  <div className="error-message"><AlertCircle size={14} />{errors.short_description.message}</div>
                 )}
               </div>
 
-              {/* Description complète */}
               <div className="form-group">
                 <label>Description complète <span className="required">*</span></label>
                 <div className={`editor-wrapper ${contentError ? "error" : ""}`}>
@@ -603,35 +568,32 @@ const Edit = ({ placeholder }) => {
                     }}
                   />
                 </div>
-                {contentError ? (
-                  <div className="error-message">
-                    <AlertCircle size={14} />
-                    {contentError}
-                  </div>
-                ) : (
-                  <p className="help-text">Décrivez en détail les caractéristiques et atouts</p>
-                )}
+                {contentError
+                  ? <div className="error-message"><AlertCircle size={14} />{contentError}</div>
+                  : <p className="help-text">Décrivez en détail les caractéristiques et atouts</p>
+                }
               </div>
+
             </div>
           </div>
 
-          {/* Section D: Emplacement */}
+          {/* ── Section D: Emplacement ── */}
           <div className="form-section">
             <div className="section-header">
-              <div className="section-icon warning">
-                <MapPin />
-              </div>
+              <div className="section-icon warning"><MapPin /></div>
               <div className="section-title">
                 <h2 style={{ fontStyle: "normal", fontWeight: 700 }}>Emplacement</h2>
-                <p>Localisation du bien</p>
+                <p>Localisation et position exacte du bien</p>
               </div>
             </div>
             <div className="section-content">
+
+              {/* Adresse textuelle */}
               <div className="form-group">
                 <label>Adresse / Localisation <span className="required">*</span></label>
                 <input
                   {...register("localisation", {
-                    required: "L'adresse est requise",
+                    required:  "L'adresse est requise",
                     minLength: { value: 5, message: "Minimum 5 caractères" },
                   })}
                   type="text"
@@ -639,21 +601,59 @@ const Edit = ({ placeholder }) => {
                   placeholder="Ex: Hammamet, Cap Bon, Tunisie"
                 />
                 {errors.localisation && (
-                  <div className="error-message">
-                    <AlertCircle size={14} />
-                    {errors.localisation.message}
-                  </div>
+                  <div className="error-message"><AlertCircle size={14} />{errors.localisation.message}</div>
                 )}
               </div>
+
+              {/* Champs cachés — envoyés avec le payload */}
+              <input type="hidden" {...register("latitude")} />
+              <input type="hidden" {...register("longitude")} />
+
+              {/*
+                LocationPicker reçoit les coordonnées existantes via value={}
+                → le pin s'affiche immédiatement sur la carte en mode Edit
+                → le propriétaire peut le déplacer pour corriger la position
+              */}
+              <LocationPicker
+                address={watchLocalisation}
+                value={
+                  watch("latitude") && watch("longitude")
+                    ? { lat: Number(watch("latitude")), lng: Number(watch("longitude")) }
+                    : null
+                }
+                onChange={(coords) => {
+                  if (coords) {
+                    setValue("latitude",  coords.lat, { shouldDirty: true });
+                    setValue("longitude", coords.lng, { shouldDirty: true });
+                  } else {
+                    setValue("latitude",  null);
+                    setValue("longitude", null);
+                  }
+                }}
+              />
+
+              {/* ── Aperçu carte du bien ── */}
+              {watchLatitude && watchLongitude && (
+                <div style={{ marginTop: "1.25rem" }}>
+                  <p style={{ fontSize: "0.82rem", fontWeight: 600, color: "#6b7280", marginBottom: "0.5rem", display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                    <i className="bi bi-map" /> Aperçu de la position sur la carte publique
+                  </p>
+                  <PropertyMap
+                    latitude={Number(watchLatitude)}
+                    longitude={Number(watchLongitude)}
+                    localisation={watchLocalisation}
+                    serviceTitle={watch("title")}
+                  />
+                </div>
+              )}
+
             </div>
           </div>
 
-          {/* Section E: Équipements */}
+          {/* ── Section E: Équipements ── */}
           <div className="form-section">
             <div className="section-header">
-              <div className="section-icon success">
-                <Star />
-              </div>
+              <div className="section-icon success"><Star /></div>
               <div className="section-title">
                 <h2 style={{ fontStyle: "normal", fontWeight: 700 }}>Équipements</h2>
                 <p>Sélectionnez les équipements disponibles</p>
@@ -668,18 +668,17 @@ const Edit = ({ placeholder }) => {
             </div>
           </div>
 
-          {/* Section F: Médias */}
+          {/* ── Section F: Médias ── */}
           <div className="form-section">
             <div className="section-header">
-              <div className="section-icon purple">
-                <Images />
-              </div>
+              <div className="section-icon purple"><Images /></div>
               <div className="section-title">
                 <h2 style={{ fontStyle: "normal", fontWeight: 700 }}>Médias</h2>
                 <p>Photos de votre bien</p>
               </div>
             </div>
             <div className="section-content">
+
               {/* Image principale */}
               <div className="image-section">
                 <div className="image-section-header">
@@ -707,16 +706,11 @@ const Edit = ({ placeholder }) => {
                   </div>
                 )}
 
-                {/* Upload zone */}
                 {!mainImagePreview && (
                   <label className="upload-zone" style={{ marginTop: mainImage ? "1rem" : 0 }}>
                     <RefreshCw />
                     <span>{mainImage ? "Changer l'image" : "Ajouter une image"}</span>
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/png,image/jpg,image/gif"
-                      onChange={handleMainImage}
-                    />
+                    <input type="file" accept="image/jpeg,image/png,image/jpg,image/gif" onChange={handleMainImage} />
                   </label>
                 )}
               </div>
@@ -729,12 +723,11 @@ const Edit = ({ placeholder }) => {
                     {totalImages}/{MAX_IMAGES}
                   </span>
                 </div>
-                <p className="image-help-text">Formats JPG , PNG , GIF - Max 5 MB par image</p>
+                <p className="image-help-text">Formats JPG, PNG, GIF - Max 5 MB par image</p>
 
-                {/* Images existantes */}
                 {existingImages.length > 0 && (
                   <>
-                    <p className="gallery-label">Images actuelles:</p>
+                    <p className="gallery-label">Images actuelles :</p>
                     <div className="gallery-grid">
                       {existingImages.map((img) => (
                         <div key={img.id} className="gallery-item">
@@ -748,10 +741,9 @@ const Edit = ({ placeholder }) => {
                   </>
                 )}
 
-                {/* Nouvelles images */}
                 {uploadedImages.length > 0 && (
                   <>
-                    <p className="gallery-label new">Nouvelles images:</p>
+                    <p className="gallery-label new">Nouvelles images :</p>
                     <div className="gallery-grid">
                       {uploadedImages.map((img, index) => (
                         <div key={img.tempId} className="gallery-item new">
@@ -766,9 +758,11 @@ const Edit = ({ placeholder }) => {
                   </>
                 )}
 
-                {/* Upload zone */}
                 {totalImages < MAX_IMAGES && (
-                  <label className={`upload-zone-inline ${isUploading ? "disabled" : ""}`} style={{ width: "120px", marginTop: "0.75rem" }}>
+                  <label
+                    className={`upload-zone-inline ${isUploading ? "disabled" : ""}`}
+                    style={{ width: "120px", marginTop: "0.75rem" }}
+                  >
                     {isUploading ? <Loader2 className="loading-spinner" /> : <ImagePlus />}
                     <span>{isUploading ? "..." : "Ajouter"}</span>
                     <input
@@ -789,29 +783,24 @@ const Edit = ({ placeholder }) => {
                   </p>
                 )}
               </div>
+
             </div>
           </div>
 
-          {/* Actions */}
+          {/* ── Actions ── */}
           <div className="form-actions">
             <button type="submit" className="btn-primary" disabled={isDisabled || isUploading}>
               {isDisabled ? (
-                <>
-                  <Loader2 className="loading-spinner" style={{ width: 20, height: 20 }} />
-                  Modification en cours...
-                </>
+                <><Loader2 className="loading-spinner" style={{ width: 20, height: 20 }} />Modification en cours...</>
               ) : (
-                <>
-                  <Save />
-                  Enregistrer les modifications
-                </>
+                <><Save />Enregistrer les modifications</>
               )}
             </button>
             <Link to="/admin/listings" className="btn-secondary">
-              <X />
-              Annuler
+              <X />Annuler
             </Link>
           </div>
+
         </form>
       </div>
     </div>

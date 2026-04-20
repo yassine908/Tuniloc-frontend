@@ -6,7 +6,9 @@ import { Authcontext } from "../../authentication/Auth";
 import SuggestedProperties from "../../common/SuggestedProperties";
 import BookingForm from "../../reservations/BookingForm";
 import { ReviewsSection } from "../../reviews";
+import PropertyMap from "../../common/PropertyMap";
 import "../../../css/HomeDetails.css";
+import "../../../css/PropertyMap.css";
 
 /* ─────────────────────────────────────────────
    SHARED SUB-COMPONENTS (same as HomeDetails)
@@ -329,6 +331,7 @@ const ClientDetailsPage = () => {
   const [loading, setLoading] = useState(true);
   const [lightbox, setLightbox] = useState({ open: false, index: 0 });
   const [reservationId, setReservationId] = useState(null);
+  const [activeTab, setActiveTab] = useState("photos");
 
   /* Fetch service */
   useEffect(() => {
@@ -423,9 +426,36 @@ const ClientDetailsPage = () => {
         </div>
       </div>
 
-      {/* Gallery */}
+      {/* Gallery + Map tabs */}
       <div className="hdp-gallery-wrap">
-        <Gallery imgs={imgs} title={service.title} service={service} onOpen={openLightbox} />
+        {/* Tab bar */}
+        <div className="pmap-tabs">
+          <button
+            className={`pmap-tab${activeTab === "photos" ? " active" : ""}`}
+            onClick={() => setActiveTab("photos")}
+            type="button"
+          >
+            <i className="bi bi-images" /> Photos
+          </button>
+          <button
+            className={`pmap-tab${activeTab === "map" ? " active" : ""}`}
+            onClick={() => setActiveTab("map")}
+            type="button"
+          >
+            <i className="bi bi-map" /> Carte
+          </button>
+        </div>
+
+        {activeTab === "photos" ? (
+          <Gallery imgs={imgs} title={service.title} service={service} onOpen={openLightbox} />
+        ) : (
+          <PropertyMap
+            latitude={service.latitude ?? null}
+            longitude={service.longitude ?? null}
+            localisation={service.localisation}
+            serviceTitle={service.title}
+          />
+        )}
       </div>
 
       {/* Quick stats */}

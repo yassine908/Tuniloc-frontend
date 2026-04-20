@@ -26,6 +26,8 @@ import {
 } from "lucide-react";
 import "../../../css/adminInetrface/create.css";
 import AmenitiesSelector from "../../common/AmenitiesSelector";
+import LocationPicker from "../../common/LocationPicker";
+import PropertyMap from "../../common/PropertyMap";
 
 const MIN_IMAGES = 4;
 const MAX_IMAGES = 10;
@@ -85,16 +87,22 @@ const Create = ({ placeholder }) => {
     watch,
     control,
     getValues,
+    setValue,
     formState: { errors },
   } = useForm({
     defaultValues: {
       type: "",
       availability: "available",
       amenity_ids: [],
+      latitude: null,
+      longitude: null,
     },
   });
 
-  const watchType = watch("type");
+  const watchType        = watch("type");
+  const watchLocalisation = watch("localisation");
+  const watchLatitude    = watch("latitude");
+  const watchLongitude   = watch("longitude");
   const navigate = useNavigate();
 
   // ─── Image principale ─────────────────────────────────────────────────────
@@ -559,10 +567,11 @@ const Create = ({ placeholder }) => {
               </div>
               <div className="section-title">
                 <h2 style={{ fontStyle: "normal", fontWeight: 700 }}>Emplacement</h2>
-                <p>Localisation du bien</p>
+                <p>Localisation et position exacte du bien</p>
               </div>
             </div>
             <div className="section-content">
+              {/* Champ adresse textuelle */}
               <div className="form-group">
                 <label>Adresse / Localisation <span className="required">*</span></label>
                 <input
@@ -581,6 +590,44 @@ const Create = ({ placeholder }) => {
                   </div>
                 )}
               </div>
+
+              {/* Champs cachés lat/lng — envoyés avec le formulaire */}
+              <input type="hidden" {...register("latitude")} />
+              <input type="hidden" {...register("longitude")} />
+
+              {/* Picker interactif */}
+              <LocationPicker
+                address={watchLocalisation}
+                value={
+                  watch("latitude") && watch("longitude")
+                    ? { lat: Number(watch("latitude")), lng: Number(watch("longitude")) }
+                    : null
+                }
+                onChange={(coords) => {
+                  if (coords) {
+                    setValue("latitude", coords.lat, { shouldDirty: true });
+                    setValue("longitude", coords.lng, { shouldDirty: true });
+                  } else {
+                    setValue("latitude", null);
+                    setValue("longitude", null);
+                  }
+                }}
+              />
+
+              {/* ── Aperçu carte du bien ── */}
+              {watchLatitude && watchLongitude && (
+                <div style={{ marginTop: "1.25rem" }}>
+                  <p style={{ fontSize: "0.82rem", fontWeight: 600, color: "#6b7280", marginBottom: "0.5rem", display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                    <i className="bi bi-map" /> Aperçu de la position sur la carte publique
+                  </p>
+                  <PropertyMap
+                    latitude={Number(watchLatitude)}
+                    longitude={Number(watchLongitude)}
+                    localisation={watchLocalisation}
+                    serviceTitle={watch("title")}
+                  />
+                </div>
+              )}
             </div>
           </div>
 

@@ -5,7 +5,7 @@ import { Authcontext } from '../authentication/Auth';
 import { extractAvatarValue, resolveAvatarUrlFromValue, readStoredUser } from './profileUtils';
 import {
   Settings, User, Shield, Camera, Mail, Lock,
-  Eye, EyeOff, X, Check, AlertCircle, RefreshCw, Save, Info,
+  Eye, EyeOff, X, Check, AlertCircle, RefreshCw, Save, Info, MapPin, Phone, CalendarDays,
 } from 'lucide-react';
 import { useLanguage } from './LanguageContext';
 import '../../css/adminInetrface/AdminSettings.css';
@@ -16,6 +16,10 @@ const SettingsPage = () => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
+    location: '',
+    phone: '',
+    date_of_birth: '',
+    bio: '',
     current_password: '',
     password: '',
     password_confirmation: '',
@@ -67,7 +71,15 @@ const SettingsPage = () => {
         setOriginalFacebookEmail(null);
       }
 
-      setFormData(prev => ({ ...prev, name: userData.name || '', email: userEmail }));
+      setFormData(prev => ({
+        ...prev,
+        name: userData.name || '',
+        email: userEmail,
+        location: userData.location || '',
+        phone: userData.phone || '',
+        date_of_birth: userData.date_of_birth || '',
+        bio: userData.bio || '',
+      }));
       const avatarUrl = resolveAvatarUrlFromValue(extractAvatarValue(userData));
       setAvatarPreview(avatarUrl || null);
       syncUserSession(userData);
@@ -203,6 +215,10 @@ const SettingsPage = () => {
       const fd = new FormData();
       fd.append('name', formData.name);
       fd.append('email', formData.email);
+      fd.append('location', formData.location || '');
+      fd.append('phone', formData.phone || '');
+      fd.append('date_of_birth', formData.date_of_birth || '');
+      fd.append('bio', formData.bio || '');
       if (formData.current_password) fd.append('current_password', formData.current_password);
       if (formData.password) {
         fd.append('password', formData.password);
@@ -400,6 +416,59 @@ const SettingsPage = () => {
                       onChange={handleInputChange}
                       required
                       placeholder={isFacebookUser ? t('Entrez votre adresse e-mail', 'Enter your email address', 'ادخل بريدك الالكتروني') : 'email@example.com'}
+                    />
+                  </div>
+
+                  <div className="st-row-2">
+                    <div className="st-field">
+                      <label htmlFor="location"><MapPin size={13} /> {t('Lieu de residence', 'Location', 'مكان الاقامة')}</label>
+                      <input
+                        type="text"
+                        className="st-input"
+                        id="location"
+                        name="location"
+                        value={formData.location}
+                        onChange={handleInputChange}
+                        placeholder={t('Ex: Tunis, Sousse...', 'Ex: Tunis, Sousse...', 'مثال: تونس، سوسة...')}
+                      />
+                    </div>
+
+                    <div className="st-field">
+                      <label htmlFor="phone"><Phone size={13} /> {t('Telephone', 'Phone number', 'رقم الهاتف')}</label>
+                      <input
+                        type="text"
+                        className="st-input"
+                        id="phone"
+                        name="phone"
+                        value={formData.phone}
+                        onChange={handleInputChange}
+                        placeholder={t('Ex: +216 12 345 678', 'Ex: +216 12 345 678', 'مثال: +216 12 345 678')}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="st-field">
+                    <label htmlFor="date_of_birth"><CalendarDays size={13} /> {t('Date de naissance', 'Date of birth', 'تاريخ الميلاد')}</label>
+                    <input
+                      type="date"
+                      className="st-input"
+                      id="date_of_birth"
+                      name="date_of_birth"
+                      value={formData.date_of_birth}
+                      onChange={handleInputChange}
+                    />
+                  </div>
+
+                  <div className="st-field">
+                    <label htmlFor="bio"><Info size={13} /> {t('Bio', 'Bio', 'نبذة قصيرة')}</label>
+                    <textarea
+                      className="st-input"
+                      id="bio"
+                      name="bio"
+                      value={formData.bio}
+                      onChange={handleInputChange}
+                      rows={3}
+                      placeholder={t('Parlez un peu de vous...', 'Tell us a little about yourself...', 'اكتب نبذة قصيرة عنك...')}
                     />
                   </div>
                 </div>

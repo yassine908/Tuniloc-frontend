@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { apiUrl, token } from '../';
-import { toast } from 'react-toastify';
+import { toast } from '@toast';
 import {
   Star, Plus, Edit2, Power, PowerOff, RefreshCw, Search, X, Grid3x3, Tag
 } from 'lucide-react';

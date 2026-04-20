@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { toast } from 'react-toastify';
+import { toast } from '@toast';
 import { apiUrl } from '../common/http.jsx';
 import '../../css/forgot-password.css';
 

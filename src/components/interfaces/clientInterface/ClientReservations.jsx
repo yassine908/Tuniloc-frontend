@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useContext, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { toast } from "react-toastify";
+import { toast } from "@toast";
 import { useReservations } from "../../../hooks/useReservations";
 import { STATUS_LABELS, formatDateDisplay, formatPrice } from "../../../utils/reservationHelpers";
 import { Authcontext } from "../../authentication/Auth";

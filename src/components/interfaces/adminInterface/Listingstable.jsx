@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { apiUrl, fileUrl, token } from '../../common/http';
 import { Link } from 'react-router-dom';
-import { toast } from 'react-toastify';
+import { toast } from '@toast';
 import {
   Home, MapPin, RefreshCw, Edit2, Trash2, Plus,
   Search, Calendar, User, Sun, Clock, ChevronUp, ChevronDown

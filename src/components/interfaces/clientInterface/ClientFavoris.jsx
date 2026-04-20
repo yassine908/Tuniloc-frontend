@@ -31,12 +31,29 @@ const ClientFavoritesPage = () => {
     setRemoving((prev) => [...prev, serviceId]);
     setTimeout(async () => {
       try {
-        await fetch(`${apiUrl}favorites/${favoriteId}`, {
+        const res = await fetch(`${apiUrl}favorites/${serviceId}`, {
           method: "DELETE",
           headers: { Authorization: "Bearer " + token() },
         });
-        setFavorites((prev) => prev.filter((f) => f.id !== favoriteId));
+
+        if (!res.ok) {
+          throw new Error("DELETE failed");
+        }
+
+        const payload = await res.json().catch(() => null);
+        if (payload && payload.removed === false) {
+          throw new Error("Favorite not removed");
+        }
+
+        setFavorites((prev) => prev.filter((f) => (f.service_id ?? f.service?.id ?? f.id) !== serviceId));
+        window.dispatchEvent(
+          new CustomEvent("favorites:changed", {
+            detail: { serviceId, isFavorite: false },
+          })
+        );
       } catch {
+        setRemoving((prev) => prev.filter((id) => id !== serviceId));
+      } finally {
         setRemoving((prev) => prev.filter((id) => id !== serviceId));
       }
     }, 300);

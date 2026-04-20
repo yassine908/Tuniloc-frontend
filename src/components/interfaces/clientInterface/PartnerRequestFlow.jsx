@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
-import { toast } from "react-toastify";
+import { toast } from "@toast";
 import { apiUrl, token } from "../../common/http";
 import { useLanguage } from "../../common/LanguageContext";
 import "../../../css/ClientInterface/PartnerRequestFlow.css";

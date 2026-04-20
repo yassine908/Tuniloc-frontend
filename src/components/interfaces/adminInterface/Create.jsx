@@ -2,7 +2,7 @@ import React, { useState, useRef, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { apiUrl, token } from "../../common/http";
 import { useNavigate, Link } from "react-router-dom";
-import { toast } from "react-toastify";
+import { toast } from "@toast";
 import JoditEditor from "jodit-react";
 import {
   ArrowLeft,

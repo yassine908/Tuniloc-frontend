@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import { BarChart3, Clock, CheckCircle, XCircle } from 'lucide-react';
+import { BarChart3, Clock, CheckCircle, XCircle, Trash2, RotateCcw, AlertTriangle } from 'lucide-react';
 import '../../../css/adminInetrface/ListePartnerRequest.scss';
 import { apiUrl, token } from '../../common/http';
-import { toast } from 'react-toastify';
+import { toast } from '@toast';
 import { useLanguage } from '../../common/LanguageContext';
 import { resolveAvatarUrl } from '../../common/profileUtils';
 
@@ -45,8 +45,10 @@ const ListePartnerRequest = () => {
   });
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [showRejectModal, setShowRejectModal] = useState(false);
+  const [showRevokeModal, setShowRevokeModal] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState(null);
   const [rejectionReason, setRejectionReason] = useState('');
+  const [revokeReason, setRevokeReason] = useState('');
 
   // Récupérer les statistiques
   const fetchStats = async () => {
@@ -181,6 +183,79 @@ const ListePartnerRequest = () => {
     } catch (error) {
       console.error("Erreur lors du refus:", error);
       toast.error(t('Erreur lors du refus de la demande', 'Error while rejecting request', 'حدث خطا اثناء رفض الطلب'));
+    }
+  };
+
+  // Ouvrir le modal de revocation
+  const openRevokeModal = (request) => {
+    setSelectedRequest(request);
+    setRevokeReason('');
+    setShowRevokeModal(true);
+  };
+
+  // Révoquer un partenariat
+  const revokePartnership = async () => {
+    try {
+      const res = await fetch(apiUrl + `admin/partner-requests/${selectedRequest.id}/revoke`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "accept": "application/json",
+          "Authorization": "Bearer " + token(),
+        },
+        body: JSON.stringify({
+          reason: revokeReason || null
+        })
+      });
+
+      const result = await res.json();
+
+      if (result.success) {
+        toast.success(t('Partenariat revoque avec succes !', 'Partnership revoked successfully!', 'تم الغاء الشراكة بنجاح!'));
+        setShowRevokeModal(false);
+        setSelectedRequest(null);
+        setRevokeReason('');
+        fetchRequests();
+        fetchStats();
+      } else {
+        toast.error(result.message || t('Erreur lors de la revocation', 'Error while revoking', 'حدث خطا اثناء الالغاء'));
+      }
+    } catch (error) {
+      console.error("Erreur lors de la revocation:", error);
+      toast.error(t('Erreur lors de la revocation du partenariat', 'Error while revoking partnership', 'حدث خطا اثناء الغاء الشراكة'));
+    }
+  };
+
+  // Supprimer un partenaire
+  const destroyPartner = async (id) => {
+    if (window.confirm(t(
+      'Etes-vous sur de vouloir supprimer ce partenaire ? Son role sera remis a client.',
+      'Are you sure you want to remove this partner? Their role will be reset to client.',
+      'هل انت متاكد من حذف هذا الشريك؟ سيتم اعادة دوره الى عميل.'
+    ))) {
+      try {
+        const res = await fetch(apiUrl + `admin/partner-requests/${id}/partner`, {
+          method: "DELETE",
+          headers: {
+            "content-type": "application/json",
+            "accept": "application/json",
+            "Authorization": "Bearer " + token(),
+          }
+        });
+
+        const result = await res.json();
+
+        if (result.success) {
+          toast.success(t('Partenaire supprime avec succes !', 'Partner removed successfully!', 'تم حذف الشريك بنجاح!'));
+          fetchRequests();
+          fetchStats();
+        } else {
+          toast.error(result.message || t('Erreur lors de la suppression', 'Error while deleting', 'حدث خطا اثناء الحذف'));
+        }
+      } catch (error) {
+        console.error("Erreur lors de la suppression:", error);
+        toast.error(t('Erreur lors de la suppression du partenaire', 'Error while deleting partner', 'حدث خطا اثناء حذف الشريك'));
+      }
     }
   };
 
@@ -484,11 +559,56 @@ const ListePartnerRequest = () => {
                           </button>
                         </>
                       )}
-                      {request.status !== 'pending' && (
+                      {request.status === 'approved' && (
+                        <>
+                          {request.cancellation_requested && (
+                            <span className="badge-cancellation" style={{
+                              display: 'inline-flex', alignItems: 'center', gap: '4px',
+                              background: '#fff7ed', color: '#ea580c', padding: '4px 10px',
+                              borderRadius: '8px', fontSize: '11px', fontWeight: 700,
+                              border: '1px solid #fed7aa', marginBottom: '6px', width: '100%'
+                            }}>
+                              <AlertTriangle size={13} /> {t('Annulation demandee', 'Cancellation requested', 'طلب إلغاء')}
+                            </span>
+                          )}
+                          <button
+                            className="btn-action btn-revoke"
+                            onClick={() => openRevokeModal(request)}
+                            title={t('Annuler le partenariat', 'Revoke partnership', 'الغاء الشراكة')}
+                            style={{
+                              background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                              color: '#fff', border: 'none', padding: '6px 14px',
+                              borderRadius: '8px', fontSize: '11px', fontWeight: 700,
+                              cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px',
+                              transition: 'all 0.2s', marginBottom: '4px'
+                            }}
+                          >
+                            <RotateCcw size={13} /> {t('ANNULER', 'REVOKE', 'الغاء')}
+                          </button>
+                          <button
+                            className="btn-action btn-delete-partner"
+                            onClick={() => destroyPartner(request.id)}
+                            title={t('Supprimer le partenaire', 'Delete partner', 'حذف الشريك')}
+                            style={{
+                              background: 'linear-gradient(135deg, #ef4444, #dc2626)',
+                              color: '#fff', border: 'none', padding: '6px 14px',
+                              borderRadius: '8px', fontSize: '11px', fontWeight: 700,
+                              cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px',
+                              transition: 'all 0.2s'
+                            }}
+                          >
+                            <Trash2 size={13} /> {t('SUPPRIMER', 'DELETE', 'حذف')}
+                          </button>
+                        </>
+                      )}
+                      {request.status === 'rejected' && (
                         <span className="status-final">
-                          {request.status === 'approved'
-                            ? t('Deja approuvee', 'Already approved', 'تمت الموافقة مسبقا')
-                            : t('Deja refusee', 'Already rejected', 'تم الرفض مسبقا')}
+                          {t('Deja refusee', 'Already rejected', 'تم الرفض مسبقا')}
+                        </span>
+                      )}
+                      {request.status === 'revoked' && (
+                        <span className="status-final" style={{ color: '#d97706' }}>
+                          {t('Partenariat revoque', 'Partnership revoked', 'تم الغاء الشراكة')}
                         </span>
                       )}
                     </div>
@@ -568,6 +688,59 @@ const ListePartnerRequest = () => {
                 disabled={rejectionReason.trim().length < 10}
               >
                 {t('Confirmer le refus', 'Confirm rejection', 'تاكيد الرفض')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal de revocation */}
+      {showRevokeModal && (
+        <div className="modal-overlay" onClick={() => setShowRevokeModal(false)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h3>{t('Annuler le partenariat', 'Revoke partnership', 'الغاء الشراكة')}</h3>
+              <button 
+                className="modal-close"
+                onClick={() => setShowRevokeModal(false)}
+              >
+                ×
+              </button>
+            </div>
+            
+            <div className="modal-body">
+              <p className="modal-info">
+                {t('Vous etes sur le point de revoquer le partenariat de', 'You are about to revoke the partnership of', 'انت على وشك الغاء شراكة')} <strong>{selectedRequest?.user?.name}</strong>
+              </p>
+              <p className="modal-info" style={{ fontSize: '13px', color: '#64748b', marginTop: '4px' }}>
+                {t('Le role de l\'utilisateur sera remis a "client".', 'The user role will be reset to "client".', 'سيتم اعادة دور المستخدم الى "عميل".')}
+              </p>
+              
+              <label htmlFor="revoke-reason">
+                {t('Motif de revocation (optionnel)', 'Revocation reason (optional)', 'سبب الالغاء (اختياري)')}
+              </label>
+              <textarea
+                id="revoke-reason"
+                value={revokeReason}
+                onChange={(e) => setRevokeReason(e.target.value)}
+                placeholder={t('Expliquez pourquoi ce partenariat est revoque...', 'Explain why this partnership is revoked...', 'اشرح سبب الغاء هذه الشراكة...')}
+                rows="4"
+              />
+            </div>
+
+            <div className="modal-footer">
+              <button 
+                className="btn-cancel"
+                onClick={() => setShowRevokeModal(false)}
+              >
+                {t('Annuler', 'Cancel', 'الغاء')}
+              </button>
+              <button 
+                className="btn-confirm-reject"
+                onClick={revokePartnership}
+                style={{ background: 'linear-gradient(135deg, #f59e0b, #d97706)' }}
+              >
+                {t('Confirmer la revocation', 'Confirm revocation', 'تاكيد الالغاء')}
               </button>
             </div>
           </div>

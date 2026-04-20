@@ -9,6 +9,7 @@ import LanguageDropdown from "../../common/LanguageDropdown";
 import { useTheme } from "../../common/ThemeContext";
 import { useLanguage } from "../../common/LanguageContext";
 import { getInitials, resolveAvatarUrl } from "../../common/profileUtils";
+import NotificationBell from "../../common/notifications/NotificationBell";
 import "../../../css/ClientInterface/ClientNavbar.css";
 import "../../../css/ClientInterface/PartnerNavbar.css";
 
@@ -132,36 +133,7 @@ const PartnerNavbar = () => {
             </button>
 
             {/* Notifications */}
-            <div className="tl-notif-wrap" ref={notifRef}>
-              <button
-                className="tl-icon-btn"
-                onClick={() => { setNotifOpen((v) => !v); setProfileOpen(false); }}
-              >
-                <Bell size={20} />
-                {unreadCount > 0 && <span className="tl-notif-badge">{unreadCount}</span>}
-              </button>
-              {notifOpen && (
-                <div className="tl-dropdown tl-notif-dropdown">
-                  <div className="tl-dropdown__header">
-                    <span>{t("Notifications", "Notifications", "الإشعارات")}</span>
-                    <span className="tl-dropdown__action">{t("Tout lire", "Mark all read", "قراءة الكل")}</span>
-                  </div>
-                  {notifications.map((n) => (
-                    <div
-                      key={n.id}
-                      className={`tl-notif-item${n.unread ? " tl-notif-item--unread" : ""}`}
-                    >
-                      <span className="tl-notif-item__emoji">{n.emoji}</span>
-                      <div className="tl-notif-item__body">
-                        <p>{n.msg}</p>
-                        <span>{n.time}</span>
-                      </div>
-                      {n.unread && <div className="tl-notif-item__dot" />}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+            <NotificationBell />
 
             {/* Profil */}
             <div className="tl-profile-wrap" ref={profileRef}>

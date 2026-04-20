@@ -2,7 +2,7 @@ import { useContext, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { apiUrl } from '../common/http.jsx';
 import { Authcontext } from './Auth.jsx';
-import { toast } from 'react-toastify';
+import { toast } from '@toast';
 import bannerImage from '../../assets/banner.png';
 import '../../css/signin.css';
 

@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { AlertTriangle } from 'lucide-react';
 import { Authcontext } from '../authentication/Auth';
 import { apiUrl, token as getToken } from './http';
-import { toast } from 'react-toastify';
+import { toast } from '@toast';
 
 export default function GuestAccountBanner() {
   const { user } = useContext(Authcontext);

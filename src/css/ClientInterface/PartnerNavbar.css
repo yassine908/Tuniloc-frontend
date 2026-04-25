@@ -1,161 +1,158 @@
 /* ================================================================
    PartnerNavbar.css — Styles spécifiques à la navbar partenaire
-   Importé en plus de ClientNavbar.css pour les éléments propres
-   au contexte partenaire (stats bar, badge, quick action).
 ================================================================ */
 @import './Variables.css';
 
-/* ── Badge "Partenaire" ────────────────────────────────────────── */
-.tl-partner-badge {
-  font-size: .63rem;
-  font-weight: 800;
-  color: var(--c-primary);
-  background: rgba(255,255,255,.92);
-  padding: .22rem .62rem;
-  border-radius: 99px;
-  letter-spacing: .3px;
-  flex-shrink: 0;
-  box-shadow: 0 1px 6px rgba(0,0,0,.1);
-  white-space: nowrap;
-  line-height: 1;
+/* ── Override: navbar background = dark (same as admin) ──────── */
+.pn-navbar {
+  background: linear-gradient(180deg, #0f172a 0%, #1b2a42 100%) !important;
+  animation: none !important;
+  box-shadow: 0 2px 24px rgba(0,0,0,0.4) !important;
+  border-bottom: 1px solid rgba(255,255,255,0.06) !important;
 }
 
-/* ── Barre de statistiques partenaire ─────────────────────────── */
-.tl-stats-bar {
+/* ── Logo ────────────────────────────────────────────────────── */
+.pn-logo {
   display: flex;
   align-items: center;
-  gap: .75rem;
-  background: rgba(255,255,255,.13);
-  border: 1px solid rgba(255,255,255,.22);
-  border-radius: var(--r-lg);
-  padding: .55rem 1.1rem;
-  backdrop-filter: blur(12px);
+  gap: .65rem;
+  cursor: pointer;
   flex-shrink: 0;
-  transition: var(--ease);
+  transition: transform .2s ease;
 }
-.tl-stats-bar:hover {
-  background: rgba(255,255,255,.2);
-  border-color: rgba(255,255,255,.34);
-}
+.pn-logo:hover { transform: scale(1.03); }
 
-.tl-stats-bar__item {
-  display: flex;
-  align-items: center;
-  gap: .45rem;
-}
-
-.tl-stats-bar__icon {
-  color: rgba(255,255,255,.78);
+.pn-logo-icon {
+  width: 38px; height: 38px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 14px rgba(59,130,246,0.4);
   flex-shrink: 0;
+  transition: transform .25s;
 }
+.pn-logo:hover .pn-logo-icon { transform: rotate(-6deg) scale(1.08); }
 
-.tl-stats-bar__content {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.tl-stats-bar__label {
-  font-size: .62rem;
-  color: rgba(255,255,255,.72);
-  font-weight: 600;
-  white-space: nowrap;
-  line-height: 1;
-}
-
-.tl-stats-bar__value {
-  font-size: .88rem;
-  color: #fff;
-  font-weight: 800;
-  letter-spacing: -.2px;
-  line-height: 1.25;
-}
-
-.tl-stats-bar__div {
-  width: 1px;
-  height: 1.6rem;
-  background: rgba(255,255,255,.2);
-  flex-shrink: 0;
-}
-
-/* ── Bouton "Ajouter un bien" (navbar) ─────────────────────────── */
-.tl-btn-add-property {
+.pn-logo-text-wrap {
   display: flex;
   align-items: center;
   gap: .5rem;
-  padding: .52rem 1.2rem;
-  background: rgba(255,255,255,.18);
-  border: 1.5px solid rgba(255,255,255,.35);
-  border-radius: 99px;
-  color: #fff;
-  font-size: .82rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: var(--spring);
-  backdrop-filter: blur(8px);
-  white-space: nowrap;
-  letter-spacing: .2px;
-}
-.tl-btn-add-property:hover {
-  background: rgba(255,255,255,.32);
-  border-color: rgba(255,255,255,.6);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 22px rgba(0,0,0,.22);
-}
-.tl-btn-add-property:active {
-  transform: translateY(0);
 }
 
-/* ── Bouton "Ajouter un bien" (mobile menu) ────────────────────── */
-.tl-mobile-menu__add-btn {
+.pn-logo-title {
+  font-size: 1.3rem;
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: -.6px;
+  line-height: 1;
+}
+
+.pn-partner-chip {
+  font-size: .63rem;
+  font-weight: 800;
+  color: #3b82f6;
+  background: rgba(59,130,246,0.15);
+  border: 1px solid rgba(59,130,246,0.35);
+  padding: .22rem .7rem;
+  border-radius: 99px;
+  letter-spacing: .3px;
+  white-space: nowrap;
+}
+
+/* ── CTA "Add property" button ──────────────────────────────── */
+.pn-cta-btn {
   display: flex;
   align-items: center;
-  gap: .75rem;
-  width: 100%;
-  padding: .9rem 1.1rem;
-  background: var(--c-grad-soft);
-  border: 1.5px solid var(--c-border);
-  border-radius: var(--r-md);
-  color: var(--c-primary);
+  gap: .45rem;
+  padding: .5rem 1.1rem;
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  border: none;
+  border-radius: 10px;
+  color: #fff;
+  font-size: .8rem;
   font-weight: 700;
-  font-size: .875rem;
   cursor: pointer;
-  transition: var(--ease);
-  margin-bottom: .375rem;
+  transition: all .25s cubic-bezier(.4,0,.2,1);
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(59,130,246,0.35);
+  letter-spacing: .2px;
 }
-.tl-dark .tl-mobile-menu__add-btn {
-  color: var(--c-light);
+.pn-cta-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 22px rgba(59,130,246,0.5);
+  background: linear-gradient(135deg, #60a5fa, #2563eb);
 }
-.tl-mobile-menu__add-btn:hover {
-  background: rgba(50,120,224,.1);
+.pn-cta-btn:active { transform: translateY(0) scale(.97); }
+
+/* ── Notification bell — prominent ─────────────────────────── */
+.pn-notif-wrap {
+  position: relative;
 }
 
-/* ── Mobile menu item: active state ────────────────────────────── */
+/* Override NotificationBell button to be more visible */
+.pn-notif-wrap .tl-icon-btn,
+.pn-notif-wrap button[class*="notif"],
+.pn-notif-wrap > button {
+  background: rgba(239,68,68,0.15) !important;
+  border: 1.5px solid rgba(239,68,68,0.4) !important;
+  box-shadow: 0 0 0 0 rgba(239,68,68,0.4);
+  animation: pn-notif-glow 2.5s ease-in-out infinite !important;
+}
+.pn-notif-wrap .tl-icon-btn:hover,
+.pn-notif-wrap > button:hover {
+  background: rgba(239,68,68,0.28) !important;
+  border-color: rgba(239,68,68,0.7) !important;
+  transform: translateY(-3px) scale(1.05) !important;
+  box-shadow: 0 6px 22px rgba(239,68,68,0.35) !important;
+  animation: none !important;
+}
+
+@keyframes pn-notif-glow {
+  0%,100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); }
+  50%      { box-shadow: 0 0 0 6px rgba(239,68,68,0.18); }
+}
+
+/* ── Profile button override ────────────────────────────────── */
+.pn-profile-btn {
+  background: rgba(255,255,255,0.07) !important;
+  border: 1.5px solid rgba(255,255,255,0.14) !important;
+}
+
+/* ── Avatar ring ────────────────────────────────────────────── */
+.pn-avatar {
+  box-shadow: 0 0 0 2px rgba(59,130,246,0.5) !important;
+}
+
+/* ── Mobile add btn ─────────────────────────────────────────── */
+.tl-mobile-menu__add-btn {
+  display: flex; align-items: center; gap: .75rem; width: 100%;
+  padding: .9rem 1.1rem;
+  background: linear-gradient(135deg, rgba(59,130,246,0.12), rgba(29,78,216,0.08));
+  border: 1.5px solid rgba(59,130,246,0.25);
+  border-radius: 12px;
+  color: #3b82f6; font-weight: 700; font-size: .875rem;
+  cursor: pointer; transition: all .2s; margin-bottom: .375rem;
+}
+.tl-mobile-menu__add-btn:hover { background: rgba(59,130,246,0.2); }
+
+/* ── Mobile menu item active ────────────────────────────────── */
 .tl-mobile-menu__item--active {
-  background: var(--c-grad-soft);
+  background: rgba(10,61,98,0.08);
   color: var(--c-primary);
   font-weight: 700;
-}
-.tl-dark .tl-mobile-menu__item--active {
-  color: var(--c-light);
 }
 .tl-mobile-menu__active-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--c-light);
-  margin-left: auto;
-  flex-shrink: 0;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--c-primary); margin-left: auto; flex-shrink: 0;
 }
 
-/* ── Responsive ────────────────────────────────────────────────── */
-@media (max-width: 1200px) {
-  .tl-stats-bar__label { display: none; }
-  .tl-stats-bar { gap: .55rem; padding: .5rem .875rem; }
-  .tl-btn-add-property span { display: none; }
-  .tl-btn-add-property { padding: .52rem .65rem; }
+/* ── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 1100px) {
+  .pn-cta-btn span { display: none; }
+  .pn-cta-btn { padding: .5rem .65rem; }
 }
 @media (max-width: 920px) {
-  .tl-stats-bar { display: none; }
-  .tl-btn-add-property { display: none; }
+  .pn-cta-btn { display: none; }
+  .tl-navbar__actions { display: none !important; }
+  .tl-hamburger { display: flex !important; }
 }

@@ -67,7 +67,7 @@ const AdminLayout = () => {
         {/* Container principal avec Sidebar + Contenu */}
         <div style={styles.mainContainer}>
           {/* Sidebar Desktop */}
-          <aside style={{ ...styles.sidebarDesktop, backgroundColor: darkMode ? '#111827' : '#ffffff' }} className="admin-sidebar-desktop">
+          <aside style={{ ...styles.sidebarDesktop, backgroundColor: darkMode ? '#111827' : '#0f172a' }} className="admin-sidebar-desktop">
             <AdminSidebar currentPath={location.pathname} />
           </aside>
           
@@ -80,7 +80,7 @@ const AdminLayout = () => {
                 onClick={() => setIsSidebarOpen(false)}
               />
               <aside 
-                style={{ ...styles.sidebarMobile, backgroundColor: darkMode ? '#111827' : '#ffffff' }}
+                style={{ ...styles.sidebarMobile, backgroundColor: darkMode ? '#111827' : '#0f172a' }}
                 className="admin-sidebar-mobile-content"
               >
                 <AdminSidebar currentPath={location.pathname} />
@@ -121,40 +121,42 @@ const styles = {
   },
   sidebarDesktop: {
     width: '260px',
-    backgroundColor: '#ffffff',
-    boxShadow: '2px 0 8px rgba(0, 0, 0, 0.08)',
+    backgroundColor: '#0f172a',
+    boxShadow: '2px 0 8px rgba(0, 0, 0, 0.2)',
     position: 'sticky',
-    top: '80px',
-    height: 'calc(100vh - 80px)',
+    top: '0',
+    height: '100vh',
     flexShrink: 0,
     zIndex: 10,
+    overflowY: 'auto',
   },
   sidebarMobile: {
     position: 'fixed',
-    top: '80px',
+    top: '0',
     left: 0,
     width: '280px',
-    height: 'calc(100vh - 80px)',
-    backgroundColor: '#ffffff',
-    boxShadow: '4px 0 16px rgba(0, 0, 0, 0.2)',
+    height: '100vh',
+    backgroundColor: '#0f172a',
+    boxShadow: '4px 0 16px rgba(0, 0, 0, 0.4)',
     zIndex: 1001,
     animation: 'slideIn 0.3s ease-out',
   },
   overlay: {
     position: 'fixed',
-    top: '80px',
+    top: '0',
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
     zIndex: 1000,
     animation: 'fadeIn 0.3s ease-out',
   },
   content: {
     flex: 1,
-    padding: '24px',
+    padding: '0',
     backgroundColor: '#f1f5f9',
-    minHeight: 'calc(100vh - 80px)',
+    minHeight: '100vh',
+    overflowY: 'auto',
   },
   toggleButton: {
     display: 'flex',

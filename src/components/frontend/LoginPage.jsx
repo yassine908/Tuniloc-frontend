@@ -17,14 +17,14 @@ function LoginPage() {
             {/* Background Silk Effect - Couleurs harmonisées avec le thème */}
             <div className="silk-background">
                 <Silk_effect
-                    speed={1.2}
+                    speed={2.5}
                     scale={0.7}
                     color="#7B9FB1"
                     noiseIntensity={0.5}
                     rotation={0.07}
                 />
             </div>
-            <Header/>
+          
 
             {/* Content Overlay - Formulaires centrés */}
             <div className="login-page-content">

@@ -494,13 +494,16 @@ const HomeDetails = () => {
               className={`pmap-tab${activeTab === "photos" ? " active" : ""}`}
               onClick={() => setActiveTab("photos")}
               type="button"
+              aria-pressed={activeTab === "photos"}
             >
               <i className="bi bi-images" /> Photos
+              <span className="pmap-tab-count">{imgs.length}</span>
             </button>
             <button
               className={`pmap-tab${activeTab === "map" ? " active" : ""}`}
               onClick={() => setActiveTab("map")}
               type="button"
+              aria-pressed={activeTab === "map"}
             >
               <i className="bi bi-map" /> Carte
             </button>

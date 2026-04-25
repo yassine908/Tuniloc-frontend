@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { apiUrl, fileUrl, token } from "../../common/http";
+import MapView from "../../common/MapView";
 import "../../../css/ClientInterface/ClientListingsPage.css";
 
 // ── Image Carousel ────────────────────────────────────────────────────────────
@@ -79,6 +80,7 @@ const ClientListingsPage = () => {
   const [favorites, setFavorites] = useState([]);
   const [loading, setLoading] = useState(true);
   const [typeFilter, setTypeFilter] = useState("Tous");
+  const [hoveredServiceId, setHoveredServiceId] = useState(null);
 
   // Search form state
   const [address, setAddress] = useState("");
@@ -277,6 +279,24 @@ const ClientListingsPage = () => {
         </form>
       </div>
 
+      {/* ── Map section (same integration pattern as ListeHomes) ── */}
+      <section className="tl-lc-map-section" aria-label="Carte des hébergements">
+        <div className="tl-lc-map-topbar">
+          <p className="tl-lc-map-title">Explorer les hébergements sur la carte</p>
+          <span className="tl-lc-map-count">
+            {services.length} bien{services.length !== 1 ? "s" : ""}
+          </span>
+        </div>
+        <div className="tl-lc-map-frame">
+          <MapView
+            services={services}
+            height="100%"
+            hoveredServiceId={hoveredServiceId}
+            linkPrefix="/client/service"
+          />
+        </div>
+      </section>
+
       {/* ── Filters + result count ── */}
       <div className="tl-lc-filters-wrap">
         <div className="tl-lc-filters-inner">
@@ -334,7 +354,13 @@ const ClientListingsPage = () => {
                 const isAvailable = s.availability === "available" && !isReserved;
                 const availableFrom = s.end_date || s.reserved_until || null;
                 return (
-                  <div key={s.id || i} className="tl-lc-card" style={{ animationDelay: `${Math.min(i, 9) * 55}ms` }}>
+                  <div
+                    key={s.id || i}
+                    className="tl-lc-card"
+                    style={{ animationDelay: `${Math.min(i, 9) * 55}ms` }}
+                    onMouseEnter={() => setHoveredServiceId(s.id)}
+                    onMouseLeave={() => setHoveredServiceId(null)}
+                  >
 
                     {/* Image carousel zone */}
                     <div className="tl-lc-card__img-wrap" onClick={() => navigate(`/client/service/${s.id}`)}>

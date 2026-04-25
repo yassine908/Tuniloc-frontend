@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import axios from 'axios';
 import { apiUrl, token } from './http';
 import { Authcontext } from '../authentication/Auth';
@@ -46,9 +46,16 @@ const SettingsPage = () => {
       ...profileData,
     };
 
-    const mergedAvatar = extractAvatarValue(profileData) ?? extractAvatarValue(storedUser) ?? extractAvatarValue(authUser);
-    if (mergedAvatar) {
-      merged.avatar = mergedAvatar;
+    // Always prefer profileImageUrl (full URL from backend) as the avatar
+    const finalAvatarUrl =
+      profileData.profileImageUrl ||
+      extractAvatarValue(profileData) ||
+      extractAvatarValue(storedUser) ||
+      extractAvatarValue(authUser);
+
+    if (finalAvatarUrl) {
+      merged.avatar = finalAvatarUrl;
+      merged.profileImageUrl = profileData.profileImageUrl || merged.profileImageUrl;
     }
 
     if (merged.token) {
@@ -80,7 +87,9 @@ const SettingsPage = () => {
         date_of_birth: userData.date_of_birth || '',
         bio: userData.bio || '',
       }));
-      const avatarUrl = resolveAvatarUrlFromValue(extractAvatarValue(userData));
+      const avatarUrl =
+        userData.profileImageUrl ||
+        resolveAvatarUrlFromValue(extractAvatarValue(userData));
       setAvatarPreview(avatarUrl || null);
       syncUserSession(userData);
     } catch (error) {
@@ -162,13 +171,22 @@ const SettingsPage = () => {
 
     try {
       const response = await uploadAvatar(file);
-      const updatedUser = response.data?.data || response.data?.user || {};
-      const finalAvatar = resolveAvatarUrlFromValue(extractAvatarValue(updatedUser));
 
-      if (updatedUser && Object.keys(updatedUser).length > 0) {
-        syncUserSession(updatedUser);
+      // The /profile-image endpoint returns { data: { profileImage, profileImageUrl } }
+      // The /update-profile endpoint returns { user: { ..., profileImageUrl } }
+      const responseData = response.data?.data || response.data?.user || {};
+
+      // Use profileImageUrl directly if the backend sends it (full resolved URL)
+      const finalAvatar =
+        responseData.profileImageUrl ||
+        resolveAvatarUrlFromValue(extractAvatarValue(responseData)) ||
+        null;
+
+      if (responseData && Object.keys(responseData).length > 0) {
+        syncUserSession(responseData);
       }
 
+      // Set final avatar BEFORE revoking the blob, so there's no blank frame
       setAvatarPreview(finalAvatar || tempPreviewUrl);
       setFormData(prev => ({ ...prev, avatar: null }));
       setMessage({

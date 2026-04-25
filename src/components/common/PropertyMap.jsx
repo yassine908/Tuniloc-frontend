@@ -19,6 +19,7 @@ L.Icon.Default.mergeOptions({
 const POI_CATEGORIES = [
   { id: "pharmacy",    label: "Pharmacie",      icon: "bi-plus-circle-fill",  bi: "bi-plus-lg",          color: "#10b981", bg: "#d1fae5", query: "amenity=pharmacy",    radius: 2000 },
   { id: "school",      label: "École",          icon: "bi-mortarboard-fill",  bi: "bi-mortarboard-fill", color: "#3b82f6", bg: "#dbeafe", query: "amenity=school",       radius: 3000 },
+  { id: "faculty",     label: "Faculté",        icon: "bi-building",          bi: "bi-building",         color: "#2563eb", bg: "#dbeafe", query: "amenity=university",   radius: 6000 },
   { id: "hospital",    label: "Hôpital",        icon: "bi-heart-pulse-fill",  bi: "bi-hospital-fill",    color: "#ef4444", bg: "#fee2e2", query: "amenity=hospital",     radius: 8000 },
   { id: "bank",        label: "Banque",         icon: "bi-bank2",             bi: "bi-bank2",            color: "#f59e0b", bg: "#fef3c7", query: "amenity=bank",         radius: 2000 },
   { id: "supermarket", label: "Supermarché",    icon: "bi-cart-fill",         bi: "bi-cart-fill",        color: "#8b5cf6", bg: "#ede9fe", query: "shop=supermarket",     radius: 3000 },

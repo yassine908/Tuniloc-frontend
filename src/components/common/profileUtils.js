@@ -24,7 +24,14 @@ export const getInitials = (name, fallback = '?') => {
 
 export const extractAvatarValue = (user = {}) => {
   if (!user || typeof user !== 'object') return null;
+
+  // ── Priority 1: full resolved URLs (backend returns these)
+  if (user.profileImageUrl && typeof user.profileImageUrl === 'string' && user.profileImageUrl.trim()) {
+    return user.profileImageUrl.trim();
+  }
+
   const direct = (
+    user.profileImage ??
     user.avatar ??
     user.avatar_url ??
     user.avatarUrl ??
@@ -116,12 +123,7 @@ export const resolveAvatarUrlFromValue = (avatarValue) => {
     normalizedValue.startsWith('data:') ||
     normalizedValue.startsWith('blob:')
   ) {
-    const marker = '/storage/';
-    const markerIndex = normalizedValue.indexOf(marker);
-    if (markerIndex >= 0) {
-      const storageRelative = normalizedValue.slice(markerIndex + marker.length);
-      return `${fileUrl}storage/${storageRelative}`;
-    }
+    // Already a full URL — return it directly without re-processing
     return normalizedValue;
   }
 

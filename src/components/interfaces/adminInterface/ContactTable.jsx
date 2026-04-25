@@ -254,10 +254,33 @@ const AdminContactMessages = () => {
 
   if (loading) {
     return (
-      <div className="admin-container">
-        <div className="loading-spinner">
-          <div className="spinner"></div>
-          <p>Chargement des messages...</p>
+      <div
+        className="admin-container"
+        style={{
+          minHeight: '100vh',
+          background: '#f5f7fa',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '2rem'
+        }}
+      >
+        <div
+          className="loading-spinner"
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '1rem'
+          }}
+        >
+          <div
+            className="tl-spinner tl-spinner-lg tl-spinner-primary"
+            role="status"
+            aria-label="Chargement des messages"
+          ></div>
+          <p style={{ color: '#475569', fontSize: '0.95rem' }}>Chargement des messages...</p>
         </div>
       </div>
     );

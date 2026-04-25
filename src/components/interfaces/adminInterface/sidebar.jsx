@@ -103,7 +103,7 @@ const AdminSidebar = ({ currentPath }) => {
             </div>
             <div>
               <h2 style={styles.logoText}>{t("Admin", "Admin", "المشرف")}</h2>
-              <p style={styles.logoSubtext}>TuniLoc</p>
+              
             </div>
           </div>
         )}

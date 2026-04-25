@@ -1,0 +1,158 @@
+/* ====================================================
+   TuniLoc Bridge – Material Dashboard visual style
+   Adapts Material Dashboard design to TuniLoc palette
+   ==================================================== */
+
+:root {
+  --md-primary: #0A3D62;      /* Petrol TuniLoc */
+  --md-info:    #1a7a9a;      /* Cyan TuniLoc    */
+  --md-accent:  #FAD4C0;      /* Salmon TuniLoc  */
+  --md-success: #10b981;
+  --md-warning: #f59e0b;
+  --md-danger:  #ef4444;
+  --md-white:   #ffffff;
+  --md-bg:      #f5f5f5;
+}
+
+/* === Card base === */
+.tl-md-card {
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 1px 4px 0 rgba(0,0,0,.14);
+  position: relative;
+  margin-bottom: 20px;
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.tl-md-card:hover {
+  box-shadow: 0 8px 32px rgba(0,0,0,0.12) !important;
+  transform: translateY(-2px);
+}
+
+/* === Card Header base === */
+.tl-md-card-header {
+  border-radius: 6px;
+  padding: 15px;
+  margin: -15px 15px 0;
+  position: relative;
+  z-index: 1;
+}
+
+/* Header with floating icon (stats cards) */
+.tl-md-card-header-icon {
+  float: right;
+  width: 56px;
+  height: 56px;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: -20px;
+  margin-right: 15px;
+}
+
+/* === Gradient classes for CardHeader === */
+.tl-md-header-primary {
+  background: linear-gradient(195deg, #1a6a9a, #0A3D62) !important;
+  box-shadow: 0 4px 20px 0 rgba(10,61,98,.14), 0 7px 10px -5px rgba(10,61,98,.4) !important;
+}
+.tl-md-header-info {
+  background: linear-gradient(195deg, #49a3c3, #1a7a9a) !important;
+  box-shadow: 0 4px 20px 0 rgba(26,122,154,.14), 0 7px 10px -5px rgba(26,122,154,.4) !important;
+}
+.tl-md-header-success {
+  background: linear-gradient(195deg, #66BB6A, #43A047) !important;
+  box-shadow: 0 4px 20px 0 rgba(76,175,80,.14), 0 7px 10px -5px rgba(76,175,80,.4) !important;
+}
+.tl-md-header-warning {
+  background: linear-gradient(195deg, #FFA726, #FB8C00) !important;
+  box-shadow: 0 4px 20px 0 rgba(255,152,0,.14), 0 7px 10px -5px rgba(255,152,0,.4) !important;
+}
+.tl-md-header-danger {
+  background: linear-gradient(195deg, #EF5350, #E53935) !important;
+  box-shadow: 0 4px 20px 0 rgba(244,67,54,.14), 0 7px 10px -5px rgba(244,67,54,.4) !important;
+}
+.tl-md-header-purple {
+  background: linear-gradient(195deg, #ab47bc, #7b1fa2) !important;
+  box-shadow: 0 4px 20px 0 rgba(123,31,162,.14), 0 7px 10px -5px rgba(123,31,162,.4) !important;
+}
+.tl-md-header-petrol {
+  background: linear-gradient(195deg, #1a6a9a, #0A3D62) !important;
+  box-shadow: 0 4px 20px 0 rgba(10,61,98,.14), 0 7px 10px -5px rgba(10,61,98,.4) !important;
+}
+
+/* === Card Body === */
+.tl-md-card-body {
+  padding: 16px 20px;
+  overflow: auto;
+}
+
+/* === Card Footer === */
+.tl-md-card-footer {
+  padding: 8px 20px 14px;
+  border-top: 1px solid #eee;
+  margin-top: 4px;
+  color: #999;
+  font-size: .875rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* === Stats card layout === */
+.tl-md-stats-card .tl-md-card-body {
+  text-align: right;
+  padding-top: 10px;
+}
+
+/* === Divider === */
+.tl-md-divider {
+  height: 1px;
+  background: rgba(0,0,0,.08);
+  margin: 10px 0;
+}
+
+/* === Clearfix after floating header icon === */
+.tl-md-card::after {
+  content: "";
+  display: table;
+  clear: both;
+}
+
+/* === KPI value text === */
+.tl-md-kpi-label {
+  color: #999;
+  margin: 0;
+  font-size: .875rem;
+  font-weight: 500;
+}
+
+.tl-md-kpi-value {
+  font-size: 1.75rem;
+  font-weight: 800;
+  margin: 4px 0;
+  color: #3C4858;
+  letter-spacing: -0.5px;
+}
+
+/* === Chart card header (full-width) === */
+.tl-md-chart-header {
+  border-radius: 6px;
+  padding: 16px 20px;
+  margin: -15px 15px 0;
+}
+
+/* === Mini table overrides === */
+.mini-tbl tr:hover td {
+  background: #f8fafc !important;
+}
+
+/* === Animations === */
+@keyframes tlFadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.dash-card {
+  animation: tlFadeInUp .4s ease-out both;
+}

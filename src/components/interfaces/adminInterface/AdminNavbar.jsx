@@ -55,7 +55,7 @@ const AdminNavbar = ({ onSearchChange, searchQuery = "" }) => {
         <div style={styles.content}>
           {/* Logo avec effet de dégradé */}
           <div style={styles.logo}>
-            <div style={styles.logoIcon}>TL</div>
+            
             <span style={styles.logoText}>TuniLoc</span>
           </div>
 
@@ -267,12 +267,13 @@ const AdminNavbar = ({ onSearchChange, searchQuery = "" }) => {
 
 const styles = {
   navbar: {
-    background: "linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%)",
-    boxShadow: "0 8px 32px rgba(29, 78, 216, 0.25)",
+    background: "linear-gradient(180deg, #0f172a 0%, #1e293b 100%)",
+    boxShadow: "0 4px 24px rgba(0, 0, 0, 0.35)",
     position: "sticky",
     top: 0,
     zIndex: 1000,
     backdropFilter: "blur(10px)",
+    borderBottom: "1px solid rgba(255,255,255,0.06)",
   },
   container: {
     maxWidth: "1400px",
@@ -296,14 +297,14 @@ const styles = {
     width: "40px",
     height: "40px",
     borderRadius: "12px",
-    background: "linear-gradient(135deg, #ffffff 0%, #f0f0f0 100%)",
+    background: "linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
     fontWeight: "800",
     fontSize: "1rem",
-    color: "#1d4ed8",
-    boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
+    color: "white",
+    boxShadow: "0 4px 12px rgba(59, 130, 246, 0.35)",
   },
   logoText: {
     fontSize: "1.5rem",
@@ -329,16 +330,16 @@ const styles = {
     paddingBottom: "1rem",
   },
   searchContainer: {
-    backgroundColor: "rgba(255, 255, 255, 0.15)",
+    backgroundColor: "rgba(255, 255, 255, 0.06)",
     backdropFilter: "blur(20px)",
-    border: "1px solid rgba(255, 255, 255, 0.25)",
+    border: "1px solid rgba(255, 255, 255, 0.1)",
     borderRadius: "14px",
     padding: "0.75rem 1.25rem",
     display: "flex",
     alignItems: "center",
     gap: "0.875rem",
     transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
-    boxShadow: "0 4px 16px rgba(0, 0, 0, 0.1)",
+    boxShadow: "0 4px 16px rgba(0, 0, 0, 0.2)",
   },
   searchIcon: {
     color: "rgba(255, 255, 255, 0.9)",
@@ -403,8 +404,8 @@ const styles = {
     alignItems: "center",
     gap: "0.75rem",
     padding: "0.5rem 0.875rem",
-    background: "rgba(255, 255, 255, 0.15)",
-    border: "none",
+    background: "rgba(255, 255, 255, 0.06)",
+    border: "1px solid rgba(255,255,255,0.1)",
     borderRadius: "14px",
     cursor: "pointer",
     transition: "all 0.3s",
@@ -413,14 +414,14 @@ const styles = {
     width: "36px",
     height: "36px",
     borderRadius: "10px",
-    background: "linear-gradient(135deg, #fff 0%, #f0f0f0 100%)",
+    background: "linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
     fontWeight: "700",
     fontSize: "0.875rem",
-    color: "#1d4ed8",
-    boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
+    color: "white",
+    boxShadow: "0 2px 8px rgba(59, 130, 246, 0.3)",
   },
   profileInfo: {
     display: "flex",
@@ -471,7 +472,7 @@ const styles = {
     width: "48px",
     height: "48px",
     borderRadius: "12px",
-    background: "linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%)",
+    background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",

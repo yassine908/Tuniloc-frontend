@@ -1,132 +1,242 @@
 # TuniLoc Frontend
 
-TuniLoc is a modern real estate and property management platform built with React and Vite. It provides a seamless experience for users to find homes, for partners to list properties, and for administrators to manage the entire ecosystem.
+Frontend web de TuniLoc, une plateforme immobiliere multi-role pensee pour simplifier la recherche, la reservation et la gestion de biens entre clients, partenaires et administrateurs.
 
-## Features
+## Sommaire
 
-### Public Interface
-- **Home**: Landing page with featured properties and search.
-- **Listings**: Browse available homes and properties.
-- **Details**: View detailed information about specific properties (`/service/:id`).
-- **Partnership**: Information and application to become a partner.
-- **Contact**: Contact form for inquiries.
-- **About**: Information about the platform.
+- [Vue d'ensemble](#vue-densemble)
+- [Features principales](#features-principales)
+- [Points forts](#points-forts)
+- [Stack technique](#stack-technique)
+- [Installation et lancement](#installation-et-lancement)
+- [Configuration](#configuration)
+- [Scripts npm](#scripts-npm)
+- [Apercu des routes](#apercu-des-routes)
+- [Structure du projet](#structure-du-projet)
 
-### Client Interface (Protected)
-- **Dashboard**: Overview of client activities.
-- **Reservations**: Manage and view booking history.
-- **Favorites**: Save and manage favorite listings.
-- **Partner Request**: Submit and track requests to become a partner.
-- **Settings**: Manage profile and security settings.
+## Vue d'ensemble
 
-### Partner Interface (Protected)
-- **Dashboard**: Partner-specific overview.
-- **Property Management**: Create, edit, and manage property listings (`/properties`).
-- **Reservations**: View and manage reservations for listed properties.
-- **Settings**: Manage profile and security settings.
+TuniLoc centralise tout le parcours immobilier dans une seule interface:
 
-### Admin Interface (Protected)
-- **Dashboard**: Global platform overview.
-- **Listings Management**: Full control over all listings on the platform.
-- **User Management**: Manage Clients and Partners.
-- **Request Management**: Review and approve Partner requests.
-- **Content Management**: Manage Testimonials and Contact messages.
+- decouvrir des logements et consulter leurs details
+- reserver en mode journalier ou mensuel
+- sauvegarder des favoris et suivre ses reservations
+- publier et gerer des annonces cote partenaire
+- superviser l'ensemble de la plateforme cote admin
 
-## Tech Stack
+Le frontend repose sur un routage par roles, avec des pages protegees et des contextes globaux pour l'authentification, le theme, la langue et les notifications.
 
-- **Framework**: [React 19](https://react.dev/)
-- **Build Tool**: [Vite](https://vitejs.dev/)
-- **Routing**: [React Router DOM 7](https://reactrouter.com/)
-- **Styling**: 
-  - [Bootstrap 5](https://getbootstrap.com/)
-  - [React Bootstrap](https://react-bootstrap.github.io/)
-  - Sass
-- **HTTP Client**: [Axios](https://axios-http.com/)
-- **Forms**: [React Hook Form](https://react-hook-form.com/)
-- **Visuals & Animation**:
-  - [Three.js](https://threejs.org/) / [React Three Fiber](https://docs.pmnd.rs/react-three-fiber)
-  - [GSAP](https://greensock.com/gsap/)
-  - [Lucide React](https://lucide.dev/) / [Bootstrap Icons](https://icons.getbootstrap.com/)
+## Features principales
 
-## Getting Started
+### Interface publique
 
-### Prerequisites
+- page d'accueil marketing avec mise en avant des services
+- liste des logements disponibles
+- fiche detaillee pour chaque bien
+- carte et geolocalisation
+- pages de contact, partenariat et mentions legales
 
-- Node.js (v18+ recommended)
-- npm or yarn
+### Authentification
 
-### Installation
+- connexion et inscription
+- authentification Google et Facebook
+- mot de passe oublie et reinitialisation
+- parcours set-password pour les comptes invites
 
-1. Clone the repository:
-   ```bash
-   git clone <repository-url>
-   cd <repository-directory>
-   ```
+### Espace client
 
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
+- tableau de bord personnel
+- reservations avec suivi et annulation
+- gestion des favoris
+- messagerie avec l'administration
+- parametres du compte
+- demande pour devenir partenaire
 
-### Configuration
+### Espace partenaire
 
-The application is configured to connect to a backend API.
-By default, it expects the backend to be running on `http://127.0.0.1:8000`.
+- dashboard analytique avec indicateurs et graphiques
+- creation, modification et suppression de biens
+- gestion des demandes de reservation
+- suivi des performances et parametres
 
-You can view or modify the API configuration in:
-`src/components/common/http.jsx`
+### Espace admin
 
-```javascript
-export const apiUrl = "http://127.0.0.1:8000/api/";
-export const fileUrl = "http://127.0.0.1:8000/";
+- tableau de bord global
+- gestion des annonces, clients et partenaires
+- traitement des demandes partenaires
+- suivi du planning des reservations
+- gestion des messages de contact
+- administration des amenities
+- moderation des avis
+
+## Points forts
+
+- Experience multi-role claire avec des acces separes pour chaque profil.
+- Support multilingue avec FR, EN et AR, y compris le RTL.
+- Navigation structuree et pages protegees pour limiter les erreurs d'acces.
+- Recherche et reservation pensees pour reduire la friction et accelerer la conversion.
+- Interfaces de gestion solides pour les partenaires et les administrateurs.
+- Architecture front moderne avec providers globaux pour centraliser l'etat partage.
+- Base visuelle exploitable sur desktop et mobile pour les usages quotidiens.
+
+## Stack technique
+
+- React 19
+- Vite 7
+- React Router DOM 7
+- Bootstrap 5 + React Bootstrap
+- Sass
+- Axios
+- React Hook Form
+- Recharts pour les tableaux de bord
+- Leaflet / React Leaflet pour les cartes
+- Lucide React + Bootstrap Icons
+- Three.js / React Three Fiber pour certains effets visuels
+- react-aria-components pour les toasts et composants accessibles
+
+## Installation et lancement
+
+### Prerequis
+
+- Node.js 18+
+- npm
+
+### Installer les dependances
+
+```bash
+npm install
 ```
 
-### Running the Application
-
-Start the development server:
+### Lancer en developpement
 
 ```bash
 npm run dev
 ```
 
-The application will likely run on `http://localhost:5173`.
+Par defaut, Vite demarre generalement sur `http://localhost:5173`.
 
-### Building for Production
-
-To create a production build:
+### Build production
 
 ```bash
 npm run build
 ```
 
-To preview the production build locally:
+### Preview du build
 
 ```bash
 npm run preview
 ```
 
-## Project Structure
+## Configuration
 
-```
+Le frontend attend un backend disponible, base ici sur une API Laravel. Les valeurs par defaut sont:
+
+- `apiUrl = http://localhost:8000/api/`
+- `fileUrl = http://localhost:8000/`
+
+Fichier de configuration principal:
+
+- `src/components/common/http.jsx`
+
+Variable optionnelle:
+
+- `VITE_ENABLE_REVIEWS=true` pour activer certains comportements lies aux avis.
+
+## Scripts npm
+
+- `npm run dev` lance le serveur Vite
+- `npm run build` genere le build production
+- `npm run preview` previsualise le build
+- `npm run lint` lance ESLint
+
+## Apercu des routes
+
+### Public
+
+- `/`
+- `/about`
+- `/partnership`
+- `/contactPage`
+- `/homes`
+- `/service/:id`
+- `/privacy-policy`
+- `/terms-of-service`
+- `/data-deletion`
+
+### Auth
+
+- `/auth/signin`
+- `/auth/signup`
+- `/auth/forgot-password`
+- `/auth/reset-password`
+- `/auth/set-password`
+- `/auth/google/callback`
+- `/auth/facebook/callback`
+
+### Client
+
+- `/client/clienthomepage`
+- `/client/reservations`
+- `/client/favoris`
+- `/client/service/:id`
+- `/client/messages`
+- `/client/settings`
+- `/client/partner-request`
+
+### Partenaire
+
+- `/partner/partnerhomepage`
+- `/partner/properties`
+- `/partner/listings/create`
+- `/partner/listings/edit/:id`
+- `/partner/reservations`
+- `/partner/settings`
+
+### Admin
+
+- `/admin/adminhomepage`
+- `/admin/listings`
+- `/admin/listings/create`
+- `/admin/listings/edit/:id`
+- `/admin/schedules`
+- `/admin/clients`
+- `/admin/partners`
+- `/admin/partners-requests`
+- `/admin/contact`
+- `/admin/amenities`
+- `/admin/reviews`
+- `/admin/settings`
+
+## Structure du projet
+
+```text
 src/
-├── adminInterface/      # Admin specific components and pages
-├── assets/              # Static assets (images, styles)
-├── authentication/      # Login, Signup, AuthContext
-├── clientInterface/     # Client specific components and pages
-├── common/              # Shared components (Header, Footer, Http, etc.)
-├── components/          # Reusable UI components
-├── css/                 # Global and component-specific styles
-├── effects/             # Animations and visual effects
-├── frontend/            # Public facing pages (Home, About, etc.)
-├── partnerInterface/    # Partner specific components and pages
-├── App.jsx              # Main Application Component
-└── main.jsx             # Entry point and Routing configuration
+  main.jsx
+  App.jsx
+  authentication/
+  components/
+    authentication/
+    common/
+    frontend/
+    interfaces/
+      adminInterface/
+      clientInterface/
+      partnerInterface/
+    reservations/
+    reviews/
+  hooks/
+  utils/
+  css/
+  assets/
+  styles/
 ```
 
-## Contributing
+## Notes
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+- Le frontend est pret pour un usage multi-role avec des flux metier differencies.
+- La coherence API est principalement centralisee via `http.jsx`.
+- Le projet combine des feuilles CSS/SCSS et certains styles inline selon les composants.
 
-## License
+## Licence
 
-[License Information]
+A definir selon la politique du projet.

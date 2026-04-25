@@ -28,12 +28,22 @@ const MDButton = forwardRef(
   ({ color, variant, size, circular, iconOnly, children, ...rest }, ref) => {
     const [controller] = useMaterialUIController();
     const { darkMode } = controller;
+    const muiColor = [
+      "primary",
+      "secondary",
+      "info",
+      "success",
+      "warning",
+      "error",
+    ].includes(color)
+      ? color
+      : "inherit";
 
     return (
       <MDButtonRoot
         {...rest}
         ref={ref}
-        color="primary"
+        color={muiColor}
         variant={variant === "gradient" ? "contained" : variant}
         size={size}
         ownerState={{ color, variant, size, circular, iconOnly, darkMode }}

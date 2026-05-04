@@ -28,27 +28,41 @@ const AmenitiesAdmin = () => {
 
   // Load amenities
   const loadAmenities = async () => {
-    try {
-      setLoading(true);
-      const response = await axios.get(`${apiUrl}admin/amenities`, {
-        headers: { Authorization: `Bearer ${token()}` },
-      });
+  try {
+    setLoading(true);
 
-      const data = response.data.data || response.data;
-      setAmenities(data);
-      setFilteredAmenities(data);
+    const response = await axios.get(`${apiUrl}admin/amenities`, {
+      headers: { Authorization: `Bearer ${token()}` },
+    });
 
-      // Extract unique categories
-      const uniqueCategories = [...new Set(data.map(a => a.category).filter(Boolean))];
-      setCategories(uniqueCategories);
+    let data = response.data;
 
-      setLoading(false);
-    } catch (error) {
-      console.error('Error loading amenities:', error);
-      toast.error('Erreur lors du chargement des équipements');
-      setLoading(false);
+    if (Array.isArray(data)) {
+      // OK
+    } else if (Array.isArray(data.data)) {
+      data = data.data;
+    } else if (Array.isArray(data.data?.data)) {
+      data = data.data.data;
+    } else {
+      console.error('Unexpected API format:', response.data);
+      data = [];
     }
-  };
+
+    setAmenities(data);
+    setFilteredAmenities(data);
+
+    const uniqueCategories = [
+      ...new Set(data.map(a => a.category).filter(Boolean))
+    ];
+    setCategories(uniqueCategories);
+
+  } catch (error) {
+    console.error('Error loading amenities:', error);
+    toast.error('Erreur lors du chargement des équipements');
+  } finally {
+    setLoading(false);
+  }
+};
 
   useEffect(() => {
     loadAmenities();

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Bell, BellDot, X, Check, Trash2, CheckCheck } from 'lucide-react';
 import axios from 'axios';
 import { apiUrl, token } from '../http';
-import { useLanguage } from '../LanguageContext';
+import { useLanguage } from '../Language/LanguageContext';
 import NotificationItem from './NotificationItem';
 import './NotificationBell.css';
 

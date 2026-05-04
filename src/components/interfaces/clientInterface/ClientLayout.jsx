@@ -1,10 +1,10 @@
 import React from "react";
 import { Outlet, useOutletContext } from "react-router-dom";
-import ClientNavbar from "./ClientNavbar";
-import ClientSidebar from "./ClientSidebar";
-import GuestAccountBanner from "../../common/GuestAccountBanner";
-import { useTheme } from "../../common/ThemeContext";
-import "../../../css/ClientInterface/Clientlayout.css";
+import ClientNavbar from "./Navbar/ClientNavbar";
+import ClientSidebar from "./SideBar/ClientSidebar";
+import GuestAccountBanner from "./GuestAccountBanner";
+import { useTheme } from "../../common/DarkMode/ThemeContext";
+import "./Clientlayout.css";
 
 const AdminLayout = () => {
   const { darkMode, toggleDarkMode } = useTheme();

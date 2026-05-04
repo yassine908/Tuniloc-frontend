@@ -1,8 +1,8 @@
 import React from "react";
 import { Outlet } from "react-router-dom";
-import PartnerNavbar from "./PartnerNavbar";
-import PartnerSidebar from "./PartnerSidebar";
-import { useTheme } from "../../common/ThemeContext";
+import PartnerNavbar from "./Navbar/PartnerNavbar";
+import PartnerSidebar from "./Sidebar/PartnerSidebar";
+import { useTheme } from "../../common/DarkMode/ThemeContext";
 
 function PartnerLayout() {
   const { darkMode } = useTheme();

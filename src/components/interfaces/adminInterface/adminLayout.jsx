@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
-import AdminNavbar from './AdminNavbar';
-import AdminSidebar from './sidebar';
-import { useTheme } from '../../common/ThemeContext';
+import AdminNavbar from './Navbar/AdminNavbar';
+import AdminSidebar from './Sidebar/sidebar';
+import { useTheme } from '../../common/DarkMode/ThemeContext';
 
 const AdminLayout = () => {
   const { darkMode } = useTheme();

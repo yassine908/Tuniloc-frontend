@@ -1,6 +1,6 @@
 import React, { useContext, useEffect } from "react";
 import { Authcontext } from "../authentication/Auth";
-import useReviews from "../../hooks/useReviews";
+import useReviews from "./useReviews";
 import StarRating from "./StarRating";
 import RatingOverview from "./RatingOverview";
 import ReviewCard from "./ReviewCard";

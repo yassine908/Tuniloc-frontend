@@ -8,7 +8,7 @@ import {
 } from 'react-aria-components/Toast';
 import { X } from 'lucide-react';
 import { flushSync } from 'react-dom';
-import { useLanguage } from '../LanguageContext';
+import { useLanguage } from '../Language/LanguageContext';
 import './Toast.css';
 
 const DEFAULT_TIMEOUT = 5000;

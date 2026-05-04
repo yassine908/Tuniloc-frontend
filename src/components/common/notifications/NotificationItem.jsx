@@ -1,7 +1,7 @@
 import React from 'react';
 import { X, CheckCircle, AlertCircle, Bell, MessageCircle, User, Home, Star, XOctagon, UserX } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { useLanguage } from '../LanguageContext';
+import { useLanguage } from '../Language/LanguageContext';
 import './NotificationItem.css';
 
 const NotificationItem = ({ notification, onMarkAsRead, onDelete }) => {

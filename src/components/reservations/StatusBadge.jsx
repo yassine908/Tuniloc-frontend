@@ -1,5 +1,5 @@
 import React from 'react';
-import { STATUS_LABELS, STATUS_BADGES } from '../../utils/reservationHelpers';
+import { STATUS_LABELS, STATUS_BADGES } from './reservationHelpers';
 
 const StatusBadge = ({ status }) => {
   const normStatus = status?.toLowerCase() || 'pending';

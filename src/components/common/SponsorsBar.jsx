@@ -1,5 +1,5 @@
 import React from 'react';
-import { useLanguage } from './LanguageContext';
+import { useLanguage } from './Language/LanguageContext';
 
 const sponsors = [
     { name: 'TunisSoft', icon: 'bi-cpu' },

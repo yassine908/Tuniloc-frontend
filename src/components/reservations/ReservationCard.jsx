@@ -7,7 +7,7 @@ import {
   formatPrice, 
   canCancel, 
   canReview 
-} from '../../utils/reservationHelpers';
+} from './reservationHelpers';
 import { fileUrl } from '../common/http';
 
 const ReservationCard = ({ reservation, onCancel, showClientInfo = false, actionButtons = null }) => {

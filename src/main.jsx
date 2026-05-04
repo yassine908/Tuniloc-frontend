@@ -2,31 +2,31 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 
-import Home from './components/frontend/Home.jsx';
-import About from './components/frontend/About.jsx';
-import NotfoundPage from './components/frontend/notfoundpage.jsx';
-import Partnership from './components/frontend/Partnership.jsx';
-import ContactPage from './components/frontend/contactPage.jsx';
-import PrivacyPolicy from './components/frontend/PrivacyPolicy.jsx';
-import TermsOfService from './components/frontend/TermsOfService.jsx';
-import DataDeletion from './components/frontend/DataDeletion.jsx';
+import Home from './components/PagesAccueil/PageHome/Home.jsx';
+import About from './components/PagesAccueil/PageAbout/About.jsx';
+import NotfoundPage from './components/common/notfoundpage.jsx';
+import Partnership from './components/PagesAccueil/PagePartnership/Partnership.jsx';
+import ContactPage from './components/PagesAccueil/PageContact/contactPage.jsx';
+import PrivacyPolicy from './components/PagesAccueil/Terms&Policy/PrivacyPolicy.jsx';
+import TermsOfService from './components/PagesAccueil/Terms&Policy/TermsOfService.jsx';
+import DataDeletion from './components/PagesAccueil/Terms&Policy/DataDeletion.jsx';
 
-import LoginPage from './components/frontend/LoginPage.jsx';
-import Signin from './components/authentication/signin.jsx';
-import Signup from './components/authentication/signup.jsx';
-import ForgotPassword from './components/authentication/ForgotPassword.jsx';
-import ResetPassword from './components/authentication/ResetPassword.jsx';
-import SetPassword from './authentication/SetPassword.jsx';
+import LoginPage from './components/PagesAccueil/LoginPage.jsx';
+import Signin from './components/authentication/SignIn/signin.jsx';
+import Signup from './components/authentication/SignUp/signup.jsx';
+import ForgotPassword from './components/authentication/ForgotPassword/ForgotPassword.jsx';
+import ResetPassword from './components/authentication/ResetPassword/ResetPassword.jsx';
+import SetPassword from './components/authentication/SetPassword/SetPassword.jsx';
 
 
 import AdminLayout from './components/interfaces/adminInterface/adminLayout.jsx'; // ⚠️ Import Layout
-import AdminDashboard from './components/interfaces/adminInterface/dashboard.jsx'; // ⚠️ Import Dashboard
-import ListingsTable from './components/interfaces/adminInterface/Listingstable.jsx';
+import AdminDashboard from './components/interfaces/adminInterface/Dashboard/dashboard.jsx'; // ⚠️ Import Dashboard
+import ListingsTable from './components/interfaces/adminInterface/ListeServices/Listingstable.jsx';
 import ClientLayout from './components/interfaces/clientInterface/ClientLayout.jsx'; // ⚠️ Import Layout
-import ClientListingsPage from './components/interfaces/clientInterface/ClientListingsPage.jsx'; // ⚠️ Import Client Dashboard
-import ClientReservations from './components/interfaces/clientInterface/ClientReservations.jsx';
-import ClientMessages from './components/interfaces/clientInterface/ClientMessages.jsx';
-import PartnerRequestFlow from "./components/interfaces/clientInterface/PartnerRequestFlow";
+import ClientListingsPage from './components/interfaces/clientInterface/ListeServices/ClientListingsPage.jsx'; // ⚠️ Import Client Dashboard
+import ClientReservations from './components/interfaces/clientInterface/Reservations/ClientReservations.jsx';
+import ClientMessages from './components/interfaces/clientInterface/Contact/ClientContacts.jsx';
+import PartnerRequestFlow from "./components/interfaces/clientInterface/PartnerRequest/PartnerRequestFlow.jsx";
 
 
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -35,30 +35,30 @@ import './assets/style.scss';
 
 import RequireAuth from './components/common/RequireAuth.jsx';
 import { AuthProvider } from './components/authentication/Auth.jsx';
-import Create from './components/interfaces/adminInterface/Create.jsx';
-import Edit from './components/interfaces/adminInterface/Edit.jsx';
-import ListeHomes from './components/frontend/ListeHomes.jsx';
-import HomeDetails from './components/common/HomeDetails.jsx';
-import ClientdetailsPage from './components/interfaces/clientInterface/ClientdetailsPage.jsx';
-import ClientList from './components/interfaces/adminInterface/ClientsListe.jsx';
+import Create from './components/interfaces/adminInterface/Add&UpdateService/Create.jsx';
+import Edit from './components/interfaces/adminInterface/Add&UpdateService/Edit.jsx';
+import ListeHomes from './components/PagesAccueil/PageHome/AllHomes.jsx';
+import HomeDetails from './components/PagesAccueil/PageHome/HomeDetails.jsx';
+import ClientdetailsPage from './components/interfaces/clientInterface/ListeServices/ServiceDetails.jsx';
+import ClientList from './components/interfaces/adminInterface/ListeClients/ClientsListe.jsx';
 import PartnerLayout from './components/interfaces/partnerInterface/LayoutPartner.jsx';
-import PartnerDashboard from './components/interfaces/partnerInterface/PartnerDashboard.jsx';
+import PartnerDashboard from './components/interfaces/partnerInterface/Dashboard/PartnerDashboard.jsx';
 
-import PartnerListings from './components/interfaces/partnerInterface/PartnerListings.jsx';
-import PartnerReservations from './components/interfaces/partnerInterface/PartnerReservations.jsx';
-import ClientFavoris from './components/interfaces/clientInterface/ClientFavoris.jsx';
-import GoogleCallback from './components/authentication/GoogleCallback.jsx';
-import FacebookCallback from './components/authentication/FacebookCallback.jsx';
-import PartnerList from './components/interfaces/adminInterface/PartnersListe.jsx';
-import SettingsPage from './components/common/SettingsPage.jsx';
+import PartnerListings from './components/interfaces/partnerInterface/ListeServices/PartnerListings.jsx';
+import PartnerReservations from './components/interfaces/partnerInterface/ListeReservations/PartnerReservations.jsx';
+import ClientFavoris from './components/interfaces/clientInterface/Favoris/ClientFavoris.jsx';
+import GoogleCallback from './components/authentication/Callbacks/GoogleCallback.jsx';
+import FacebookCallback from './components/authentication/Callbacks/FacebookCallback.jsx';
+import PartnerList from './components/interfaces/adminInterface/ListePartners/PartnersListe.jsx';
+import SettingsPage from './components/common/DashboardsSettings/SettingsPage.jsx';
 
-import ListePartnerRequest from './components/interfaces/adminInterface/ListPartnerRequest.jsx';
-import AdminContactMessages from './components/interfaces/adminInterface/ContactTable.jsx';
-import AdminSchedule from './components/interfaces/adminInterface/AdminSchedule.jsx';
-import AmenitiesAdmin from './components/interfaces/adminInterface/AmenitiesAdmin.jsx';
-import ReviewsManagement from './components/interfaces/adminInterface/ReviewsManagement.jsx';
-import { LanguageProvider } from './components/common/LanguageContext.jsx';
-import { ThemeProvider } from './components/common/ThemeContext.jsx';
+import ListePartnerRequest from './components/interfaces/adminInterface/ListePartnersRequests/ListPartnerRequest.jsx';
+import AdminContactMessages from './components/interfaces/adminInterface/ListeContact/ContactTable.jsx';
+import AdminSchedule from './components/interfaces/adminInterface/Dashboard/AdminSchedule.jsx';
+import AmenitiesAdmin from './components/interfaces/adminInterface/Amenities/AmenitiesAdmin.jsx';
+import ReviewsManagement from './components/interfaces/adminInterface/ListeReviews/ReviewsManagement.jsx';
+import { LanguageProvider } from './components/common/Language/LanguageContext.jsx';
+import { ThemeProvider } from './components/common/DarkMode/ThemeContext.jsx';
 import { MyToastRegion } from './components/common/toast/index.jsx';
 
 

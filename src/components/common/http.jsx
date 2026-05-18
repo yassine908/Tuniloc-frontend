@@ -1,7 +1,12 @@
 // src/common/http.js
 
-export const apiUrl = "http://localhost:8000/api/";
-export const fileUrl = "http://localhost:8000/";
+const normalizeBaseUrl = (value, fallback) => {
+    const base = value || fallback;
+    return base.endsWith("/") ? base : `${base}/`;
+};
+
+export const apiUrl = normalizeBaseUrl(import.meta.env.VITE_API_URL, "http://127.0.0.1:8000/api/");
+export const fileUrl = normalizeBaseUrl(import.meta.env.VITE_FILE_URL, "http://127.0.0.1:8000/");
 export const reviewsFeatureEnabled = import.meta.env.VITE_ENABLE_REVIEWS === "true";
 
 /**

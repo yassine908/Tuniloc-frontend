@@ -14,9 +14,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import '../../../../styles/spinners.css';
-
-// Configuration API
-const apiUrl = "http://127.0.0.1:8000/api";
+import { apiUrl } from '../../../common/http';
 
 const token = () => {
   try {

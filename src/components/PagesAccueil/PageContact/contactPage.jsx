@@ -4,6 +4,7 @@ import Footer from "../../common/Footer/footer.jsx";
 import SponsorsBar from "../../common/SponsorsBar";
 import Header from "../../common/Header/Header.jsx";
 import { useLanguage } from "../../common/Language/LanguageContext";
+import { apiUrl } from "../../common/http";
 
 function ContactPage() {
     const { t } = useLanguage();
@@ -33,7 +34,7 @@ function ContactPage() {
         setError(null);
 
         try {
-            await axios.post("http://127.0.0.1:8000/api/contact", formData);
+            await axios.post(`${apiUrl}contact`, formData);
 
             setSubmitted(true);
 

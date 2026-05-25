@@ -63,7 +63,7 @@ const ClientReservations = () => {
                 };
                 const { data, error } = await fetchMyReservations(filters);
                 if (data) {
-                    setMyReservations(data);
+                    setMyReservations(Array.isArray(data) ? data : (data.data ?? []));
                 } else if (error) {
                     toast.error(error);
                 }
@@ -98,7 +98,7 @@ const ClientReservations = () => {
             };
             const result = await fetchMyReservations(filters);
             if (result.data) {
-                setMyReservations(result.data);
+                setMyReservations(Array.isArray(result.data) ? result.data : (result.data.data ?? []));
             }
         } else if (error) {
             toast.error(error);

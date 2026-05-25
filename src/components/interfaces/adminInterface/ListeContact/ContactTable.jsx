@@ -64,7 +64,8 @@ const AdminContactMessages = () => {
       config.body = JSON.stringify(body);
     }
 
-    const url = endpoint.startsWith('http') ? endpoint : `${apiUrl}${endpoint}`;
+    const normalizedEndpoint = endpoint.startsWith('/') ? endpoint.slice(1) : endpoint;
+    const url = endpoint.startsWith('http') ? endpoint : `${apiUrl}${normalizedEndpoint}`;
     const response = await fetch(url, config);
     
     if (!response.ok) {

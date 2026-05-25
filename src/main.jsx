@@ -30,6 +30,7 @@ import PartnerRequestFlow from "./components/interfaces/clientInterface/PartnerR
 
 
 import 'bootstrap/dist/css/bootstrap.min.css';
+import '@fortawesome/fontawesome-free/css/all.min.css';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 import './assets/style.scss';
 

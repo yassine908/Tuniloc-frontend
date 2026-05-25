@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useController } from 'react-hook-form';
-import { apiUrl, token } from '../http';
+import { apiUrl } from '../http';
 import { Loader2, AlertCircle, CheckCircle2, ChevronDown, ChevronUp, Grid3X3, List } from 'lucide-react';
 import './AmenitiesSelector.css';
 
@@ -54,7 +54,6 @@ const AmenitiesSelector = ({ control, name = 'amenity_ids', defaultValue = [] })
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
-          Authorization: `Bearer ${token()}`,
         },
       });
 

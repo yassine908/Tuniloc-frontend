@@ -1,7 +1,10 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useOutletContext } from "react-router-dom";
-import { Table, Badge, Button, Spinner, Nav, Pagination } from "react-bootstrap";
-import { Star, Check, X, MessageSquare } from "lucide-react";
+import {
+  Star, Check, X, MessageSquare, Clock, CheckCircle, XCircle,
+  ChevronLeft, ChevronRight, Search, Inbox
+} from "lucide-react";
+import "./ReviewsManagement.scss";
 import { apiUrl, token } from "../../../common/http";
 import { useLanguage } from "../../../common/Language/LanguageContext";
 
@@ -40,11 +43,11 @@ const ReviewsManagement = () => {
       setCurrentPage(data.meta?.current_page || 1);
       setLastPage(data.meta?.last_page || 1);
 
-      // Count pending reviews
       if (data.pending_count !== undefined) {
         setPendingCount(data.pending_count);
       }
     } catch (err) {
+      console.error("Error fetching reviews:", err);
       setReviews([]);
     } finally {
       setLoading(false);
@@ -72,19 +75,17 @@ const ReviewsManagement = () => {
         throw new Error("Failed to update status");
       }
 
-      // Update locally
       setReviews((prev) =>
         prev.map((review) =>
           review.id === reviewId ? { ...review, status: newStatus } : review
         )
       );
 
-      // Update pending count
       if (newStatus === "approved" || newStatus === "rejected") {
         setPendingCount((prev) => Math.max(0, prev - 1));
       }
     } catch (err) {
-      // Error silently handled
+      console.error("Error updating review status:", err);
     } finally {
       setActionLoading(null);
     }
@@ -103,7 +104,7 @@ const ReviewsManagement = () => {
 
   const truncateText = (text, maxLength = 80) => {
     if (!text) return "";
-    return text.length > maxLength ? text.substring(0, maxLength) + "..." : text;
+    return text.length > maxLength ? text.substring(0, maxLength) + "…" : text;
   };
 
   const formatDate = (dateString) => {
@@ -117,34 +118,36 @@ const ReviewsManagement = () => {
 
   const renderStars = (rating) => {
     return (
-      <div className="d-flex align-items-center gap-1">
+      <div className="rating-stars">
         {[1, 2, 3, 4, 5].map((star) => (
           <Star
             key={star}
             size={14}
             fill={star <= rating ? "#f59e0b" : "none"}
-            color={star <= rating ? "#f59e0b" : "#dee2e6"}
+            color={star <= rating ? "#f59e0b" : "#d1d5db"}
           />
         ))}
       </div>
     );
   };
 
-  const getStatusBadge = (status) => {
-    const variants = {
-      pending: "warning",
-      approved: "success",
-      rejected: "danger",
-    };
-    const labels = {
-      pending: t("En attente", "Pending", "قيد الانتظار"),
-      approved: t("Approuvé", "Approved", "موافق"),
-      rejected: t("Rejeté", "Rejected", "مرفوض"),
-    };
-    return <Badge bg={variants[status] || "secondary"}>{labels[status] || status}</Badge>;
+  const statusConfig = {
+    pending: { icon: Clock, label: t("En attente", "Pending", "قيد الانتظار"), cls: "pending" },
+    approved: { icon: CheckCircle, label: t("Approuvé", "Approved", "موافق"), cls: "approved" },
+    rejected: { icon: XCircle, label: t("Rejeté", "Rejected", "مرفوض"), cls: "rejected" },
   };
 
-  // Filter reviews based on search query
+  const renderStatusBadge = (status) => {
+    const cfg = statusConfig[status] || statusConfig.pending;
+    const StatusIcon = cfg.icon;
+    return (
+      <span className={`badge-status ${cfg.cls}`}>
+        <StatusIcon size={13} />
+        {cfg.label}
+      </span>
+    );
+  };
+
   const filteredReviews = searchQuery
     ? reviews.filter(
         (review) =>
@@ -155,193 +158,195 @@ const ReviewsManagement = () => {
       )
     : reviews;
 
+  const tabs = [
+    { key: "all", label: t("Tous", "All", "الكل") },
+    { key: "pending", label: t("En attente", "Pending", "قيد الانتظار") },
+    { key: "approved", label: t("Approuvés", "Approved", "موافق عليها") },
+    { key: "rejected", label: t("Rejetés", "Rejected", "مرفوضة") },
+  ];
+
   return (
-    <div className="p-4">
+    <div className="reviews-management-container">
       {/* Header */}
-      <div className="d-flex align-items-center justify-content-between mb-4">
-        <div className="d-flex align-items-center gap-3">
-          <div
-            style={{
-              width: 48,
-              height: 48,
-              borderRadius: 12,
-              background: "linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <MessageSquare size={24} color="white" />
-          </div>
-          <div>
-            <h1 className="h4 mb-0 fw-bold">
-              {t("Gestion des avis", "Reviews Management", "إدارة المراجعات")}
-              {pendingCount > 0 && (
-                <Badge bg="danger" className="ms-2" pill>
-                  {pendingCount}
-                </Badge>
+      <div className="reviews-header">
+        <div className="header-left">
+          <h2>{t("Gestion des avis", "Reviews Management", "إدارة المراجعات")}</h2>
+          <span className="reviews-count">
+            {loading ? (
+              t("Chargement...", "Loading...", "جار التحميل...")
+            ) : (
+              <>
+                {filteredReviews.length} {t("avis", "review", "مراجعة")}
+                {searchQuery && ` (${reviews.length} ${t("au total", "total", "بالاجمالي")})`}
+              </>
+            )}
+          </span>
+        </div>
+
+        <div className="filter-buttons">
+          {tabs.map((tab) => (
+            <button
+              key={tab.key}
+              className={`filter-btn ${activeTab === tab.key ? "active" : ""}`}
+              onClick={() => handleTabChange(tab.key)}
+            >
+              {tab.label}
+              {tab.key === "pending" && pendingCount > 0 && (
+                <span className="filter-count">{pendingCount}</span>
               )}
-            </h1>
-            <p className="text-muted mb-0 small">
-              {t(
-                "Modérer et gérer les avis clients",
-                "Moderate and manage customer reviews",
-                "إدارة مراجعات العملاء"
-              )}
-            </p>
-          </div>
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Tabs */}
-      <Nav variant="tabs" className="mb-4">
-        <Nav.Item>
-          <Nav.Link active={activeTab === "all"} onClick={() => handleTabChange("all")}>
-            {t("Tous", "All", "الكل")}
-          </Nav.Link>
-        </Nav.Item>
-        <Nav.Item>
-          <Nav.Link active={activeTab === "pending"} onClick={() => handleTabChange("pending")}>
-            {t("En attente", "Pending", "قيد الانتظار")}
-            {pendingCount > 0 && (
-              <Badge bg="warning" className="ms-2" pill>
-                {pendingCount}
-              </Badge>
-            )}
-          </Nav.Link>
-        </Nav.Item>
-        <Nav.Item>
-          <Nav.Link active={activeTab === "approved"} onClick={() => handleTabChange("approved")}>
-            {t("Approuvés", "Approved", "موافق عليها")}
-          </Nav.Link>
-        </Nav.Item>
-        <Nav.Item>
-          <Nav.Link active={activeTab === "rejected"} onClick={() => handleTabChange("rejected")}>
-            {t("Rejetés", "Rejected", "مرفوضة")}
-          </Nav.Link>
-        </Nav.Item>
-      </Nav>
+      {/* Search indicator */}
+      {searchQuery && !loading && (
+        <div className="search-indicator">
+          <span className="search-text">
+            <Search size={14} />
+            {t("Recherche active", "Active search", "بحث نشط")} : "{searchQuery}"
+          </span>
+          <span className="search-count">
+            {filteredReviews.length} {t("resultat", "result", "نتيجة")}{filteredReviews.length !== 1 ? "s" : ""}
+          </span>
+        </div>
+      )}
+
+      {/* Loading */}
+      {loading && (
+        <div className="loading-state">
+          <div className="spinner"></div>
+          <span>{t("Chargement des avis...", "Loading reviews...", "جار تحميل المراجعات...")}</span>
+        </div>
+      )}
+
+      {/* Empty state */}
+      {!loading && filteredReviews.length === 0 && (
+        <div className="empty-state">
+          {searchQuery ? <Search size={40} className="empty-icon" /> : <Inbox size={40} className="empty-icon" />}
+          <p className="empty-title">
+            {searchQuery
+              ? `${t("Aucun resultat trouve pour", "No result found for", "لا نتيجة لـ")} "${searchQuery}"`
+              : t("Aucun avis trouve", "No reviews found", "لا توجد مراجعات")}
+          </p>
+          <p className="empty-description">
+            {searchQuery
+              ? t("Essayez avec d'autres mots-cles", "Try different keywords", "جرب كلمات مفتاحية اخرى")
+              : t("Les avis clients apparaitront ici", "Customer reviews will appear here", "ستظهر مراجعات العملاء هنا")}
+          </p>
+        </div>
+      )}
 
       {/* Table */}
-      {loading ? (
-        <div className="text-center py-5">
-          <Spinner animation="border" variant="primary" />
-        </div>
-      ) : filteredReviews.length === 0 ? (
-        <div className="text-center py-5 text-muted">
-          <MessageSquare size={48} className="mb-3 opacity-50" />
-          <p>{t("Aucun avis trouvé", "No reviews found", "لا توجد مراجعات")}</p>
-        </div>
-      ) : (
+      {!loading && filteredReviews.length > 0 && (
         <>
-          <Table striped hover responsive>
-            <thead>
-              <tr>
-                <th>{t("Client", "Client", "العميل")}</th>
-                <th>{t("Service", "Service", "الخدمة")}</th>
-                <th>{t("Propriétaire", "Owner", "المالك")}</th>
-                <th>{t("Note", "Rating", "التقييم")}</th>
-                <th>{t("Commentaire", "Comment", "التعليق")}</th>
-                <th>{t("Date", "Date", "التاريخ")}</th>
-                <th>{t("Statut", "Status", "الحالة")}</th>
-                <th>{t("Actions", "Actions", "الإجراءات")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredReviews.map((review) => (
-                <tr key={review.id}>
-                  <td>
-                    <div className="d-flex align-items-center gap-2">
-                      <div
-                        style={{
-                          width: 32,
-                          height: 32,
-                          borderRadius: "50%",
-                          backgroundColor: "#1e293b",
-                          color: "#fff",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          fontSize: 12,
-                          fontWeight: 600,
-                        }}
-                      >
-                        {(review.user?.name || "?")[0].toUpperCase()}
-                      </div>
-                      <span>{review.user?.name || "Utilisateur"}</span>
-                    </div>
-                  </td>
-                  <td>
-                    <span className="text-truncate" style={{ maxWidth: 150, display: "inline-block" }}>
-                      {review.service?.title || "-"}
-                    </span>
-                  </td>
-                  <td>
-                    <span className="text-truncate" style={{ maxWidth: 120, display: "inline-block" }}>
-                      {review.service?.owner?.name || "-"}
-                    </span>
-                  </td>
-                  <td>{renderStars(review.rating)}</td>
-                  <td>
-                    <span title={review.comment}>{truncateText(review.comment)}</span>
-                  </td>
-                  <td>{formatDate(review.created_at)}</td>
-                  <td>{getStatusBadge(review.status)}</td>
-                  <td>
-                    <div className="d-flex gap-2">
-                      {review.status !== "approved" && (
-                        <Button
-                          variant="success"
-                          size="sm"
-                          onClick={() => handleStatusChange(review.id, "approved")}
-                          disabled={actionLoading === review.id}
-                        >
-                          {actionLoading === review.id ? (
-                            <Spinner size="sm" />
-                          ) : (
-                            <Check size={16} />
-                          )}
-                        </Button>
-                      )}
-                      {review.status !== "rejected" && (
-                        <Button
-                          variant="danger"
-                          size="sm"
-                          onClick={() => handleStatusChange(review.id, "rejected")}
-                          disabled={actionLoading === review.id}
-                        >
-                          {actionLoading === review.id ? (
-                            <Spinner size="sm" />
-                          ) : (
-                            <X size={16} />
-                          )}
-                        </Button>
-                      )}
-                    </div>
-                  </td>
+          <div className="table-wrapper">
+            <table className="reviews-table">
+              <thead>
+                <tr>
+                  <th>{t("Client", "Client", "العميل")}</th>
+                  <th>{t("Service", "Service", "الخدمة")}</th>
+                  <th>{t("Proprietaire", "Owner", "المالك")}</th>
+                  <th>{t("Note", "Rating", "التقييم")}</th>
+                  <th>{t("Commentaire", "Comment", "التعليق")}</th>
+                  <th>{t("Date", "Date", "التاريخ")}</th>
+                  <th>{t("Statut", "Status", "الحالة")}</th>
+                  <th className="th-actions">{t("Actions", "Actions", "الاجراءات")}</th>
                 </tr>
-              ))}
-            </tbody>
-          </Table>
+              </thead>
+
+              <tbody>
+                {filteredReviews.map((review) => (
+                  <tr key={review.id}>
+                    <td className="td-user">
+                      <div className="user-info">
+                        <div className="user-avatar">
+                          {(review.user?.name || "?")[0].toUpperCase()}
+                        </div>
+                        <span className="user-name">{review.user?.name || t("Utilisateur", "User", "مستخدم")}</span>
+                      </div>
+                    </td>
+
+                    <td className="td-service">
+                      <span className="cell-truncate">{review.service?.title || "-"}</span>
+                    </td>
+
+                    <td className="td-owner">
+                      <span className="cell-truncate">{review.service?.owner?.name || "-"}</span>
+                    </td>
+
+                    <td className="td-rating">{renderStars(review.rating)}</td>
+
+                    <td className="td-comment">
+                      <span title={review.comment}>{truncateText(review.comment)}</span>
+                    </td>
+
+                    <td className="td-date">{formatDate(review.created_at)}</td>
+
+                    <td className="td-status">{renderStatusBadge(review.status)}</td>
+
+                    <td className="td-actions">
+                      <div className="action-buttons">
+                        {review.status !== "approved" && (
+                          <button
+                            className="btn-action btn-approve"
+                            onClick={() => handleStatusChange(review.id, "approved")}
+                            disabled={actionLoading === review.id}
+                            title={t("Approuver", "Approve", "موافقة")}
+                          >
+                            {actionLoading === review.id ? (
+                              <span className="btn-spinner"></span>
+                            ) : (
+                              <Check size={15} />
+                            )}
+                          </button>
+                        )}
+                        {review.status !== "rejected" && (
+                          <button
+                            className="btn-action btn-reject"
+                            onClick={() => handleStatusChange(review.id, "rejected")}
+                            disabled={actionLoading === review.id}
+                            title={t("Rejeter", "Reject", "رفض")}
+                          >
+                            {actionLoading === review.id ? (
+                              <span className="btn-spinner"></span>
+                            ) : (
+                              <X size={15} />
+                            )}
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
           {/* Pagination */}
           {lastPage > 1 && (
-            <div className="d-flex justify-content-center">
-              <Pagination>
-                <Pagination.Prev
-                  disabled={currentPage === 1}
-                  onClick={() => handlePageChange(currentPage - 1)}
-                >
-                  {t("Précédent", "Previous", "السابق")}
-                </Pagination.Prev>
-                <Pagination.Item active>{currentPage}</Pagination.Item>
-                <Pagination.Next
-                  disabled={currentPage === lastPage}
-                  onClick={() => handlePageChange(currentPage + 1)}
-                >
-                  {t("Suivant", "Next", "التالي")}
-                </Pagination.Next>
-              </Pagination>
+            <div className="pagination-wrapper">
+              <button
+                className="page-btn"
+                disabled={currentPage === 1}
+                onClick={() => handlePageChange(currentPage - 1)}
+              >
+                <ChevronLeft size={16} />
+                {t("Precedent", "Previous", "السابق")}
+              </button>
+
+              <span className="page-info">
+                {t("Page", "Page", "صفحة")} {currentPage} {t("sur", "of", "من")} {lastPage}
+              </span>
+
+              <button
+                className="page-btn"
+                disabled={currentPage === lastPage}
+                onClick={() => handlePageChange(currentPage + 1)}
+              >
+                {t("Suivant", "Next", "التالي")}
+                <ChevronRight size={16} />
+              </button>
             </div>
           )}
         </>

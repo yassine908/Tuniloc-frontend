@@ -1,0 +1,537 @@
+// ========================================
+// Variables — TuniLoc admin theme
+// ========================================
+$primary: #1e40af;
+
+$success: #059669;
+$success-bg: #ecfdf5;
+$success-border: #a7f3d0;
+
+$warning: #d97706;
+$warning-bg: #fffbeb;
+$warning-border: #fde68a;
+
+$danger: #dc2626;
+$danger-bg: #fef2f2;
+$danger-border: #fecaca;
+
+$bg-white: #ffffff;
+$bg-light: #f9fafb;
+$bg-gray: #f3f4f6;
+$border-color: #e5e7eb;
+$border-light: #f3f4f6;
+
+$text-dark: #111827;
+$text-gray: #6b7280;
+$text-light: #9ca3af;
+
+$radius-sm: 6px;
+$radius-md: 8px;
+$radius-lg: 10px;
+
+// ========================================
+// Container
+// ========================================
+.reviews-management-container {
+    max-width: 100%;
+    margin: 0 auto;
+
+    // ========================================
+    // Header with filters
+    // ========================================
+    .reviews-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding: 16px 20px;
+        background: $bg-white;
+        border: 1px solid $border-color;
+        border-radius: $radius-md;
+        gap: 16px;
+        flex-wrap: wrap;
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            h2 {
+                font-size: 18px;
+                font-weight: 600;
+                color: $text-dark;
+                margin: 0;
+            }
+
+            .reviews-count {
+                background: $bg-gray;
+                color: $text-gray;
+                padding: 4px 10px;
+                border-radius: $radius-sm;
+                font-size: 13px;
+                font-weight: 500;
+                white-space: nowrap;
+            }
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 6px;
+
+            .filter-btn {
+                padding: 7px 16px;
+                border: 1px solid $border-color;
+                background: $bg-white;
+                color: $text-gray;
+                border-radius: $radius-sm;
+                font-weight: 500;
+                font-size: 13px;
+                cursor: pointer;
+                transition: all 0.15s ease;
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+
+                &:hover {
+                    border-color: #d1d5db;
+                    color: $text-dark;
+                    background: $bg-light;
+                }
+
+                &.active {
+                    background: $primary;
+                    color: white;
+                    border-color: $primary;
+
+                    .filter-count {
+                        background: rgba(255, 255, 255, 0.25);
+                        color: white;
+                    }
+                }
+
+                .filter-count {
+                    background: $danger;
+                    color: white;
+                    border-radius: 10px;
+                    padding: 1px 7px;
+                    font-size: 11px;
+                    font-weight: 600;
+                    line-height: 1.5;
+                }
+            }
+        }
+    }
+
+    // ========================================
+    // Search indicator
+    // ========================================
+    .search-indicator {
+        padding: 10px 16px;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-radius: $radius-sm;
+        margin-bottom: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        animation: slideDown 0.2s ease-out;
+
+        .search-text {
+            color: $primary;
+            font-weight: 500;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .search-count {
+            color: $primary;
+            background: white;
+            padding: 3px 10px;
+            border-radius: $radius-sm;
+            font-size: 12px;
+            font-weight: 600;
+        }
+    }
+
+    // ========================================
+    // Loading state
+    // ========================================
+    .loading-state {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 3rem;
+        color: $text-gray;
+        background: $bg-white;
+        border: 1px solid $border-color;
+        border-radius: $radius-md;
+        font-size: 14px;
+
+        .spinner {
+            border: 2px solid $bg-gray;
+            border-top: 2px solid $primary;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            animation: spin 0.8s linear infinite;
+            margin-right: 12px;
+        }
+    }
+
+    // ========================================
+    // Table
+    // ========================================
+    .table-wrapper {
+        overflow-x: auto;
+        background: $bg-white;
+        border: 1px solid $border-color;
+        border-radius: $radius-md;
+    }
+
+    .reviews-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 1000px;
+
+        thead {
+            background: $bg-light;
+
+            th {
+                text-align: left;
+                padding: 12px 16px;
+                font-weight: 600;
+                font-size: 12px;
+                text-transform: uppercase;
+                color: $text-gray;
+                letter-spacing: 0.4px;
+                border-bottom: 1px solid $border-color;
+
+                &.th-actions {
+                    text-align: center;
+                }
+            }
+        }
+
+        tbody {
+            tr {
+                border-bottom: 1px solid $border-light;
+                transition: background 0.1s ease;
+
+                &:hover {
+                    background: $bg-light;
+                }
+
+                &:last-child {
+                    border-bottom: none;
+                }
+            }
+
+            td {
+                padding: 14px 16px;
+                color: $text-dark;
+                font-size: 14px;
+                vertical-align: middle;
+            }
+        }
+
+        // Client column
+        .td-user {
+            .user-info {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+
+                .user-avatar {
+                    width: 34px;
+                    height: 34px;
+                    border-radius: 50%;
+                    background: $bg-gray;
+                    color: $text-gray;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-weight: 600;
+                    font-size: 13px;
+                    flex-shrink: 0;
+                }
+
+                .user-name {
+                    color: $text-dark;
+                    font-weight: 500;
+                    font-size: 14px;
+                }
+            }
+        }
+
+        // Service / Owner columns
+        .td-service,
+        .td-owner {
+            .cell-truncate {
+                display: inline-block;
+                max-width: 160px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                vertical-align: middle;
+                color: $text-dark;
+            }
+        }
+
+        .td-owner .cell-truncate {
+            color: $text-gray;
+            max-width: 130px;
+        }
+
+        // Rating column
+        .td-rating {
+            .rating-stars {
+                display: flex;
+                align-items: center;
+                gap: 2px;
+            }
+        }
+
+        // Comment column
+        .td-comment {
+            max-width: 260px;
+            color: $text-gray;
+            font-size: 13px;
+            line-height: 1.5;
+
+            span {
+                cursor: help;
+            }
+        }
+
+        // Date column
+        .td-date {
+            color: $text-gray;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        // Status column
+        .td-status {
+            .badge-status {
+                padding: 4px 10px;
+                border-radius: $radius-sm;
+                font-size: 12px;
+                font-weight: 600;
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                border: 1px solid transparent;
+                white-space: nowrap;
+
+                &.pending {
+                    background: $warning-bg;
+                    color: $warning;
+                    border-color: $warning-border;
+                }
+
+                &.approved {
+                    background: $success-bg;
+                    color: $success;
+                    border-color: $success-border;
+                }
+
+                &.rejected {
+                    background: $danger-bg;
+                    color: $danger;
+                    border-color: $danger-border;
+                }
+            }
+        }
+
+        // Actions column
+        .td-actions {
+            text-align: center;
+
+            .action-buttons {
+                display: flex;
+                gap: 6px;
+                justify-content: center;
+                align-items: center;
+            }
+
+            .btn-action {
+                width: 32px;
+                height: 32px;
+                border: 1px solid transparent;
+                border-radius: $radius-sm;
+                cursor: pointer;
+                transition: all 0.15s ease;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                padding: 0;
+
+                &.btn-approve {
+                    background: $success-bg;
+                    color: $success;
+                    border-color: $success-border;
+
+                    &:hover:not(:disabled) {
+                        background: $success;
+                        color: white;
+                    }
+                }
+
+                &.btn-reject {
+                    background: $danger-bg;
+                    color: $danger;
+                    border-color: $danger-border;
+
+                    &:hover:not(:disabled) {
+                        background: $danger;
+                        color: white;
+                    }
+                }
+
+                &:active:not(:disabled) {
+                    transform: scale(0.94);
+                }
+
+                &:disabled {
+                    opacity: 0.6;
+                    cursor: not-allowed;
+                }
+
+                .btn-spinner {
+                    width: 14px;
+                    height: 14px;
+                    border: 2px solid currentColor;
+                    border-top-color: transparent;
+                    border-radius: 50%;
+                    animation: spin 0.7s linear infinite;
+                }
+            }
+        }
+    }
+
+    // ========================================
+    // Pagination
+    // ========================================
+    .pagination-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 16px;
+        margin-top: 20px;
+
+        .page-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 16px;
+            border: 1px solid $border-color;
+            background: $bg-white;
+            color: $text-dark;
+            border-radius: $radius-sm;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+
+            &:hover:not(:disabled) {
+                border-color: #d1d5db;
+                background: $bg-light;
+            }
+
+            &:disabled {
+                opacity: 0.45;
+                cursor: not-allowed;
+            }
+        }
+
+        .page-info {
+            font-size: 13px;
+            color: $text-gray;
+            font-weight: 500;
+        }
+    }
+
+    // ========================================
+    // Empty state
+    // ========================================
+    .empty-state {
+        text-align: center;
+        padding: 3rem 2rem;
+        background: $bg-white;
+        border: 1px solid $border-color;
+        border-radius: $radius-md;
+
+        .empty-icon {
+            color: $text-light;
+            margin-bottom: 16px;
+        }
+
+        .empty-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: $text-dark;
+            margin-bottom: 6px;
+        }
+
+        .empty-description {
+            color: $text-gray;
+            font-size: 14px;
+        }
+    }
+}
+
+// ========================================
+// Animations
+// ========================================
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+// ========================================
+// Responsive
+// ========================================
+@media (max-width: 768px) {
+    .reviews-management-container {
+        .reviews-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 14px;
+
+            .header-left {
+                width: 100%;
+            }
+
+            .filter-buttons {
+                width: 100%;
+                overflow-x: auto;
+                padding-bottom: 4px;
+
+                .filter-btn {
+                    flex-shrink: 0;
+                }
+            }
+        }
+
+        .pagination-wrapper {
+            gap: 10px;
+
+            .page-btn {
+                padding: 7px 12px;
+            }
+        }
+    }
+}

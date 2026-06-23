@@ -63,6 +63,6 @@ dist-ssr
 skills/
 skills-lock.json
 .env.production
-
+.env
 # Keep impeccable design context
 !.impeccable.md

@@ -1,125 +1,128 @@
 // ========================================
-// 🎨 Variables de couleurs (thème TuniLoc)
+// Variables — TuniLoc admin theme
 // ========================================
-$primary-blue: #1e40af;
-$primary-purple: #7c3aed;
-$gradient-bg: linear-gradient(135deg, $primary-blue, $primary-purple);
+$primary: #1e40af;
+$primary-hover: #1e3a8a;
 
-$success-green: #10b981;
-$warning-yellow: #f59e0b;
-$danger-red: #ef4444;
-$info-blue: #3b82f6;
+$success: #059669;
+$success-bg: #ecfdf5;
+$success-border: #a7f3d0;
+
+$warning: #d97706;
+$warning-bg: #fffbeb;
+$warning-border: #fde68a;
+
+$danger: #dc2626;
+$danger-bg: #fef2f2;
+$danger-border: #fecaca;
 
 $bg-white: #ffffff;
-$bg-light: #f8fafc;
+$bg-light: #f9fafb;
 $bg-gray: #f3f4f6;
-$border-color: #e2e8f0;
+$border-color: #e5e7eb;
+$border-light: #f3f4f6;
 
-$text-dark: #1e293b;
-$text-gray: #64748b;
-$text-light: #94a3b8;
+$text-dark: #111827;
+$text-gray: #6b7280;
+$text-light: #9ca3af;
+
+$radius-sm: 6px;
+$radius-md: 8px;
+$radius-lg: 10px;
 
 // ========================================
-// 📦 Container Principal
+// Container
 // ========================================
 .partner-requests-container {
     max-width: 100%;
     margin: 0 auto;
 
     // ========================================
-    // 📊 Cartes de statistiques
+    // Stats cards
     // ========================================
     .stats-cards {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-        gap: 20px;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
         margin-bottom: 24px;
 
         .stat-card {
             background: $bg-white;
-            border-radius: 12px;
-            padding: 20px;
+            border: 1px solid $border-color;
+            border-radius: $radius-md;
+            padding: 18px 20px;
             display: flex;
             align-items: center;
-            gap: 16px;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-            transition: all 0.3s ease;
+            gap: 14px;
+            transition: border-color 0.15s ease;
 
             &:hover {
-                transform: translateY(-4px);
-                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+                border-color: #d1d5db;
             }
 
             .stat-icon {
-                font-size: 40px;
-                width: 60px;
-                height: 60px;
+                width: 40px;
+                height: 40px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                border-radius: 12px;
+                border-radius: $radius-sm;
+                flex-shrink: 0;
             }
 
             .stat-info {
-                flex: 1;
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
 
-                h3 {
-                    font-size: 28px;
+                .stat-value {
+                    font-size: 24px;
                     font-weight: 700;
-                    margin: 0 0 4px 0;
                     color: $text-dark;
+                    line-height: 1.2;
                 }
 
-                p {
-                    margin: 0;
-                    font-size: 14px;
+                .stat-label {
+                    font-size: 13px;
                     color: $text-gray;
                     font-weight: 500;
                 }
             }
 
-            &.total {
-                .stat-icon {
-                    background: linear-gradient(135deg, #dbeafe, #bfdbfe);
-                    color: $info-blue;
-                }
+            &.stat-total .stat-icon {
+                background: #eff6ff;
+                color: $primary;
             }
 
-            &.pending {
-                .stat-icon {
-                    background: linear-gradient(135deg, #fef3c7, #fde68a);
-                    color: $warning-yellow;
-                }
+            &.stat-pending .stat-icon {
+                background: $warning-bg;
+                color: $warning;
             }
 
-            &.approved {
-                .stat-icon {
-                    background: linear-gradient(135deg, #d1fae5, #a7f3d0);
-                    color: $success-green;
-                }
+            &.stat-approved .stat-icon {
+                background: $success-bg;
+                color: $success;
             }
 
-            &.rejected {
-                .stat-icon {
-                    background: linear-gradient(135deg, #fee2e2, #fecaca);
-                    color: $danger-red;
-                }
+            &.stat-rejected .stat-icon {
+                background: $danger-bg;
+                color: $danger;
             }
         }
     }
 
     // ========================================
-    // 🎯 Header avec filtres
+    // Header with filters
     // ========================================
     .requests-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 24px;
-        padding: 20px;
+        margin-bottom: 20px;
+        padding: 16px 20px;
         background: $bg-white;
-        border-radius: 12px;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        border: 1px solid $border-color;
+        border-radius: $radius-md;
 
         .header-left {
             display: flex;
@@ -127,154 +130,148 @@ $text-light: #94a3b8;
             gap: 12px;
 
             h2 {
-                font-size: 24px;
-                font-weight: 700;
+                font-size: 18px;
+                font-weight: 600;
                 color: $text-dark;
                 margin: 0;
             }
 
             .requests-count {
-                background: $bg-light;
+                background: $bg-gray;
                 color: $text-gray;
-                padding: 6px 14px;
-                border-radius: 20px;
-                font-size: 14px;
+                padding: 4px 10px;
+                border-radius: $radius-sm;
+                font-size: 13px;
                 font-weight: 500;
             }
         }
 
         .filter-buttons {
             display: flex;
-            gap: 8px;
+            gap: 6px;
 
             .filter-btn {
-                padding: 10px 20px;
-                border: 2px solid $border-color;
+                padding: 7px 16px;
+                border: 1px solid $border-color;
                 background: $bg-white;
                 color: $text-gray;
-                border-radius: 8px;
-                font-weight: 600;
-                font-size: 14px;
+                border-radius: $radius-sm;
+                font-weight: 500;
+                font-size: 13px;
                 cursor: pointer;
-                transition: all 0.3s ease;
+                transition: all 0.15s ease;
 
                 &:hover {
-                    border-color: $primary-purple;
-                    color: $primary-purple;
-                    background: #faf5ff;
+                    border-color: #d1d5db;
+                    color: $text-dark;
+                    background: $bg-light;
                 }
 
                 &.active {
-                    background: $gradient-bg;
+                    background: $primary;
                     color: white;
-                    border-color: transparent;
-                    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+                    border-color: $primary;
                 }
             }
         }
     }
 
     // ========================================
-    // 🔍 Indicateur de recherche
+    // Search indicator
     // ========================================
     .search-indicator {
-        padding: 12px 16px;
-        background: linear-gradient(135deg, #e0e7ff, #ede9fe);
-        border-radius: 8px;
+        padding: 10px 16px;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-radius: $radius-sm;
         margin-bottom: 16px;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        animation: slideDown 0.3s ease-out;
-        box-shadow: 0 2px 8px rgba(124, 58, 237, 0.15);
+        animation: slideDown 0.2s ease-out;
 
         .search-text {
-            color: $primary-purple;
-            font-weight: 600;
+            color: $primary;
+            font-weight: 500;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
 
         .search-count {
-            color: $primary-purple;
+            color: $primary;
             background: white;
-            padding: 4px 12px;
-            border-radius: 12px;
-            font-size: 0.875rem;
+            padding: 3px 10px;
+            border-radius: $radius-sm;
+            font-size: 12px;
             font-weight: 600;
         }
     }
 
     // ========================================
-    // ⏳ État de chargement
+    // Loading state
     // ========================================
     .loading-state {
         display: flex;
         justify-content: center;
         align-items: center;
-        padding: 4rem;
+        padding: 3rem;
         color: $text-gray;
         background: $bg-white;
-        border-radius: 12px;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        border: 1px solid $border-color;
+        border-radius: $radius-md;
+        font-size: 14px;
 
         .spinner {
-            border: 3px solid $bg-gray;
-            border-top: 3px solid $primary-purple;
+            border: 2px solid $bg-gray;
+            border-top: 2px solid $primary;
             border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            animation: spin 1s linear infinite;
-            margin-right: 1rem;
+            width: 28px;
+            height: 28px;
+            animation: spin 0.8s linear infinite;
+            margin-right: 12px;
         }
     }
 
     // ========================================
-    // 📊 Tableau
+    // Table
     // ========================================
     .table-wrapper {
         overflow-x: auto;
         background: $bg-white;
-        border-radius: 12px;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        border: 1px solid $border-color;
+        border-radius: $radius-md;
     }
 
     .requests-table {
         width: 100%;
         border-collapse: collapse;
-        min-width: 1200px;
+        min-width: 1100px;
 
-        // En-têtes
         thead {
             background: $bg-light;
 
-            tr {
-                border-bottom: 2px solid $border-color;
-            }
-
             th {
                 text-align: left;
-                padding: 16px 12px;
+                padding: 12px 16px;
                 font-weight: 600;
-                font-size: 13px;
+                font-size: 12px;
                 text-transform: uppercase;
                 color: $text-gray;
-                letter-spacing: 0.5px;
+                letter-spacing: 0.4px;
+                border-bottom: 1px solid $border-color;
 
-                &:first-child {
-                    border-radius: 12px 0 0 0;
-                }
-
-                &:last-child {
-                    border-radius: 0 12px 0 0;
+                &.th-actions {
                     text-align: center;
                 }
             }
         }
 
-        // Lignes du tableau
         tbody {
             tr {
-                border-bottom: 1px solid $border-color;
-                transition: background 0.2s ease;
+                border-bottom: 1px solid $border-light;
+                transition: background 0.1s ease;
 
                 &:hover {
                     background: $bg-light;
@@ -286,43 +283,41 @@ $text-light: #94a3b8;
             }
 
             td {
-                padding: 16px 12px;
+                padding: 14px 16px;
                 color: $text-dark;
                 font-size: 14px;
                 vertical-align: middle;
             }
         }
 
-        // ========================================
-        // 🎯 Colonnes spécifiques
-        // ========================================
-
-        // ID
+        // ID column
         .td-id {
             font-weight: 600;
             color: $text-gray;
+            font-size: 13px;
             width: 60px;
         }
 
-        // Utilisateur
+        // User column
         .td-user {
             .user-info {
                 display: flex;
                 align-items: center;
-                gap: 12px;
+                gap: 10px;
 
                 .user-avatar {
-                    width: 45px;
-                    height: 45px;
+                    width: 36px;
+                    height: 36px;
                     border-radius: 50%;
-                    background: $gradient-bg;
-                    color: white;
+                    background: $bg-gray;
+                    color: $text-gray;
                     display: flex;
                     align-items: center;
                     justify-content: center;
-                    font-weight: 700;
-                    font-size: 18px;
+                    font-weight: 600;
+                    font-size: 14px;
                     flex-shrink: 0;
+                    overflow: hidden;
                 }
 
                 .user-avatar-image {
@@ -336,66 +331,55 @@ $text-light: #94a3b8;
                 .user-details {
                     display: flex;
                     flex-direction: column;
-                    gap: 4px;
+                    gap: 2px;
 
                     strong {
                         color: $text-dark;
                         font-weight: 600;
+                        font-size: 14px;
                     }
 
                     .user-email {
                         color: $text-gray;
-                        font-size: 13px;
+                        font-size: 12px;
                     }
                 }
             }
         }
 
-        // Entreprise
-        .td-company {
-            strong {
-                color: $primary-blue;
-            }
-        }
-
-        // Description
-        .td-description {
-            max-width: 200px;
-
-            .description-text {
-                color: $text-gray;
-                line-height: 1.5;
-                cursor: help;
-            }
-        }
-
-        // Documents
+        // Documents column
         .td-documents {
             .documents-list {
                 display: flex;
                 flex-direction: column;
-                gap: 6px;
+                gap: 4px;
             }
 
             .btn-download {
-                background: linear-gradient(135deg, #dbeafe, #bfdbfe);
-                color: $info-blue;
-                border: none;
-                padding: 6px 12px;
-                border-radius: 6px;
+                background: $bg-light;
+                color: $text-gray;
+                border: 1px solid $border-color;
+                padding: 5px 10px;
+                border-radius: $radius-sm;
                 font-size: 12px;
-                font-weight: 600;
+                font-weight: 500;
                 cursor: pointer;
-                transition: all 0.2s ease;
-                text-align: left;
-                max-width: 180px;
-                overflow: hidden;
-                text-overflow: ellipsis;
-                white-space: nowrap;
+                transition: all 0.15s ease;
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                max-width: 200px;
+
+                .doc-name {
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                }
 
                 &:hover {
-                    transform: translateY(-2px);
-                    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+                    background: #eff6ff;
+                    color: $primary;
+                    border-color: #bfdbfe;
                 }
             }
 
@@ -406,136 +390,185 @@ $text-light: #94a3b8;
             }
         }
 
-        // Date
+        // Date column
         .td-date {
             color: $text-gray;
             font-size: 13px;
+            white-space: nowrap;
         }
 
-        // Status
+        // Status column
         .td-status {
             .badge-status {
-                padding: 6px 14px;
-                border-radius: 20px;
-                font-size: 13px;
-                font-weight: 500;
-                display: inline-block;
+                padding: 4px 10px;
+                border-radius: $radius-sm;
+                font-size: 12px;
+                font-weight: 600;
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                border: 1px solid transparent;
 
                 &.pending {
-                    background: #fef3c7;
-                    color: darken($warning-yellow, 20%);
+                    background: $warning-bg;
+                    color: $warning;
+                    border-color: $warning-border;
                 }
 
                 &.approved {
-                    background: #d1fae5;
-                    color: darken($success-green, 20%);
+                    background: $success-bg;
+                    color: $success;
+                    border-color: $success-border;
                 }
 
                 &.rejected {
-                    background: #fee2e2;
-                    color: darken($danger-red, 10%);
+                    background: $danger-bg;
+                    color: $danger;
+                    border-color: $danger-border;
+                }
+
+                &.revoked {
+                    background: $bg-gray;
+                    color: $text-gray;
+                    border-color: $border-color;
                 }
             }
 
             .rejection-reason {
                 margin-top: 6px;
                 padding: 4px 8px;
-                background: #fef2f2;
-                border-left: 3px solid $danger-red;
-                font-size: 12px;
-                color: $danger-red;
-                border-radius: 4px;
+                background: $danger-bg;
+                border-left: 3px solid $danger;
+                font-size: 11px;
+                color: $danger;
+                border-radius: 0 $radius-sm $radius-sm 0;
                 cursor: help;
             }
         }
 
-        // Actions
+        // Actions column
         .td-actions {
             text-align: center;
 
             .action-buttons {
                 display: flex;
-                gap: 8px;
+                gap: 6px;
                 justify-content: center;
                 align-items: center;
                 flex-wrap: wrap;
             }
 
             .btn-action {
-                padding: 8px 16px;
-                border: none;
-                border-radius: 6px;
+                padding: 6px 12px;
+                border: 1px solid transparent;
+                border-radius: $radius-sm;
                 font-weight: 600;
                 font-size: 12px;
                 cursor: pointer;
-                transition: all 0.2s ease;
-                text-transform: uppercase;
-                letter-spacing: 0.5px;
+                transition: all 0.15s ease;
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
                 white-space: nowrap;
 
                 &.btn-approve {
-                    background: linear-gradient(135deg, #34d399, #10b981);
+                    background: $success;
                     color: white;
 
                     &:hover {
-                        transform: translateY(-2px);
-                        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+                        background: darken($success, 8%);
                     }
                 }
 
                 &.btn-reject {
-                    background: linear-gradient(135deg, #f87171, #ef4444);
+                    background: $danger;
                     color: white;
 
                     &:hover {
-                        transform: translateY(-2px);
-                        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+                        background: darken($danger, 8%);
+                    }
+                }
+
+                &.btn-revoke {
+                    background: $warning;
+                    color: white;
+
+                    &:hover {
+                        background: darken($warning, 8%);
+                    }
+                }
+
+                &.btn-delete {
+                    background: $bg-white;
+                    color: $danger;
+                    border-color: $danger-border;
+
+                    &:hover {
+                        background: $danger-bg;
                     }
                 }
 
                 &:active {
-                    transform: translateY(0);
+                    transform: scale(0.97);
                 }
+            }
+
+            .badge-cancellation {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                background: $warning-bg;
+                color: $warning;
+                padding: 4px 10px;
+                border-radius: $radius-sm;
+                font-size: 11px;
+                font-weight: 600;
+                border: 1px solid $warning-border;
+                margin-bottom: 4px;
             }
 
             .status-final {
                 color: $text-light;
                 font-style: italic;
                 font-size: 13px;
+
+                &.status-revoked {
+                    color: $warning;
+                }
             }
         }
     }
 
     // ========================================
-    // 🚫 État vide
+    // Empty state
     // ========================================
     .empty-state {
         text-align: center;
-        padding: 4rem 2rem;
+        padding: 3rem 2rem;
         background: $bg-white;
-        border-radius: 12px;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        border: 1px solid $border-color;
+        border-radius: $radius-md;
 
         .empty-icon {
-            font-size: 4rem;
-            margin-bottom: 1rem;
+            color: $text-light;
+            margin-bottom: 16px;
         }
 
         .empty-title {
-            font-size: 1.25rem;
+            font-size: 16px;
             font-weight: 600;
             color: $text-dark;
-            margin-bottom: 0.5rem;
+            margin-bottom: 6px;
         }
 
         .empty-description {
             color: $text-gray;
-            font-size: 0.95rem;
+            font-size: 14px;
         }
     }
 
     // ========================================
-    // 🎭 Modal de refus
+    // Modal
     // ========================================
     .modal-overlay {
         position: fixed;
@@ -543,21 +576,21 @@ $text-light: #94a3b8;
         left: 0;
         right: 0;
         bottom: 0;
-        background: rgba(0, 0, 0, 0.6);
+        background: rgba(17, 24, 39, 0.5);
         display: flex;
         align-items: center;
         justify-content: center;
         z-index: 1000;
-        animation: fadeIn 0.3s ease-out;
+        animation: fadeIn 0.2s ease-out;
     }
 
     .modal-content {
         background: $bg-white;
-        border-radius: 16px;
+        border-radius: $radius-lg;
         width: 90%;
-        max-width: 600px;
-        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-        animation: slideUp 0.3s ease-out;
+        max-width: 540px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        animation: slideUp 0.2s ease-out;
         max-height: 90vh;
         overflow-y: auto;
 
@@ -565,74 +598,86 @@ $text-light: #94a3b8;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 24px;
-            border-bottom: 2px solid $border-color;
+            padding: 18px 20px;
+            border-bottom: 1px solid $border-color;
 
             h3 {
                 margin: 0;
-                font-size: 20px;
-                font-weight: 700;
+                font-size: 17px;
+                font-weight: 600;
                 color: $text-dark;
             }
 
             .modal-close {
                 background: none;
                 border: none;
-                font-size: 32px;
                 color: $text-gray;
                 cursor: pointer;
-                width: 40px;
-                height: 40px;
+                width: 32px;
+                height: 32px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                border-radius: 50%;
-                transition: all 0.2s;
+                border-radius: $radius-sm;
+                transition: all 0.15s;
 
                 &:hover {
-                    background: $bg-light;
+                    background: $bg-gray;
                     color: $text-dark;
                 }
             }
         }
 
         .modal-body {
-            padding: 24px;
+            padding: 20px;
 
             .modal-info {
-                margin-bottom: 20px;
-                padding: 12px;
-                background: #fef3c7;
-                border-left: 4px solid $warning-yellow;
-                border-radius: 6px;
-                color: darken($warning-yellow, 30%);
+                margin-bottom: 16px;
+                padding: 10px 12px;
+                border-radius: $radius-sm;
+                font-size: 14px;
+                line-height: 1.5;
 
-                strong {
-                    color: darken($warning-yellow, 40%);
+                &.modal-info--warning {
+                    background: $warning-bg;
+                    border-left: 3px solid $warning;
+                    color: #92400e;
+
+                    strong {
+                        color: #78350f;
+                    }
                 }
+            }
+
+            .modal-info-sub {
+                margin-bottom: 16px;
+                font-size: 13px;
+                color: $text-gray;
             }
 
             label {
                 display: block;
-                margin-bottom: 8px;
+                margin-bottom: 6px;
                 font-weight: 600;
+                font-size: 13px;
                 color: $text-dark;
             }
 
             textarea {
                 width: 100%;
-                padding: 12px;
-                border: 2px solid $border-color;
-                border-radius: 8px;
+                padding: 10px 12px;
+                border: 1px solid $border-color;
+                border-radius: $radius-sm;
                 font-family: inherit;
                 font-size: 14px;
                 resize: vertical;
-                transition: border-color 0.3s;
+                transition: border-color 0.15s, box-shadow 0.15s;
+                color: $text-dark;
 
                 &:focus {
                     outline: none;
-                    border-color: $primary-purple;
-                    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+                    border-color: $primary;
+                    box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
                 }
 
                 &::placeholder {
@@ -652,37 +697,48 @@ $text-light: #94a3b8;
         .modal-footer {
             display: flex;
             justify-content: flex-end;
-            gap: 12px;
-            padding: 24px;
-            border-top: 2px solid $border-color;
+            gap: 10px;
+            padding: 16px 20px;
+            border-top: 1px solid $border-color;
 
             button {
-                padding: 12px 24px;
+                padding: 8px 18px;
                 border: none;
-                border-radius: 8px;
+                border-radius: $radius-sm;
                 font-weight: 600;
                 font-size: 14px;
                 cursor: pointer;
-                transition: all 0.3s ease;
+                transition: all 0.15s ease;
             }
 
             .btn-cancel {
-                background: $bg-light;
+                background: $bg-white;
                 color: $text-gray;
+                border: 1px solid $border-color;
 
                 &:hover {
                     background: $bg-gray;
+                    color: $text-dark;
                 }
             }
 
-            .btn-confirm-reject {
-                background: $gradient-bg;
+            .btn-confirm {
                 color: white;
-                box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
 
-                &:hover:not(:disabled) {
-                    transform: translateY(-2px);
-                    box-shadow: 0 6px 20px rgba(124, 58, 237, 0.4);
+                &.btn-confirm--reject {
+                    background: $danger;
+
+                    &:hover:not(:disabled) {
+                        background: darken($danger, 8%);
+                    }
+                }
+
+                &.btn-confirm--revoke {
+                    background: $warning;
+
+                    &:hover:not(:disabled) {
+                        background: darken($warning, 8%);
+                    }
                 }
 
                 &:disabled {
@@ -695,14 +751,13 @@ $text-light: #94a3b8;
 }
 
 // ========================================
-// 🎬 Animations
+// Animations
 // ========================================
 @keyframes slideDown {
     from {
         opacity: 0;
-        transform: translateY(-10px);
+        transform: translateY(-8px);
     }
-
     to {
         opacity: 1;
         transform: translateY(0);
@@ -710,31 +765,20 @@ $text-light: #94a3b8;
 }
 
 @keyframes spin {
-    0% {
-        transform: rotate(0deg);
-    }
-
-    100% {
-        transform: rotate(360deg);
-    }
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
 }
 
 @keyframes fadeIn {
-    from {
-        opacity: 0;
-    }
-
-    to {
-        opacity: 1;
-    }
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 @keyframes slideUp {
     from {
         opacity: 0;
-        transform: translateY(20px);
+        transform: translateY(12px);
     }
-
     to {
         opacity: 1;
         transform: translateY(0);
@@ -742,18 +786,19 @@ $text-light: #94a3b8;
 }
 
 // ========================================
-// 📱 Responsive Design
+// Responsive
 // ========================================
 @media (max-width: 768px) {
     .partner-requests-container {
         .stats-cards {
-            grid-template-columns: 1fr;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
         }
 
         .requests-header {
             flex-direction: column;
             align-items: flex-start;
-            gap: 16px;
+            gap: 14px;
 
             .header-left {
                 width: 100%;
@@ -762,7 +807,7 @@ $text-light: #94a3b8;
             .filter-buttons {
                 width: 100%;
                 overflow-x: auto;
-                padding-bottom: 8px;
+                padding-bottom: 4px;
 
                 .filter-btn {
                     flex-shrink: 0;
@@ -772,7 +817,7 @@ $text-light: #94a3b8;
 
         .modal-content {
             width: 95%;
-            margin: 20px;
+            margin: 16px;
 
             .modal-footer {
                 flex-direction: column;

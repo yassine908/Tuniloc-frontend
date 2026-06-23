@@ -9,4 +9,13 @@ export default defineConfig({
       '@toast': fileURLToPath(new URL('./src/components/common/toast/index.jsx', import.meta.url)),
     },
   },
+  server: {
+    watch: {
+      usePolling: true,
+    },
+    hmr: {
+      clientPort: 8080,
+    },
+  },
 })
+

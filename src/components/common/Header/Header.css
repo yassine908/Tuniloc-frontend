@@ -24,6 +24,12 @@ header[role="banner"].header--hidden {
   transform: translateY(-100%);
 }
 
+header[role="banner"].header--homepage-hidden {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
 header[role="banner"].header--visible {
   transform: translateY(0);
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
@@ -376,5 +382,221 @@ header[role="banner"].header--visible .navbar {
   .tl-icon-btn,
   .header-lang-dropdown {
     display: none;
+  }
+}
+
+/* =================================================================
+   FLOATING & ADAPTIVE HEADER STYLES (TUNILOC REDESIGN)
+   ================================================================= */
+
+/* 1. Global positioning adjustments */
+header[role="banner"] {
+  padding: 10px 0;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), 
+              background-color 0.3s ease, 
+              border-color 0.3s ease,
+              box-shadow 0.3s ease,
+              padding 0.3s ease;
+}
+
+header[role="banner"] .header-dark-toggle {
+  display: none;
+}
+
+/* 2. Scroll-adaptive classes */
+
+/* Homepage top state (Transparent, floating overlay) */
+header[role="banner"].header--homepage.header--top {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;
+  box-shadow: none !important;
+}
+
+header[role="banner"].header--homepage.header--top .logo {
+  color: white !important;
+}
+header[role="banner"].header--homepage.header--top .logo:hover {
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+
+header[role="banner"].header--homepage.header--top .navlink {
+  color: rgba(255, 255, 255, 0.85) !important;
+  background: transparent !important;
+}
+header[role="banner"].header--homepage.header--top .navlink:hover {
+  color: white !important;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.4);
+}
+
+header[role="banner"].header--homepage.header--top .nav-phone {
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+
+header[role="banner"].header--homepage.header--top .nav-theme-toggle {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  color: white !important;
+}
+header[role="banner"].header--homepage.header--top .nav-theme-toggle:hover {
+  background: rgba(255, 255, 255, 0.22) !important;
+}
+
+header[role="banner"].header--homepage.header--top .header-lang-dropdown .tl-lang-trigger {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  color: white !important;
+}
+header[role="banner"].header--homepage.header--top .header-lang-dropdown .tl-lang-trigger:hover {
+  background: rgba(255, 255, 255, 0.22) !important;
+}
+header[role="banner"].header--homepage.header--top .header-lang-dropdown .tl-lang-trigger .tl-lang-code {
+  color: white !important;
+}
+header[role="banner"].header--homepage.header--top .header-lang-dropdown .tl-lang-trigger .tl-lang-chevron {
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+
+header[role="banner"].header--homepage.header--top .btn-nav-signin {
+  background: white !important;
+  color: #111 !important;
+  border-color: white !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+}
+header[role="banner"].header--homepage.header--top .btn-nav-signin:hover {
+  background: rgba(255, 255, 255, 0.9) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 6px 16px rgba(255, 255, 255, 0.25) !important;
+}
+
+/* 3. Solid Adaptivity (Scrolled homepage & other pages) */
+header[role="banner"].header--scrolled,
+header[role="banner"].header--otherpage {
+  background: var(--c-surface) !important;
+  border-bottom: 1px solid var(--c-border) !important;
+  box-shadow: var(--sh-sm) !important;
+}
+
+header[role="banner"].header--scrolled .logo,
+header[role="banner"].header--otherpage .logo {
+  color: var(--c-text) !important;
+}
+
+header[role="banner"].header--scrolled .navlink,
+header[role="banner"].header--otherpage .navlink {
+  color: var(--c-sub) !important;
+}
+header[role="banner"].header--scrolled .navlink:hover,
+header[role="banner"].header--otherpage .navlink:hover {
+  color: var(--c-light) !important;
+  background: var(--c-surface2) !important;
+}
+
+header[role="banner"].header--scrolled .btn-nav-signin,
+header[role="banner"].header--otherpage .btn-nav-signin {
+  background: var(--c-primary) !important;
+  color: white !important;
+  border-color: var(--c-primary) !important;
+}
+header[role="banner"].header--scrolled .btn-nav-signin:hover,
+header[role="banner"].header--otherpage .btn-nav-signin:hover {
+  background: var(--c-mid) !important;
+  border-color: var(--c-mid) !important;
+  transform: translateY(-2px) !important;
+}
+
+/* 4. Action elements styling (Common solid state defaults) */
+header[role="banner"] .nav-phone {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--c-sub);
+  margin-right: 12px;
+  transition: color 0.2s ease;
+}
+
+header[role="banner"] .nav-theme-toggle {
+  background: var(--c-surface2);
+  border: 1px solid var(--c-border);
+  color: var(--c-text);
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-right: 8px;
+}
+header[role="banner"] .nav-theme-toggle:hover {
+  background: var(--c-surface3);
+  transform: scale(1.06);
+}
+
+header[role="banner"] .header-lang-dropdown .tl-lang-trigger {
+  background: var(--c-surface2) !important;
+  border: 1px solid var(--c-border) !important;
+  color: var(--c-text) !important;
+  border-radius: 50px !important;
+  padding: 6px 14px !important;
+  font-size: 0.9rem !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  transition: all 0.2s ease !important;
+}
+header[role="banner"] .header-lang-dropdown .tl-lang-trigger:hover {
+  background: var(--c-surface3) !important;
+}
+header[role="banner"] .header-lang-dropdown .tl-lang-trigger .tl-lang-code {
+  color: var(--c-text) !important;
+}
+header[role="banner"] .header-lang-dropdown .tl-lang-trigger .tl-lang-chevron {
+  color: var(--c-sub) !important;
+}
+
+/* Dark mode theme variables alignment */
+.theme-dark header[role="banner"] {
+  background: var(--c-surface) !important;
+  border-bottom-color: var(--c-border) !important;
+}
+.theme-dark header[role="banner"].header--scrolled .btn-nav-signin,
+.theme-dark header[role="banner"].header--otherpage .btn-nav-signin {
+  background: white !important;
+  color: #111 !important;
+  border-color: white !important;
+}
+.theme-dark header[role="banner"].header--scrolled .btn-nav-signin:hover,
+.theme-dark header[role="banner"].header--otherpage .btn-nav-signin:hover {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border-color: rgba(255, 255, 255, 0.9) !important;
+}
+
+/* Mobile responsive menu alignments */
+@media (max-width: 991px) {
+  header[role="banner"] .navbar-collapse {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-top: 12px;
+    box-shadow: var(--sh-lg);
+  }
+  
+  header[role="banner"].header--homepage.header--top .navbar-collapse {
+    background: rgba(15, 23, 42, 0.95);
+    border-color: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+  }
+
+  header[role="banner"] .nav-actions {
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid var(--c-border);
+  }
+  header[role="banner"].header--homepage.header--top .nav-actions {
+    border-top-color: rgba(255, 255, 255, 0.15);
   }
 }

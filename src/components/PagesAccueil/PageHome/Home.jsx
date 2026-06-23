@@ -33,29 +33,42 @@ const Home = () => {
                 {/* Hero section */}
                 <div className="section-1">
                     <div className="hero d-flex align-items-center justify-content-center">
-                        <div className="container">
-                            <div className="hero-content">
-                                <TextType
-                                    text={t("bienvenue sur Tuniloc", "welcome to Tuniloc", "مرحبا بكم في تونيلوك")}
-                                    as="h3"
-                                    typingSpeed={80}
-                                    pauseDuration={10000}
-                                />
-                                <h1 className="hero-title">
-                                    {t(
-                                        "Trouvez votre place a tout moment, partout",
-                                        "Find your place Anytime, anywhere",
-                                        "اعثر على مكانك في اي وقت ومن اي مكان"
-                                    )}
-                                </h1>
-                                <div className="hero-cta-group">
-                                    <a href="/contactPage" className="hero-btn-primary">
-                                        {t("Contactez-nous", "Contact Now", "تواصل معنا")}
-                                    </a>
-                                    <a href="/homes" className="hero-btn-secondary">
-                                        {t("Decouvrir", "Discover", "اكتشف")}
-                                    </a>
+                        <div className="hero-frame-container">
+                            <div className="hero-frame">
+                                
+                                {/* Empty top spacing since header is now global */}
+                                <div className="hero-frame-top-spacer" />
+                                
+                                {/* Hero Body Content */}
+                                <div className="hero-frame-body text-start">
+                                    <div className="hero-subtitle-wrap">
+                                        <TextType
+                                            text={t("bienvenue sur Tuniloc", "welcome to Tuniloc", "مرحبا بكم في تونيلوك")}
+                                            as="h3"
+                                            typingSpeed={80}
+                                            pauseDuration={10000}
+                                        />
+                                    </div>
+                                    <h1 className="hero-title">
+                                        {t(
+                                            "Trouvez votre place a tout moment, partout",
+                                            "Find your place Anytime, anywhere",
+                                            "اعثر على مكانك في اي وقت ومن اي مكان"
+                                        )}
+                                    </h1>
                                 </div>
+                                
+                                {/* Hero Footer Description */}
+                                <div className="hero-frame-footer">
+                                    <p className="hero-description-text">
+                                        {t(
+                                            "TuniLoc est votre plateforme de confiance pour trouver et réserver les meilleurs hébergements en Tunisie. Des villas de luxe aux appartements modernes, découvrez l'endroit idéal pour votre prochain séjour.",
+                                            "TuniLoc is your trusted platform to find and book the best accommodations in Tunisia. From luxury villas to modern apartments, discover the perfect place for your next stay.",
+                                            "تونيلوك هي منصتك الموثوقة للعثور على أفضل أماكن الإقامة وحجزها في تونس. من الفيلات الفاخرة إلى الشقق الحديثة، اكتشف المكان المثالي لإقامتك القادمة."
+                                        )}
+                                    </p>
+                                </div>
+                                
                             </div>
                         </div>
                     </div>

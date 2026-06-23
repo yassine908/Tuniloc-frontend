@@ -80,8 +80,29 @@ const ListeHomes = () => {
   const [adults,    setAdults]    = useState(2);
   const [children,  setChildren]  = useState(0);
 
-  // Active filter (applied on submit)
+  // Active filters (applied on submit or from URL)
   const [activeAddress, setActiveAddress] = useState("");
+  const [activeType, setActiveType]       = useState("");
+  const [activePrice, setActivePrice]     = useState("");
+
+  // Read URL search params on mount
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const addr = params.get("address") || "";
+    const type = params.get("type") || "";
+    const price = params.get("price") || "";
+
+    if (addr) {
+      setAddress(addr);
+      setActiveAddress(addr);
+    }
+    if (type) {
+      setActiveType(type);
+    }
+    if (price) {
+      setActivePrice(price);
+    }
+  }, []);
 
   /* ── Fetch ── */
   useEffect(() => {
@@ -101,14 +122,33 @@ const ListeHomes = () => {
     load();
   }, []);
 
-  /* ── Filter (address only) ── */
+  /* ── Filter ── */
   const filtered = services.filter((s) => {
-    if (!activeAddress) return true;
-    const q = activeAddress.toLowerCase();
-    return (
-      (s.localisation || "").toLowerCase().includes(q) ||
-      (s.title        || "").toLowerCase().includes(q)
-    );
+    // 1. Address / Localisation filter
+    if (activeAddress) {
+      const q = activeAddress.toLowerCase();
+      const matchAddress = 
+        (s.localisation || "").toLowerCase().includes(q) ||
+        (s.title        || "").toLowerCase().includes(q);
+      if (!matchAddress) return false;
+    }
+
+    // 2. Property Type filter
+    if (activeType) {
+      const matchType = (s.type || "").toLowerCase() === activeType.toLowerCase();
+      if (!matchType) return false;
+    }
+
+    // 3. Price Range filter
+    if (activePrice) {
+      const priceVal = parseFloat(s.price_per_day || s.price_per_month || 0);
+      if (activePrice === "<100" && priceVal >= 100) return false;
+      if (activePrice === "100-300" && (priceVal < 100 || priceVal > 300)) return false;
+      if (activePrice === "300-600" && (priceVal < 300 || priceVal > 600)) return false;
+      if (activePrice === "600+" && priceVal < 600) return false;
+    }
+
+    return true;
   });
 
   const handleSearch = (e) => {
@@ -123,6 +163,9 @@ const ListeHomes = () => {
     setAdults(2);
     setChildren(0);
     setActiveAddress("");
+    setActiveType("");
+    setActivePrice("");
+    navigate(window.location.pathname, { replace: true });
   };
 
   /* ── Render ── */
@@ -209,9 +252,11 @@ const ListeHomes = () => {
             <div className="lh-grid-header">
               <span className="lh-grid-count">
                 {filtered.length} hébergement{filtered.length !== 1 ? "s" : ""}
-                {activeAddress && <> · <em>{activeAddress}</em></>}
+                {activeAddress && <> · <em>📍 {activeAddress}</em></>}
+                {activeType && <> · <em>🏠 {activeType}</em></>}
+                {activePrice && <> · <em>💰 {activePrice === "<100" ? "< 100 DT" : activePrice === "100-300" ? "100 - 300 DT" : activePrice === "300-600" ? "300 - 600 DT" : "600 DT+"}</em></>}
               </span>
-              {activeAddress && (
+              {(activeAddress || activeType || activePrice) && (
                 <button className="lh-reset-btn" onClick={handleReset}>✕ Effacer</button>
               )}
             </div>

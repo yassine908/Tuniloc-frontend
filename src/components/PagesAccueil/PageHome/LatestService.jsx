@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
-import { apiUrl, fileUrl, httpGet } from "../../common/http";
+import { apiUrl, fileUrl } from "../../common/http";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../../common/Language/LanguageContext";
 import "./LatestServices.css";

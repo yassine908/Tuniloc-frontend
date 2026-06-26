@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { apiUrl, fileUrl, httpGet } from "../../common/http";
+import { apiUrl, fileUrl } from "../../common/http";
 import Header from "../../common/Header/Header.jsx";
 import Footer from "../../common/Footer/footer.jsx";
 import MapView from "../../common/Services/MapView";

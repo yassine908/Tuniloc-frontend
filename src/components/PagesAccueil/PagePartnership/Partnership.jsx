@@ -16,7 +16,7 @@ import gsap from 'gsap';
 import Footer from "../../common/Footer/footer.jsx";
 import SponsorsBar from '../../common/SponsorsBar';
 import Header from "../../common/Header/Header.jsx";
-import { apiUrl, httpGet } from '../../common/http';
+import { apiUrl } from '../../common/http';
 import { useLanguage } from '../../common/Language/LanguageContext';
 import { resolveAvatarUrl } from '../../common/Avatar/profileUtils';
 import dashPartner1 from '../../../assets/dashPartner1.png';

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { apiUrl, httpPost } from '../../common/http.jsx';
+import { apiUrl } from '../../common/http.jsx';
 import { toast } from '@toast';
 import bannerImage from '../../../assets/banner.png';
 import './signup.css';

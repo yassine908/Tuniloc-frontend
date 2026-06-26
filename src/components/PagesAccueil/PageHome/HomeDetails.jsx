@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useContext } from "react";
 import { useParams, Link } from "react-router-dom";
-import { apiUrl, fileUrl, token, httpGet, httpPost } from "../../common/http";
+import { apiUrl, fileUrl, token } from "../../common/http";
 import { Authcontext } from "../../authentication/Auth";
 import { toast } from "@toast";
 import Header from "../../common/Header/Header.jsx";

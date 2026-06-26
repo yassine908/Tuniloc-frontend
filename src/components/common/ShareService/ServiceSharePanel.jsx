@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "@toast";
-import { apiUrl, httpPost } from "../http";
+import { apiUrl } from "../http";
 import { useLanguage } from "../Language/LanguageContext";
 
 const ServiceSharePanel = ({

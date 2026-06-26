@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff, Lock, XCircle, CheckCircle, ShieldCheck, Mail, Clock, Check, Circle, ArrowLeft } from 'lucide-react';
-import { apiUrl, httpGet, httpPost } from '../../common/http.jsx';
+import { apiUrl } from '../../common/http.jsx';
 import { toast } from '@toast';
 import bannerImage from '../../../assets/banner.png';
 import './SetPassword.css';

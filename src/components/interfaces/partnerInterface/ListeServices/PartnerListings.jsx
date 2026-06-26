@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import { apiUrl, fileUrl, token, httpGet, httpDelete } from '../../../common/http';
+import { apiUrl, fileUrl, token } from '../../../common/http';
 import { Link } from 'react-router-dom';
 import { toast } from '@toast';
 import {

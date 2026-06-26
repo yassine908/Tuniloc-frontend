@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { apiUrl, fileUrl, httpGet } from "../http";
+import { apiUrl, fileUrl } from "../http";
 
 /* ─── Inline styles as JS object (drop SuggestedProperties.css entirely) ─── */
 const S = {

@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { apiUrl, token, httpGet, httpPost, httpPatch } from '../common/http';
+import { apiUrl, token } from '../common/http';
 
 export function useReservations() {
   const [reservations, setReservations] = useState([]);

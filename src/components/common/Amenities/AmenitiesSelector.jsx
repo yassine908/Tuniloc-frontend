@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useController } from 'react-hook-form';
-import { apiUrl, httpGet } from '../http';
+import { apiUrl } from '../http';
 import { Loader2, AlertCircle, CheckCircle2, ChevronDown, ChevronUp, Grid3X3, List } from 'lucide-react';
 import './AmenitiesSelector.css';
 

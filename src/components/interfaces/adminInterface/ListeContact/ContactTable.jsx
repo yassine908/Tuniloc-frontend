@@ -77,22 +77,18 @@ const AdminContactMessages = () => {
   };
 
   // Charger les messages
-  useEffect(() => {
-    loadMessages();
-  }, []);
-
   const loadMessages = async () => {
     setLoading(true);
     try {
       const response = await apiRequest('/admin/contact-messages');
-      
+
       console.log('📥 Response:', response);
-      
+
       if (response.success) {
         // Les messages sont dans response.data.data (pagination Laravel)
         const msgs = response.data.data || response.data || [];
         setMessages(msgs);
-        
+
         // Calculer les statistiques
         setStats({
           total: msgs.length,
@@ -108,6 +104,11 @@ const AdminContactMessages = () => {
     }
     setLoading(false);
   };
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- data-fetching effect: setState is legitimate after API call
+    loadMessages();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- intentional: fetch on mount only
 
   // Envoyer une réponse
   const handleSendReply = async () => {

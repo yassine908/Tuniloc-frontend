@@ -113,7 +113,7 @@ const ClientListingsPage = () => {
           ? favList.map((f) => f.service_id ?? f.id)
           : [];
         setFavorites(favIds);
-      } catch {}
+      } catch { /* ignore favorites fetch errors */ }
       setLoading(false);
     };
     load();

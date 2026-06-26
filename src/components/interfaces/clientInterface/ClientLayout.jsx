@@ -1,5 +1,5 @@
 import React from "react";
-import { Outlet, useOutletContext } from "react-router-dom";
+import { Outlet } from "react-router-dom";
 import ClientNavbar from "./Navbar/ClientNavbar";
 import ClientSidebar from "./SideBar/ClientSidebar";
 import GuestAccountBanner from "./GuestAccountBanner";

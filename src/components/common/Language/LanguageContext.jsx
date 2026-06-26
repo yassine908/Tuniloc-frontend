@@ -6,6 +6,7 @@ import arFlag from '../../../assets/tun.png';
 const LANGUAGE_STORAGE_KEY = 'tuniloc_language';
 const SUPPORTED_LANGUAGES = ['fr', 'en', 'ar'];
 
+// eslint-disable-next-line react-refresh/only-export-components -- Context file: exports constants, the context, Provider and useLanguage hook together.
 export const LANGUAGE_OPTIONS = [
     { code: 'fr', label: 'Francais', nativeLabel: 'Français', flag: frFlag },
     { code: 'en', label: 'English', nativeLabel: 'English', flag: enFlag },
@@ -16,7 +17,7 @@ const LanguageContext = createContext({
     language: 'fr',
     setLanguage: () => {},
     isArabic: false,
-    t: (fr, en, ar) => fr
+    t: (fr) => fr
 });
 
 const pickTranslation = (language, fr, en, ar) => {
@@ -33,7 +34,7 @@ const getInitialLanguage = () => {
     try {
         const savedLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY);
         return SUPPORTED_LANGUAGES.includes(savedLanguage) ? savedLanguage : 'fr';
-    } catch (error) {
+    } catch {
         return 'fr';
     }
 };
@@ -48,7 +49,7 @@ export const LanguageProvider = ({ children }) => {
 
         try {
             localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
-        } catch (error) {
+        } catch {
             // Ignore storage errors (private mode, blocked storage, etc.)
         }
     }, [language]);
@@ -66,4 +67,5 @@ export const LanguageProvider = ({ children }) => {
     return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 };
 
+// eslint-disable-next-line react-refresh/only-export-components -- Context file: useLanguage hook exported alongside the Provider.
 export const useLanguage = () => useContext(LanguageContext);

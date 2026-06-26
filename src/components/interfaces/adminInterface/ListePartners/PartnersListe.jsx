@@ -97,8 +97,7 @@ const PartnerList = () => {
     }
   };
 
-  useEffect(() => {
-    fetchPartners();
+  useEffect(() => { fetchPartners(); // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: fetch on mount only
   }, []);
 
   const filteredPartners = Partners.filter(Partner =>

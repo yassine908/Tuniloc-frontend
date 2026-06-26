@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useRef, useContext } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
-import { apiUrl, fileUrl, token } from "../../common/http";
+import React, { useState, useEffect, useContext } from "react";
+import { useParams, Link } from "react-router-dom";
+import { apiUrl, fileUrl, token, httpGet, httpPost } from "../../common/http";
 import { Authcontext } from "../../authentication/Auth";
 import { toast } from "@toast";
 import Header from "../../common/Header/Header.jsx";
@@ -59,28 +59,29 @@ const TypeBadge = ({ type }) => {
 /* ─────────────────────────────────────────────
    GALLERY
 ───────────────────────────────────────────── */
+const Badges = ({ homeDetails }) => (
+  <div className="hdp-hero-badges">
+    <TypeBadge type={homeDetails.type} />
+    <AvailBadge homeDetails={homeDetails} />
+  </div>
+);
+
 const Gallery = ({ imgs, title, homeDetails, onOpen }) => {
   const count = imgs.length;
-  const Badges = () => (
-    <div className="hdp-hero-badges">
-      <TypeBadge type={homeDetails.type} />
-      <AvailBadge homeDetails={homeDetails} />
-    </div>
-  );
   const imgSrc = (name) => `${fileUrl}uploads/services/large/${name}`;
   const fallback = (e) => { e.target.src = "https://placehold.co/800x600/0A3D62/ffffff?text=Photo"; };
 
   if (count === 0) return (
     <div className="hdp-hero-image">
       <div className="hdp-hero-placeholder"><i className="bi bi-image" /></div>
-      <Badges />
+      <Badges homeDetails={homeDetails} />
     </div>
   );
   if (count === 1) return (
     <div className="hdp-hero-image">
       <img className="hdp-hero-img" src={imgSrc(imgs[0].name)} alt={title}
         onClick={() => onOpen(0)} style={{ cursor: "pointer" }} onError={fallback} />
-      <Badges />
+      <Badges homeDetails={homeDetails} />
     </div>
   );
   if (count <= 3) return (
@@ -90,7 +91,7 @@ const Gallery = ({ imgs, title, homeDetails, onOpen }) => {
           <img src={imgSrc(img.name)} alt={`Photo ${i + 1}`} onError={fallback} />
         </div>
       ))}
-      <Badges />
+      <Badges homeDetails={homeDetails} />
     </div>
   );
   return (
@@ -108,7 +109,7 @@ const Gallery = ({ imgs, title, homeDetails, onOpen }) => {
           </div>
         ))}
       </div>
-      <Badges />
+      <Badges homeDetails={homeDetails} />
       <button className="hdp-gallery-all-btn" onClick={() => onOpen(0)}>
         <i className="bi bi-camera" /> Voir toutes les photos ({count})
       </button>
@@ -380,7 +381,8 @@ const HomeDetails = () => {
     } catch { setReviews([]); }
     finally { setReviewsLoading(false); }
   };
-  useEffect(() => { fetchReviews(); }, [id]);
+  useEffect(() => { fetchReviews(); // eslint-disable-next-line react-hooks/exhaustive-deps -- fetchReviews depends on id, already in deps
+  }, [id]);
 
   /* Submit review */
   const handleSubmitReview = async (e) => {

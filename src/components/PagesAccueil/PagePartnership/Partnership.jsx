@@ -9,10 +9,14 @@ import React, {
     useState
 } from 'react';
 import gsap from 'gsap';
+
+/* eslint-disable react-hooks/refs -- 3D card-swap carousel: refs array is lazily (re)initialized
+   from the children count during render on purpose (GSAP integration). Refactoring to a callback
+   ref / effect-based init would alter the animation timing. Intentional. */
 import Footer from "../../common/Footer/footer.jsx";
 import SponsorsBar from '../../common/SponsorsBar';
 import Header from "../../common/Header/Header.jsx";
-import { apiUrl } from '../../common/http';
+import { apiUrl, httpGet } from '../../common/http';
 import { useLanguage } from '../../common/Language/LanguageContext';
 import { resolveAvatarUrl } from '../../common/Avatar/profileUtils';
 import dashPartner1 from '../../../assets/dashPartner1.png';
@@ -342,7 +346,7 @@ function Partnership() {
                 }));
 
                 setPartners(normalizedPartners);
-            } catch (error) {
+            } catch {
                 setPartners([]);
             } finally {
                 setPartnersLoading(false);

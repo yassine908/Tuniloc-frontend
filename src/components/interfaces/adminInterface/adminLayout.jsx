@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
 import AdminNavbar from './Navbar/AdminNavbar';
 import AdminSidebar from './Sidebar/sidebar';
@@ -10,6 +10,13 @@ const AdminLayout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+
+  const [prevPath, setPrevPath] = useState(location.pathname);
+  if (prevPath !== location.pathname) {
+    setPrevPath(location.pathname);
+    if (location.pathname !== '/admin/listings') setSearchQuery('');
+    setIsSidebarOpen(false);
+  }
 
   const handleSearchChange = (query) => {
     setSearchQuery(query);
@@ -25,18 +32,6 @@ const AdminLayout = () => {
       navigate('/admin/listings');
     }
   };
-
-  // Réinitialiser la recherche quand on quitte la page listings
-  useEffect(() => {
-    if (location.pathname !== '/admin/listings') {
-      setSearchQuery('');
-    }
-  }, [location.pathname]);
-
-  // Fermer la sidebar mobile quand on change de page
-  useEffect(() => {
-    setIsSidebarOpen(false);
-  }, [location.pathname]);
 
   return (
     <>

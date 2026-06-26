@@ -307,13 +307,13 @@ const ListePartnerRequest = () => {
   useEffect(() => {
     fetchRequests();
     fetchStats();
-  }, [selectedStatus]);
+  }, [selectedStatus]); // eslint-disable-line react-hooks/exhaustive-deps -- fetchRequests/fetchStats depend on selectedStatus only
 
   useEffect(() => {
     if (requests.length > 0) {
       filterRequests(searchQuery);
     }
-  }, [searchQuery, requests]);
+  }, [searchQuery, requests]); // eslint-disable-line react-hooks/exhaustive-deps -- filterRequests depends on searchQuery and requests
 
   const formatDate = (dateString) => {
     const date = new Date(dateString);

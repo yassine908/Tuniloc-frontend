@@ -21,7 +21,7 @@ const ClientFavoritesPage = () => {
         });
         const data = await res.json();
         setFavorites(data.data || []);
-      } catch {}
+      } catch { /* ignore favorites fetch errors */ }
       setLoading(false);
     };
     load();

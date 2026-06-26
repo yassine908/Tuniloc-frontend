@@ -327,7 +327,7 @@ const ListingsTable = () => {
   const [filteredServices,  setFilteredServices]  = useState([]);
   const [isLoading,         setIsLoading]         = useState(true);
   const [reservations,      setReservations]      = useState([]);
-  const [hoveredRow,        setHoveredRow]        = useState(null);
+  const [,        setHoveredRow]        = useState(null);
   const [sort,              setSort]              = useState({ col: 'id', asc: false });
 
   /* ── fetch ── */

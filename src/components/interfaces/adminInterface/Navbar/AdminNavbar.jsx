@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect } from "react";
+import React, { useState, useContext } from "react";
 import { Search, User, Settings, LogOut, Menu, X, Bell } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Authcontext } from "../../../authentication/Auth";
@@ -24,10 +24,11 @@ const AdminNavbar = ({ onSearchChange, searchQuery = "" }) => {
   const avatarUrl = resolveAvatarUrl(currentUser);
   const showAvatarImage = Boolean(avatarUrl) && !avatarLoadFailed;
   const initials = getInitials(displayName, "AD");
-
-  useEffect(() => {
+  const [prevAvatarUrl, setPrevAvatarUrl] = useState(avatarUrl);
+  if (prevAvatarUrl !== avatarUrl) {
+    setPrevAvatarUrl(avatarUrl);
     setAvatarLoadFailed(false);
-  }, [avatarUrl]);
+  }
 
   const handleSearchChange = (e) => {
     const value = e.target.value;

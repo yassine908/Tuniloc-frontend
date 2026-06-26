@@ -8,6 +8,22 @@ import { getInitials, readStoredUser, resolveAvatarUrl } from "../../../common/A
 import NotificationBell from "../../../common/notifications/NotificationBell";
 import "./ClientNavbar.css";
 
+const SearchBar = ({ mobile, t, searchQuery, handleSearchChange, navigate }) => (
+  <div className={`tl-search${mobile ? " tl-search--mobile" : ""}`}>
+    <svg className="tl-search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="16" height="16">
+      <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
+    </svg>
+    <input
+      type="text"
+      className="tl-search__input"
+      placeholder={mobile ? t("Rechercher...", "Search...", "ابحث...") : t("Rechercher par titre, type, localisation, prix...", "Search by title, type, location, price...", "ابحث حسب العنوان والنوع والموقع والسعر...")}
+      value={searchQuery}
+      onChange={handleSearchChange}
+    />
+    {!mobile && <button className="tl-search__btn" onClick={() => navigate("/client/clienthomepage")}>{t("Rechercher", "Search", "بحث")}</button>}
+  </div>
+);
+
 const ClientNavbar = ({ darkMode, toggleDarkMode }) => {
   const theme = useTheme();
   const { t } = useLanguage();
@@ -21,7 +37,7 @@ const ClientNavbar = ({ darkMode, toggleDarkMode }) => {
 
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [notifOpen, setNotifOpen] = useState(false);
+  const [, setNotifOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState(searchParams.get("search") || "");
 
   const profileRef = useRef(null);
@@ -47,7 +63,7 @@ const ClientNavbar = ({ darkMode, toggleDarkMode }) => {
   useEffect(() => {
     if (searchQuery.trim()) setSearchParams({ search: searchQuery });
     else setSearchParams({});
-  }, [searchQuery]);
+  }, [searchQuery, setSearchParams]);
 
   const handleSearchChange = (e) => {
     setSearchQuery(e.target.value);
@@ -69,22 +85,6 @@ const ClientNavbar = ({ darkMode, toggleDarkMode }) => {
     { emoji: "🏷️", text: t("Offre spéciale : -20 % sur les villas à Djerba", "Special offer: -20% on villas in Djerba", "عرض خاص: خصم 20٪ على فلل جربة"), time: t("Il y a 2j", "2 days ago", "منذ يومين"), unread: false },
   ];
 
-  const SearchBar = ({ mobile }) => (
-    <div className={`tl-search${mobile ? " tl-search--mobile" : ""}`}>
-      <svg className="tl-search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="16" height="16">
-        <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
-      </svg>
-      <input
-        type="text"
-        className="tl-search__input"
-        placeholder={mobile ? t("Rechercher...", "Search...", "ابحث...") : t("Rechercher par titre, type, localisation, prix...", "Search by title, type, location, price...", "ابحث حسب العنوان والنوع والموقع والسعر...")}
-        value={searchQuery}
-        onChange={handleSearchChange}
-      />
-      {!mobile && <button className="tl-search__btn" onClick={() => navigate("/client/clienthomepage")}>{t("Rechercher", "Search", "بحث")}</button>}
-    </div>
-  );
-
   return (
     <>
       <nav className="tl-navbar">
@@ -99,7 +99,7 @@ const ClientNavbar = ({ darkMode, toggleDarkMode }) => {
 
           {/* Barre de recherche desktop */}
           <div className="tl-navbar__search">
-            <SearchBar />
+            <SearchBar t={t} searchQuery={searchQuery} handleSearchChange={handleSearchChange} navigate={navigate} />
           </div>
 
           {/* Actions droite */}
@@ -202,7 +202,7 @@ const ClientNavbar = ({ darkMode, toggleDarkMode }) => {
 
         {/* Recherche mobile sous la navbar */}
         <div className="tl-navbar__mobile-search">
-          <SearchBar mobile />
+          <SearchBar mobile t={t} searchQuery={searchQuery} handleSearchChange={handleSearchChange} navigate={navigate} />
         </div>
       </nav>
 

@@ -63,3 +63,42 @@ export const authHeaders = () => {
         ...(t ? { Authorization: `Bearer ${t}` } : {}),
     };
 };
+
+function buildUrl(path) {
+    if (path.startsWith("http://") || path.startsWith("https://")) return path;
+    return `${apiUrl}${path}`;
+}
+
+export async function httpGet(path, extraHeaders = {}) {
+    const res = await fetch(buildUrl(path), {
+        method: "GET",
+        headers: { ...authHeaders(), ...extraHeaders },
+    });
+    return res;
+}
+
+export async function httpPost(path, body, extraHeaders = {}) {
+    const res = await fetch(buildUrl(path), {
+        method: "POST",
+        headers: { ...authHeaders(), ...extraHeaders },
+        body: JSON.stringify(body),
+    });
+    return res;
+}
+
+export async function httpPatch(path, body, extraHeaders = {}) {
+    const res = await fetch(buildUrl(path), {
+        method: "PATCH",
+        headers: { ...authHeaders(), ...extraHeaders },
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    return res;
+}
+
+export async function httpDelete(path, extraHeaders = {}) {
+    const res = await fetch(buildUrl(path), {
+        method: "DELETE",
+        headers: { ...authHeaders(), ...extraHeaders },
+    });
+    return res;
+}

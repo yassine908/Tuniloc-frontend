@@ -50,7 +50,7 @@ const PartnerRequestFlow = () => {
           const data = await res.json();
           if (data.data) setExistingRequest(data.data);
         }
-      } catch {}
+      } catch { /* ignore existing request check */ }
       setLoadingRequest(false);
     };
     check();

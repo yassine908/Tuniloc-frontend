@@ -8,7 +8,7 @@ import { useTheme } from "../DarkMode/ThemeContext";
 import "./Header.css";
 
 function Header() {
-    const { t, isArabic } = useLanguage();
+    const { t } = useLanguage();
     const { darkMode, toggleDarkMode } = useTheme();
     const navbarRef = useRef(null);
     const toggleRef = useRef(null);

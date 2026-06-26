@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { apiUrl, token } from '../common/http';
+import { apiUrl, token, httpGet, httpPost, httpPatch } from '../common/http';
 
 export function useReservations() {
   const [reservations, setReservations] = useState([]);
@@ -38,14 +38,18 @@ export function useReservations() {
       const res = await fetch(`${apiUrl}reservations${buildQueryString(filters)}`, {
         headers: getHeaders()
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Erreur lors du chargement des réservations');
-      setReservations(data.data || []);
-      if (data.meta) {
+      const raw = await res.json();
+      if (!res.ok) throw new Error(raw.message || 'Erreur lors du chargement des réservations');
+      // TODO backend: ensure /reservations returns { data: [...], meta: { current_page, last_page, total } }
+      // Handle both wrapped { data: { data: [...], meta: {...} } } and raw array responses
+      const items = Array.isArray(raw) ? raw : Array.isArray(raw.data) ? raw.data : (raw.data?.data || []);
+      const meta = Array.isArray(raw) ? null : (raw.meta || raw.data?.meta || null);
+      setReservations(items);
+      if (meta) {
         setPagination({
-          current_page: data.meta.current_page || 1,
-          last_page: data.meta.last_page || 1,
-          total: data.meta.total || 0,
+          current_page: meta.current_page || 1,
+          last_page: meta.last_page || 1,
+          total: meta.total || 0,
         });
       }
     } catch (err) {
@@ -124,14 +128,16 @@ export function useReservations() {
       const res = await fetch(`${apiUrl}partner/reservations${buildQueryString(filters)}`, {
         headers: getHeaders()
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Erreur lors du chargement des réservations');
-      setReservations(data.data || []);
-      if (data.meta) {
+      const raw = await res.json();
+      if (!res.ok) throw new Error(raw.message || 'Erreur lors du chargement des réservations');
+      const items = Array.isArray(raw) ? raw : Array.isArray(raw.data) ? raw.data : (raw.data?.data || []);
+      const meta = Array.isArray(raw) ? null : (raw.meta || raw.data?.meta || null);
+      setReservations(items);
+      if (meta) {
         setPagination({
-          current_page: data.meta.current_page || 1,
-          last_page: data.meta.last_page || 1,
-          total: data.meta.total || 0,
+          current_page: meta.current_page || 1,
+          last_page: meta.last_page || 1,
+          total: meta.total || 0,
         });
       }
     } catch (err) {

@@ -89,7 +89,7 @@ const PartnerReservations = () => {
         if (user?.id) {
             fetchReservations();
         }
-    }, [user?.id, page, activeTab]);
+    }, [user?.id, page, activeTab]); // eslint-disable-line react-hooks/exhaustive-deps -- fetchReservations depends on user/page/activeTab
 
     // Handlers
     const handleTabChange = (tabId) => {

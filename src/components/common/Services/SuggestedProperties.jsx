@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { apiUrl, fileUrl } from "../http";
+import { apiUrl, fileUrl, httpGet } from "../http";
 
 /* ─── Inline styles as JS object (drop SuggestedProperties.css entirely) ─── */
 const S = {
@@ -347,7 +347,7 @@ const SkeletonCard = () => (
 );
 
 const PropertyCard = ({ property, serviceUrl }) => {
-  const [hovered, setHovered] = useState(false);
+  const [, setHovered] = useState(false);
   const isAvail   = property.availability === "available";
   const isBest    = property.is_best_match === true;
   const bestLabel = labelMap[property.match_reason] || { text: "Best match", icon: "⭐" };

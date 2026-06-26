@@ -97,8 +97,7 @@ const ClientList = () => {
     }
   };
 
-  useEffect(() => {
-    fetchClients();
+  useEffect(() => { fetchClients(); // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: fetch on mount only
   }, []);
 
   const filteredClients = clients.filter(client =>

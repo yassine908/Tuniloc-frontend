@@ -133,10 +133,10 @@ function PoiLayer({ centerLat, centerLng, activeCategories, poiData }) {
     });
   }, [activeCategories, poiData, centerLat, centerLng, map]);
 
-  // Cleanup on unmount
   useEffect(() => {
+    const currentMarkers = markersRef.current;
     return () => {
-      Object.values(markersRef.current).forEach((arr) =>
+      Object.values(currentMarkers).forEach((arr) =>
         arr?.forEach((m) => m.remove())
       );
     };

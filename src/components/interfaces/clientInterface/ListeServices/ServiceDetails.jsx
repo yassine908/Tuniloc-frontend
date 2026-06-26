@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useContext } from "react";
-import { useParams, useNavigate, useOutletContext, Link } from "react-router-dom";
-import { toast } from "@toast";
+import { useParams, useNavigate, Link } from "react-router-dom";
 import { apiUrl, fileUrl, token } from "../../../common/http";
 import { Authcontext } from "../../../authentication/Auth";
 import SuggestedProperties from "../../../common/Services/SuggestedProperties";
@@ -28,6 +27,17 @@ const StarDisplay = ({ rating, size = "0.82rem" }) => (
 const TypeLabel = (type) =>
   ({ apartment: "Appartement", house: "Maison", villa: "Villa" }[type] || type);
 
+const Badges = ({ service, isAvail, fromStr }) => (
+  <div className="hdp-hero-badges">
+    <span className="hdp-badge hdp-badge-type">{TypeLabel(service?.type)}</span>
+    {isAvail
+      ? <span className="hdp-badge hdp-badge-available"><i className="bi bi-check-circle-fill" /> Disponible</span>
+      : <span className="hdp-badge hdp-badge-reserved">
+          {fromStr ? `📅 Dès le ${fromStr}` : "🔒 Réservé"}
+        </span>}
+  </div>
+);
+
 const Gallery = ({ imgs, title, service, onOpen }) => {
   const imgSrc = (name) => `${fileUrl}uploads/services/large/${name}`;
   const fallback = (e) => { e.target.src = "https://placehold.co/800x600/0A3D62/ffffff?text=Photo"; };
@@ -37,30 +47,19 @@ const Gallery = ({ imgs, title, service, onOpen }) => {
     ? new Date(from).toLocaleDateString("fr-TN", { day: "2-digit", month: "long", year: "numeric" })
     : null;
 
-  const Badges = () => (
-    <div className="hdp-hero-badges">
-      <span className="hdp-badge hdp-badge-type">{TypeLabel(service?.type)}</span>
-      {isAvail
-        ? <span className="hdp-badge hdp-badge-available"><i className="bi bi-check-circle-fill" /> Disponible</span>
-        : <span className="hdp-badge hdp-badge-reserved">
-            {fromStr ? `📅 Dès le ${fromStr}` : "🔒 Réservé"}
-          </span>}
-    </div>
-  );
-
   const count = imgs.length;
 
   if (count === 0) return (
     <div className="hdp-hero-image">
       <div className="hdp-hero-placeholder"><i className="bi bi-image" /></div>
-      <Badges />
+      <Badges service={service} isAvail={isAvail} fromStr={fromStr} />
     </div>
   );
   if (count === 1) return (
     <div className="hdp-hero-image">
       <img className="hdp-hero-img" src={imgSrc(imgs[0].name)} alt={title}
         onClick={() => onOpen(0)} style={{ cursor: "pointer" }} onError={fallback} />
-      <Badges />
+      <Badges service={service} isAvail={isAvail} fromStr={fromStr} />
     </div>
   );
   if (count <= 3) return (
@@ -70,7 +69,7 @@ const Gallery = ({ imgs, title, service, onOpen }) => {
           <img src={imgSrc(img.name)} alt={`Photo ${i + 1}`} onError={fallback} />
         </div>
       ))}
-      <Badges />
+      <Badges service={service} isAvail={isAvail} fromStr={fromStr} />
     </div>
   );
   return (
@@ -88,7 +87,7 @@ const Gallery = ({ imgs, title, service, onOpen }) => {
           </div>
         ))}
       </div>
-      <Badges />
+      <Badges service={service} isAvail={isAvail} fromStr={fromStr} />
       <button className="hdp-gallery-all-btn" onClick={() => onOpen(0)}>
         <i className="bi bi-camera" /> Voir toutes les photos ({count})
       </button>
@@ -325,7 +324,6 @@ const ClientDetailsPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useContext(Authcontext) || {};
-  const { darkMode } = useOutletContext?.() || {};
 
   const [service, setService] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -365,7 +363,7 @@ const ClientDetailsPage = () => {
         const data = await res.json();
         const list = data.data?.data ?? data.data ?? [];
         if (list.length > 0) setReservationId(list[0].id);
-      } catch {}
+      } catch { /* ignore reservation lookup errors */ }
     })();
   }, [id, user?.id]);
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useContext } from "react";
 import { Authcontext } from "../../../authentication/Auth";
@@ -22,7 +22,7 @@ import "./AdminSidebar.css";
 
 const AdminSidebar = ({ currentPath }) => {
   const navigate = useNavigate();
-  const { user, logout } = useContext(Authcontext);
+  const { user } = useContext(Authcontext);
   const { t } = useLanguage();
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [activeLink, setActiveLink] = useState("dashboard");
@@ -76,12 +76,12 @@ const AdminSidebar = ({ currentPath }) => {
     { id: "contact", label: t("Contact", "Contact", "التواصل"), icon: Mail, path: "/admin/contact" },
   ];
 
-  useEffect(() => {
+  const [prevPath, setPrevPath] = useState(currentPath);
+  if (prevPath !== currentPath) {
+    setPrevPath(currentPath);
     const currentItem = menuItems.find((item) => currentPath === item.path);
-    if (currentItem) {
-      setActiveLink(currentItem.id);
-    }
-  }, [currentPath]);
+    if (currentItem) setActiveLink(currentItem.id);
+  }
 
   const handleLinkClick = (id, path) => {
     setActiveLink(id);

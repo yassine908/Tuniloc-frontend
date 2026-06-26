@@ -1,6 +1,6 @@
 import { useContext, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { apiUrl } from '../../common/http.jsx';
+import { apiUrl, httpPost } from '../../common/http.jsx';
 import { Authcontext } from '../Auth.jsx';
 import { toast } from '@toast';
 import bannerImage from '../../../assets/banner.png';
@@ -36,17 +36,16 @@ export default function Signin() {
 
     setIsSubmitting(true);
     try {
-      const response = await fetch(`${apiUrl}authenticate`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ email: email.trim(), password }),
-      });
+      const response = await httpPost('authenticate', { email: email.trim(), password });
       const result = await response.json();
 
       if (!response.ok || !result?.status) {
         toast.error(result?.message || 'Email ou mot de passe incorrect.');
         return;
       }
+
+      // TODO backend: the /authenticate endpoint should return expires_at in its response
+      const expiresAt = result.expires_at || Date.now() + 24 * 60 * 60 * 1000;
 
       const userData = {
         id:              result.user?.id,
@@ -57,6 +56,7 @@ export default function Signin() {
         avatar:          result.user?.avatar          || null,
         profileImage:    result.user?.profileImage    || null,
         profileImageUrl: result.user?.profileImageUrl || null,
+        expires_at:      expiresAt,
       };
 
       login(userData);

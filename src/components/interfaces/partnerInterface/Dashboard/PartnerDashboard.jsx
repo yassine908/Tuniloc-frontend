@@ -295,11 +295,11 @@ function PartnerDashboard() {
   const { language, t } = useLanguage();
 
   const locale = language === 'ar' ? 'ar-TN' : language === 'en' ? 'en-US' : 'fr-FR';
-  const monthLabels = language === 'ar'
+  const monthLabels = useMemo(() => language === 'ar'
     ? ['ينا', 'فيف', 'مار', 'أبر', 'ماي', 'جوان', 'جويل', 'اوت', 'سبت', 'اكت', 'نوف', 'ديس']
     : language === 'en'
       ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-      : ['Jan', 'Fev', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aou', 'Sep', 'Oct', 'Nov', 'Dec'];
+      : ['Jan', 'Fev', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aou', 'Sep', 'Oct', 'Nov', 'Dec'], [language]);
 
   const [showWelcomeBadge, setShowWelcomeBadge] = useState(true);
   const { isFirstVisit, isLoading: isFirstVisitLoading, markAsVisited } = useFirstPartnerVisit(user);

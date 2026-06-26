@@ -129,12 +129,12 @@ const LocationPicker = ({ value, address, onChange }) => {
       mapRef.current = null;
       markerRef.current = null;
     };
-  }, []); // ← intentionally empty: one-time init
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- intentional: one-time map init
 
   // ⚡ FIX: only depend on address — not searchText (would re-trigger on every keystroke)
   useEffect(() => {
     if (address) setSearchText(address);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   }, [address]);
 
   useEffect(() => {

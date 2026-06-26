@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Lanyard from './Lanyard';
 import './WelcomeBadgeOverlay.css';
 
@@ -15,25 +15,22 @@ const WelcomeBadgeOverlay = ({ onClose, partnerName = 'Partenaire' }) => {
    *  2.2s+ — content items stagger in one by one
    * 10.0s  — auto-close
    */
-  useEffect(() => {
-    // Enable pointer events on card just after it finishes rising
-    const readyTimer = setTimeout(() => setCardReady(true), 2220);
+  const handleClose = useCallback(() => {
+    if (isClosing) return;
+    clearTimeout(autoCloseRef.current);
+    setIsClosing(true);
+    setTimeout(onClose, 460);
+  }, [isClosing, onClose]);
 
-    // Auto-close after 10s
+  useEffect(() => {
+    const readyTimer = setTimeout(() => setCardReady(true), 2220);
     autoCloseRef.current = setTimeout(handleClose, 10000);
 
     return () => {
       clearTimeout(readyTimer);
       clearTimeout(autoCloseRef.current);
     };
-  }, []);
-
-  const handleClose = () => {
-    if (isClosing) return;
-    clearTimeout(autoCloseRef.current);
-    setIsClosing(true);
-    setTimeout(onClose, 460);
-  };
+  }, [handleClose]);
 
   return (
     <div className={`welcome-badge-overlay ${isClosing ? 'closing' : ''}`}>

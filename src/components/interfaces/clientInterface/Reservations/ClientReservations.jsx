@@ -2,7 +2,7 @@ import React, { useState, useEffect, useContext, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "@toast";
 import { useReservations } from "../../../reservations/useReservations";
-import { STATUS_LABELS, formatDateDisplay, formatPrice } from "../../../reservations/reservationHelpers";
+import { STATUS_LABELS, formatDateDisplay } from "../../../reservations/reservationHelpers";
 import { Authcontext } from "../../../authentication/Auth";
 import { fileUrl } from "../../../common/http";
 import "./ClientReservations.css";

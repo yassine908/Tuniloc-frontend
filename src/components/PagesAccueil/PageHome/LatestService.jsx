@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
-import { apiUrl, fileUrl } from "../../common/http";
+import { apiUrl, fileUrl, httpGet } from "../../common/http";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../../common/Language/LanguageContext";
 import "./LatestServices.css";
@@ -143,7 +143,7 @@ const LatestServices = () => {
         if (Array.isArray(result)) setServices(result);
         else if (result.data) setServices(result.data);
         else setServices([]);
-      } catch (e) {
+      } catch {
         setServices([]);
       } finally {
         setLoading(false);

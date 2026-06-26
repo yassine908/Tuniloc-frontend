@@ -48,7 +48,7 @@ const Edit = ({ placeholder }) => {
   const editor = useRef(null);
   const [content, setContent]           = useState("");
   const [contentError, setContentError] = useState("");
-  const [service, setService]           = useState(null);
+  const [, setService]           = useState(null);
   const [isDisabled, setIsDisable]      = useState(false);
 
   // Tarification

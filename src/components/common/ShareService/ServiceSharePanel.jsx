@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "@toast";
-import { apiUrl } from "../http";
+import { apiUrl, httpPost } from "../http";
 import { useLanguage } from "../Language/LanguageContext";
 
 const ServiceSharePanel = ({
@@ -16,9 +16,9 @@ const ServiceSharePanel = ({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const encodedUrl = encodeURIComponent(shareUrl);
   const shareMessage = t(
-    `Decouvrez \"${title}\" sur TuniLoc`,
-    `Discover \"${title}\" on TuniLoc`,
-    `اكتشف \"${title}\" على توني لوك`
+    `Decouvrez "${title}" sur TuniLoc`,
+    `Discover "${title}" on TuniLoc`,
+    `اكتشف "${title}" على توني لوك`
   );
   const encodedMessage = encodeURIComponent(shareMessage);
   const fbAppId = import.meta.env.VITE_FACEBOOK_APP_ID || "";

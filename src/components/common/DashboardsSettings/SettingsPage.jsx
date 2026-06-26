@@ -36,7 +36,8 @@ const SettingsPage = () => {
   const isFacebookUser = originalFacebookEmail !== null;
   const displayEmail = isFacebookUser && formData.email === originalFacebookEmail ? '' : formData.email;
 
-  useEffect(() => { fetchUserData(); }, []);
+  useEffect(() => { fetchUserData(); // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: fetch on mount only
+  }, []);
 
   const syncUserSession = (profileData = {}) => {
     const storedUser = readStoredUser() || {};

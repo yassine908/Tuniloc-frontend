@@ -32,7 +32,7 @@ const ClientDashboardPage = () => {
         const favData = await favRes.json();
         if (resaData.data) setReservations(resaData.data);
         if (favData.data) setFavCount(favData.data.length);
-      } catch {}
+      } catch { /* ignore dashboard fetch errors */ }
       setLoading(false);
     };
     load();

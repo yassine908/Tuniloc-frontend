@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useLanguage } from "../../common/Language/LanguageContext";
-import { apiUrl, fileUrl } from "../../common/http";
+import { apiUrl, fileUrl, httpGet } from "../../common/http";
 
 // Témoignages statiques par défaut (utilisés si pas d'avis disponibles)
 const DEFAULT_TESTIMONIALS = [

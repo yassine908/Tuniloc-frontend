@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { apiUrl, fileUrl } from "../../common/http";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { apiUrl, fileUrl, httpGet } from "../../common/http";
 import Header from "../../common/Header/Header.jsx";
 import Footer from "../../common/Footer/footer.jsx";
 import MapView from "../../common/Services/MapView";
@@ -68,6 +68,7 @@ const SkeletonCard = () => (
 // ── ListeHomes ────────────────────────────────────────────────────────────────
 const ListeHomes = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [services, setServices]                 = useState([]);
   const [loading, setLoading]                   = useState(true);
@@ -87,10 +88,9 @@ const ListeHomes = () => {
 
   // Read URL search params on mount
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const addr = params.get("address") || "";
-    const type = params.get("type") || "";
-    const price = params.get("price") || "";
+    const addr = searchParams.get("address") || "";
+    const type = searchParams.get("type") || "";
+    const price = searchParams.get("price") || "";
 
     if (addr) {
       setAddress(addr);
@@ -102,7 +102,7 @@ const ListeHomes = () => {
     if (price) {
       setActivePrice(price);
     }
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- intentional: read URL params on mount only
 
   /* ── Fetch ── */
   useEffect(() => {
@@ -165,7 +165,7 @@ const ListeHomes = () => {
     setActiveAddress("");
     setActiveType("");
     setActivePrice("");
-    navigate(window.location.pathname, { replace: true });
+    setSearchParams(new URLSearchParams());
   };
 
   /* ── Render ── */

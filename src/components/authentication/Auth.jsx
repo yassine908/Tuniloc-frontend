@@ -1,6 +1,7 @@
 import { createContext, useState, useEffect } from "react";
-import { apiUrl } from "../common/http";
+import { apiUrl, httpGet } from "../common/http";
 
+// eslint-disable-next-line react-refresh/only-export-components -- Context file: exports the context object alongside its Provider.
 export const Authcontext = createContext(null);
 
 export const AuthProvider = ({ children }) => {

@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from '
 
 const THEME_STORAGE_KEY = 'tuniloc_dark';
 
+ 
 const ThemeContext = createContext({
     darkMode: false,
     setDarkMode: () => {},
@@ -11,7 +12,7 @@ const ThemeContext = createContext({
 const getInitialTheme = () => {
     try {
         return localStorage.getItem(THEME_STORAGE_KEY) === 'true';
-    } catch (error) {
+    } catch {
         return false;
     }
 };
@@ -27,7 +28,7 @@ export const ThemeProvider = ({ children }) => {
 
         try {
             localStorage.setItem(THEME_STORAGE_KEY, String(darkMode));
-        } catch (error) {
+        } catch {
             // Ignore storage errors.
         }
     }, [darkMode]);
@@ -44,4 +45,5 @@ export const ThemeProvider = ({ children }) => {
     return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 };
 
+// eslint-disable-next-line react-refresh/only-export-components -- Context file: useTheme hook exported alongside the Provider.
 export const useTheme = () => useContext(ThemeContext);

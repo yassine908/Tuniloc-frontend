@@ -59,16 +59,6 @@ function groupByMonth(items, dateKey = 'created_at', monthLabels) {
   return Object.values(months).sort((a,b) => a.key.localeCompare(b.key)).slice(-12);
 }
 
-function buildHeatmap(items, dateKey = 'created_at') {
-  const grid = Array.from({ length: 7 }, () => Array(24).fill(0));
-  items.forEach(item => {
-    const d = new Date(item[dateKey]);
-    if (isNaN(d)) return;
-    grid[d.getDay()][d.getHours()] += 1;
-  });
-  return grid;
-}
-
 const ChartTooltip = ({ active, payload, label, suffix = '' }) => {
   if (!active || !payload?.length) return null;
   return (
@@ -90,11 +80,11 @@ export default function AdminDashboard() {
   const navigate = useNavigate();
   const { language, t } = useLanguage();
   const locale = language === 'ar' ? 'ar-TN' : language === 'en' ? 'en-US' : 'fr-FR';
-  const monthLabels = language === 'ar'
+  const monthLabels = useMemo(() => language === 'ar'
     ? ['ينا','فيف','مار','أبر','ماي','جوان','جويل','اوت','سبت','اكت','نوف','ديس']
     : language === 'en'
       ? ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
-      : ['Jan','Fev','Mar','Avr','Mai','Jun','Jul','Aou','Sep','Oct','Nov','Dec'];
+      : ['Jan','Fev','Mar','Avr','Mai','Jun','Jul','Aou','Sep','Oct','Nov','Dec'], [language]);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -201,17 +191,7 @@ export default function AdminDashboard() {
     { name: t("Taux d'occupation",'Occupancy','الاشغال'), value: stats.occupancyRate, fill: C.petrol },
     { name: t('Conversion','Conversion','التحويل'), value: stats.conversionRate, fill: C.green },
     { name: t('Partenaires actifs','Active partners','شركاء نشطون'), value: stats.totalPartners > 0 ? Math.min(100, Math.round((stats.approved / Math.max(1, stats.totalPartners)) * 100)) : 0, fill: C.amber },
-  ], [stats]);
-
-  const heatmapGrid = useMemo(() => {
-    const all = [
-      ...properties.map(p => ({ created_at: p.created_at })),
-      ...clients.map(c => ({ created_at: c.created_at })),
-      ...partners.map(p => ({ created_at: p.created_at })),
-      ...contactMessages.map(m => ({ created_at: m.created_at })),
-    ];
-    return buildHeatmap(all);
-  }, [properties, clients, partners, contactMessages]);
+  ], [stats, t]);
 
   if (loading) return (
     <div style={S.loadingWrap}>

@@ -1,14 +1,13 @@
 import { useState, useEffect } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff, Lock, XCircle, CheckCircle, ShieldCheck, Mail, Clock, Check, Circle, ArrowLeft } from 'lucide-react';
-import { apiUrl } from '../../common/http.jsx';
+import { apiUrl, httpGet, httpPost } from '../../common/http.jsx';
 import { toast } from '@toast';
 import bannerImage from '../../../assets/banner.png';
 import './SetPassword.css';
 
 export default function SetPassword() {
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
 
   const [tokenStatus, setTokenStatus] = useState('checking'); // 'checking' | 'valid' | 'invalid' | 'expired'
   const [userName, setUserName] = useState('');

@@ -30,9 +30,9 @@ const ClientMessages = () => {
           email: userInfo.email || ''
         }));
       }
-    } catch (e) {}
+    } catch { /* ignore parse errors */ }
     fetchMessages();
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- intentional: fetch on mount only
 
   const fetchMessages = async () => {
     setLoading(true);

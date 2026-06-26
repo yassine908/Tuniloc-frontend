@@ -26,7 +26,7 @@ const NotificationBell = () => {
     if (showDropdown && notifications.length === 0) {
       fetchNotifications();
     }
-  }, [showDropdown]);
+  }, [showDropdown, notifications.length]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {

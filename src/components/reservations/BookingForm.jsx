@@ -1,5 +1,5 @@
 import React, { useState, useContext, useMemo } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Authcontext } from '../authentication/Auth';
 import { useReservations } from './useReservations';
 import { getMinStartDate } from './reservationHelpers';
@@ -11,7 +11,6 @@ import './BookingForm.css';
 
 const BookingForm = ({ service }) => {
   const { user } = useContext(Authcontext);
-  const navigate = useNavigate();
   const { createReservation, loading } = useReservations();
 
   // ══════════════════════════════════════════════════════════════
@@ -30,7 +29,6 @@ const BookingForm = ({ service }) => {
   const pricePerDay = parseFloat(service?.price_per_day || 0);
   const pricePerMonth = parseFloat(service?.price_per_month || 0);
 
-  const canRentDaily = rentalType === 'daily' || rentalType === 'both';
   const canRentMonthly = rentalType === 'monthly' || rentalType === 'both';
   const defaultMode = canRentMonthly ? 'monthly' : 'daily';
 

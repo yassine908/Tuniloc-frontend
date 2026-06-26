@@ -36,6 +36,7 @@ function normalizeMessage(value) {
   return String(value);
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- Toast module: exports the shared queue alongside toast components.
 export const queue = new ToastQueue({
   wrapUpdate(fn) {
     if (typeof document !== 'undefined' && 'startViewTransition' in document) {
@@ -87,6 +88,7 @@ baseToast.warning = (message, options) => enqueue('warning', message, options);
 baseToast.warn = (message, options) => enqueue('warning', message, options);
 baseToast.info = (message, options) => enqueue('info', message, options);
 
+// eslint-disable-next-line react-refresh/only-export-components -- Toast module: exports the toast helper alongside toast components.
 export const toast = baseToast;
 
 function ToastCloseButton({ label }) {

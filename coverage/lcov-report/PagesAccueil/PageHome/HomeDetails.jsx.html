@@ -23,9 +23,9 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">76.01% </span>
+                <span class="strong">76.04% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>488/642</span>
+                <span class='fraction'>489/643</span>
             </div>
         
             
@@ -44,9 +44,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">76.01% </span>
+                <span class="strong">76.04% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>488/642</span>
+                <span class='fraction'>489/643</span>
             </div>
         
             
@@ -838,7 +838,9 @@
 <a name='L773'></a><a href='#L773'>773</a>
 <a name='L774'></a><a href='#L774'>774</a>
 <a name='L775'></a><a href='#L775'>775</a>
-<a name='L776'></a><a href='#L776'>776</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">1x</span>
+<a name='L776'></a><a href='#L776'>776</a>
+<a name='L777'></a><a href='#L777'>777</a>
+<a name='L778'></a><a href='#L778'>778</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
@@ -904,9 +906,10 @@
 <span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1220,6 +1223,7 @@
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">11x</span>
 <span class="cline-any cline-yes">11x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1613,9 +1617,9 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">11x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span></td><td class="text"><pre class="prettyprint lang-js">import React, { useState, useEffect, useRef, useContext } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
-import { apiUrl, fileUrl, token } from "../../common/http";
+<span class="cline-any cline-yes">1x</span></td><td class="text"><pre class="prettyprint lang-js">import React, { useState, useEffect, useContext } from "react";
+import { useParams, Link } from "react-router-dom";
+import { apiUrl, fileUrl, token, httpGet, httpPost } from "../../common/http";
 import { Authcontext } from "../../authentication/Auth";
 import { toast } from "@toast";
 import Header from "../../common/Header/Header.jsx";
@@ -1674,28 +1678,29 @@ const TypeBadge = ({ type }) =&gt; {
 /* ─────────────────────────────────────────────
    GALLERY
 ───────────────────────────────────────────── */
+const Badges = ({ homeDetails }) =&gt; (
+  &lt;div className="hdp-hero-badges"&gt;
+    &lt;TypeBadge type={homeDetails.type} /&gt;
+    &lt;AvailBadge homeDetails={homeDetails} /&gt;
+  &lt;/div&gt;
+);
+&nbsp;
 const Gallery = ({ imgs, title, homeDetails, onOpen }) =&gt; {
   const count = imgs.length;
-  const Badges = () =&gt; (
-    &lt;div className="hdp-hero-badges"&gt;
-      &lt;TypeBadge type={homeDetails.type} /&gt;
-      &lt;AvailBadge homeDetails={homeDetails} /&gt;
-    &lt;/div&gt;
-  );
   const imgSrc = (name) =&gt; `${fileUrl}uploads/services/large/${name}`;
   const fallback = <span class="fstat-no" title="function not covered" >(e) =&gt; { e.target.src = "https://placehold.co/800x600/0A3D62/ffffff?text=Photo"; };</span>
 &nbsp;
   if (count === 0) <span class="branch-0 cbranch-no" title="branch not covered" >return (</span>
 <span class="cstat-no" title="statement not covered" >    &lt;div className="hdp-hero-image"&gt;</span>
 <span class="cstat-no" title="statement not covered" >      &lt;div className="hdp-hero-placeholder"&gt;&lt;i className="bi bi-image" /&gt;&lt;/div&gt;</span>
-<span class="cstat-no" title="statement not covered" >      &lt;Badges /&gt;</span>
+<span class="cstat-no" title="statement not covered" >      &lt;Badges homeDetails={homeDetails} /&gt;</span>
 <span class="cstat-no" title="statement not covered" >    &lt;/div&gt;</span>
   );
   if (count === 1) return (
     &lt;div className="hdp-hero-image"&gt;
       &lt;img className="hdp-hero-img" src={imgSrc(imgs[0].name)} alt={title}
         onClick={<span class="fstat-no" title="function not covered" >() =&gt; onOpen(0)} s</span>tyle={{ cursor: "pointer" }} onError={fallback} /&gt;
-      &lt;Badges /&gt;
+      &lt;Badges homeDetails={homeDetails} /&gt;
 <span class="branch-0 cbranch-no" title="branch not covered" >    &lt;/div&gt;</span>
   );
 <span class="cstat-no" title="statement not covered" >  if (count &lt;= 3) return (</span>
@@ -1705,7 +1710,7 @@ const Gallery = ({ imgs, title, homeDetails, onOpen }) =&gt; {
 <span class="cstat-no" title="statement not covered" >          &lt;img src={imgSrc(img.name)} alt={`Photo ${i + 1}`} onError={fallback} /&gt;</span>
 <span class="cstat-no" title="statement not covered" >        &lt;/div&gt;</span>
 <span class="cstat-no" title="statement not covered" >      ))}</span>
-<span class="cstat-no" title="statement not covered" >      &lt;Badges /&gt;</span>
+<span class="cstat-no" title="statement not covered" >      &lt;Badges homeDetails={homeDetails} /&gt;</span>
 <span class="cstat-no" title="statement not covered" >    &lt;/div&gt;</span>
   );
 <span class="cstat-no" title="statement not covered" >  return (</span>
@@ -1723,7 +1728,7 @@ const Gallery = ({ imgs, title, homeDetails, onOpen }) =&gt; {
 <span class="cstat-no" title="statement not covered" >          &lt;/div&gt;</span>
 <span class="cstat-no" title="statement not covered" >        ))}</span>
 <span class="cstat-no" title="statement not covered" >      &lt;/div&gt;</span>
-<span class="cstat-no" title="statement not covered" >      &lt;Badges /&gt;</span>
+<span class="cstat-no" title="statement not covered" >      &lt;Badges homeDetails={homeDetails} /&gt;</span>
 <span class="cstat-no" title="statement not covered" >      &lt;button className="hdp-gallery-all-btn" onClick={<span class="fstat-no" title="function not covered" >() =&gt; onOpen(0)}&gt;</span></span>
 <span class="cstat-no" title="statement not covered" >        &lt;i className="bi bi-camera" /&gt; Voir toutes les photos ({count})</span>
 <span class="cstat-no" title="statement not covered" >      &lt;/button&gt;</span>
@@ -1995,7 +2000,8 @@ const HomeDetails = () =&gt; {
 <span class="branch-0 cbranch-no" title="branch not covered" >    } catch { setReviews([]); }</span>
     finally { setReviewsLoading(false); }
   };
-  useEffect(() =&gt; { fetchReviews(); }, [id]);
+  useEffect(() =&gt; { fetchReviews(); // eslint-disable-next-line react-hooks/exhaustive-deps -- fetchReviews depends on id, already in deps
+  }, [id]);
 &nbsp;
   /* Submit review */
   const handleSubmitReview = <span class="fstat-no" title="function not covered" >async (e) =&gt; {</span>
@@ -2395,7 +2401,7 @@ export default HomeDetails;</pre></td></tr></table></pre>
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-06-26T10:31:16.619Z
+                at 2026-06-26T21:18:17.634Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

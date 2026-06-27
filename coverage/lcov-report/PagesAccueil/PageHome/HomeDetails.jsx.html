@@ -23,9 +23,9 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">76.04% </span>
+                <span class="strong">77% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>489/643</span>
+                <span class='fraction'>489/635</span>
             </div>
         
             
@@ -44,9 +44,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">76.04% </span>
+                <span class="strong">77% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>489/643</span>
+                <span class='fraction'>489/635</span>
             </div>
         
             
@@ -832,15 +832,7 @@
 <a name='L767'></a><a href='#L767'>767</a>
 <a name='L768'></a><a href='#L768'>768</a>
 <a name='L769'></a><a href='#L769'>769</a>
-<a name='L770'></a><a href='#L770'>770</a>
-<a name='L771'></a><a href='#L771'>771</a>
-<a name='L772'></a><a href='#L772'>772</a>
-<a name='L773'></a><a href='#L773'>773</a>
-<a name='L774'></a><a href='#L774'>774</a>
-<a name='L775'></a><a href='#L775'>775</a>
-<a name='L776'></a><a href='#L776'>776</a>
-<a name='L777'></a><a href='#L777'>777</a>
-<a name='L778'></a><a href='#L778'>778</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">1x</span>
+<a name='L770'></a><a href='#L770'>770</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
@@ -1228,14 +1220,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">11x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
@@ -1619,7 +1603,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span></td><td class="text"><pre class="prettyprint lang-js">import React, { useState, useEffect, useContext } from "react";
 import { useParams, Link } from "react-router-dom";
-import { apiUrl, fileUrl, token, httpGet, httpPost } from "../../common/http";
+import { fileUrl, httpGet, httpPost } from "../../common/http";
 import { Authcontext } from "../../authentication/Auth";
 import { toast } from "@toast";
 import Header from "../../common/Header/Header.jsx";
@@ -1979,7 +1963,7 @@ const HomeDetails = () =&gt; {
     (async () =&gt; {
       try {
         setLoading(true);
-        const res = await fetch(`${apiUrl}service-detail/${id}`);
+        const res = await httpGet(`service-detail/${id}`);
         if (!res.ok) throw new Error();
         const result = await res.json();
         setHomeDetails(result.status === true ? result.<span class="branch-0 cbranch-no" title="branch not covered" >data : null)</span>;
@@ -1993,7 +1977,7 @@ const HomeDetails = () =&gt; {
   const fetchReviews = async () =&gt; {
     try {
       setReviewsLoading(true);
-      const res = await fetch(`${apiUrl}services/${id}/reviews`);
+      const res = await httpGet(`services/${id}/reviews`);
       const data = await res.json();
       const list = data.reviews?.<span class="branch-0 cbranch-no" title="branch not covered" >data ?? data.<span class="branch-0 cbranch-no" title="branch not covered" >data ?? [</span>];</span>
       setReviews(Array.isArray(list) ? <span class="branch-0 cbranch-no" title="branch not covered" >list : [])</span>;
@@ -2010,18 +1994,10 @@ const HomeDetails = () =&gt; {
 <span class="cstat-no" title="statement not covered" >    if (!newReview.comment.trim()) { toast.warning("Veuillez écrire un commentaire."); return; }</span>
 <span class="cstat-no" title="statement not covered" >    setSubmittingReview(true);</span>
 <span class="cstat-no" title="statement not covered" >    try {</span>
-<span class="cstat-no" title="statement not covered" >      const res = await fetch(`${apiUrl}reviews`, {</span>
-<span class="cstat-no" title="statement not covered" >        method: "POST",</span>
-<span class="cstat-no" title="statement not covered" >        headers: {</span>
-<span class="cstat-no" title="statement not covered" >          "Content-Type": "application/json",</span>
-<span class="cstat-no" title="statement not covered" >          Accept: "application/json",</span>
-<span class="cstat-no" title="statement not covered" >          Authorization: "Bearer " + token(),</span>
-<span class="cstat-no" title="statement not covered" >        },</span>
-<span class="cstat-no" title="statement not covered" >        body: JSON.stringify({</span>
-<span class="cstat-no" title="statement not covered" >          service_id: id,</span>
-<span class="cstat-no" title="statement not covered" >          rating: newReview.rating,</span>
-<span class="cstat-no" title="statement not covered" >          comment: newReview.comment,</span>
-<span class="cstat-no" title="statement not covered" >        }),</span>
+<span class="cstat-no" title="statement not covered" >      const res = await httpPost(`reviews`, {</span>
+<span class="cstat-no" title="statement not covered" >        service_id: id,</span>
+<span class="cstat-no" title="statement not covered" >        rating: newReview.rating,</span>
+<span class="cstat-no" title="statement not covered" >        comment: newReview.comment,</span>
 <span class="cstat-no" title="statement not covered" >      });</span>
 <span class="cstat-no" title="statement not covered" >      const data = await res.json();</span>
 <span class="cstat-no" title="statement not covered" >      if (!res.ok) throw new Error(data.message || "Erreur");</span>
@@ -2401,7 +2377,7 @@ export default HomeDetails;</pre></td></tr></table></pre>
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-06-26T21:18:17.634Z
+                at 2026-06-27T17:55:30.516Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

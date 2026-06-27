@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import '../ListeClients/Clientlist.css';
-import { apiUrl, token } from '../../../common/http';
+import { httpGet, httpDelete } from '../../../common/http';
 import { toast } from '@toast';
 import { Building2, Search, RefreshCw, Eye, Trash2, CheckCircle2, TrendingUp } from 'lucide-react';
 import { useLanguage } from '../../../common/Language/LanguageContext';
@@ -45,14 +45,7 @@ const PartnerList = () => {
   const fetchPartners = async () => {
     try {
       setLoading(true);
-      const res = await fetch(apiUrl + "getPartners", {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json",
-          "Authorization": "Bearer " + token(),
-        }
-      });
+      const res = await httpGet("getPartners");
 
       const result = await res.json();
 
@@ -72,14 +65,7 @@ const PartnerList = () => {
   const deletePartner = async (id) => {
     if (window.confirm(t("Etes-vous sur de vouloir supprimer ce partenaire ?", "Are you sure you want to delete this partner?", "هل انت متاكد من حذف هذا الشريك؟"))) {
       try {
-        const res = await fetch(apiUrl + "users/" + id, {
-          method: "DELETE",
-          headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-            "Authorization": "Bearer " + token(),
-          }
-        });
+        const res = await httpDelete("users/" + id);
 
         const result = await res.json();
 

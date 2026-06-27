@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
-import { apiUrl, fileUrl } from "../../common/http";
+import { fileUrl, httpGet } from "../../common/http";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../../common/Language/LanguageContext";
 import "./LatestServices.css";
@@ -138,7 +138,7 @@ const LatestServices = () => {
     const fetchLatestServices = async () => {
       try {
         setLoading(true);
-        const res = await fetch(`${apiUrl}latestServices?limit=3`);
+        const res = await httpGet(`latestServices?limit=3`);
         const result = await res.json();
         if (Array.isArray(result)) setServices(result);
         else if (result.data) setServices(result.data);

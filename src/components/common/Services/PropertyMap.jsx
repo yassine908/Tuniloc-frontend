@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
+import { httpExternalGet, httpExternalPost } from "../http";
 import "./PropertyMap.css";
 
 /* ── Leaflet default icon fix ── */
@@ -74,9 +75,7 @@ const createPoiIcon = (color, bg, biClass) =>
 async function fetchFromOverpass(body) {
   for (const url of OVERPASS_MIRRORS) {
     try {
-      const res = await fetch(url, {
-        method: "POST",
-        body,
+      const res = await httpExternalPost(url, body, {}, {
         signal: AbortSignal.timeout(15000), // 15 s per mirror
       });
       if (!res.ok) continue;
@@ -194,9 +193,8 @@ const PropertyMap = ({ latitude, longitude, localisation, serviceTitle }) => {
         const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
           localisation
         )}&format=json&limit=1&countrycodes=tn`;
-        const res = await fetch(url, {
+        const res = await httpExternalGet(url, { "User-Agent": "TuniLoc/1.0" }, {
           signal: controller.signal,
-          headers: { "User-Agent": "TuniLoc/1.0" },
         });
         if (!res.ok) throw new Error("Nominatim error");
         const data = await res.json();

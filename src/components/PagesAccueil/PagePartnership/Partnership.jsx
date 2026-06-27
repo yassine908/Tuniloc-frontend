@@ -16,7 +16,7 @@ import gsap from 'gsap';
 import Footer from "../../common/Footer/footer.jsx";
 import SponsorsBar from '../../common/SponsorsBar';
 import Header from "../../common/Header/Header.jsx";
-import { apiUrl } from '../../common/http';
+import { httpGet } from '../../common/http';
 import { useLanguage } from '../../common/Language/LanguageContext';
 import { resolveAvatarUrl } from '../../common/Avatar/profileUtils';
 import dashPartner1 from '../../../assets/dashPartner1.png';
@@ -298,12 +298,7 @@ function Partnership() {
     useEffect(() => {
         const fetchPartners = async () => {
             try {
-                const response = await fetch(`${apiUrl}partners-public`, {
-                    method: 'GET',
-                    headers: {
-                        Accept: 'application/json'
-                    }
-                });
+                const response = await httpGet(`partners-public`);
 
                 if (!response.ok) {
                     setPartners([]);

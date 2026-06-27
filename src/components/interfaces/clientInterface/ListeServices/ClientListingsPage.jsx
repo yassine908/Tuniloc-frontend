@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
-import { apiUrl, fileUrl, token } from "../../../common/http";
+import { fileUrl, httpGet, httpPost, httpDelete } from "../../../common/http";
 import MapView from "../../../common/Services/MapView";
 import "./ClientListingsPage.css";
 
@@ -95,12 +95,8 @@ const ClientListingsPage = () => {
       setLoading(true);
       try {
         const [svcRes, favRes] = await Promise.all([
-          fetch(`${apiUrl}get-services`, {
-            headers: { Accept: "application/json", Authorization: "Bearer " + token() },
-          }),
-          fetch(`${apiUrl}favorites`, {
-            headers: { Accept: "application/json", Authorization: "Bearer " + token() },
-          }),
+          httpGet(`get-services`),
+          httpGet(`favorites`),
         ]);
         const svcData = await svcRes.json();
         const favData = await favRes.json();
@@ -148,17 +144,10 @@ const ClientListingsPage = () => {
     );
     try {
       if (isFav) {
-        const res = await fetch(`${apiUrl}favorites/${serviceId}`, {
-          method: "DELETE",
-          headers: { Authorization: "Bearer " + token() },
-        });
+        const res = await httpDelete(`favorites/${serviceId}`);
         if (!res.ok) throw new Error("DELETE failed");
       } else {
-        const res = await fetch(`${apiUrl}favorites`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: "Bearer " + token() },
-          body: JSON.stringify({ service_id: serviceId }),
-        });
+        const res = await httpPost(`favorites`, { service_id: serviceId });
         if (!res.ok) throw new Error("POST failed");
       }
     } catch {

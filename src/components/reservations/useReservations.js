@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { apiUrl, token } from '../common/http';
+import { httpGet, httpPost, httpPatch } from '../common/http';
 
 export function useReservations() {
   const [reservations, setReservations] = useState([]);
@@ -16,28 +16,11 @@ export function useReservations() {
     return qs ? `?${qs}` : '';
   };
 
-  const getHeaders = () => {
-    const headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    };
-
-    // N'ajouter Authorization que si un token existe
-    const authToken = token();
-    if (authToken) {
-      headers.Authorization = `Bearer ${authToken}`;
-    }
-
-    return headers;
-  };
-
   const fetchReservations = useCallback(async (filters = {}) => {
     setLoading(prev => ({ ...prev, list: true }));
     setError(null);
     try {
-      const res = await fetch(`${apiUrl}reservations${buildQueryString(filters)}`, {
-        headers: getHeaders()
-      });
+      const res = await httpGet(`reservations${buildQueryString(filters)}`);
       const raw = await res.json();
       if (!res.ok) throw new Error(raw.message || 'Erreur lors du chargement des réservations');
       // TODO backend: ensure /reservations returns { data: [...], meta: { current_page, last_page, total } }
@@ -61,9 +44,7 @@ export function useReservations() {
 
   const fetchMyReservations = useCallback(async (filters = {}) => {
     try {
-      const res = await fetch(`${apiUrl}my-reservations${buildQueryString(filters)}`, {
-        headers: getHeaders()
-      });
+      const res = await httpGet(`my-reservations${buildQueryString(filters)}`);
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Erreur lors du chargement de mes réservations');
       return { data: data.data || [], error: null };
@@ -75,11 +56,7 @@ export function useReservations() {
   const createReservation = useCallback(async (payload) => {
     setLoading(prev => ({ ...prev, create: true }));
     try {
-      const res = await fetch(`${apiUrl}reservations`, {
-        method: 'POST',
-        headers: getHeaders(),
-        body: JSON.stringify(payload)
-      });
+      const res = await httpPost('reservations', payload);
       const data = await res.json();
 
       if (!res.ok) {
@@ -105,10 +82,7 @@ export function useReservations() {
   const cancelReservation = useCallback(async (id) => {
     setLoading(prev => ({ ...prev, cancel: true }));
     try {
-      const res = await fetch(`${apiUrl}reservations/${id}/cancel`, {
-        method: 'PATCH',
-        headers: getHeaders()
-      });
+      const res = await httpPatch(`reservations/${id}/cancel`);
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Erreur lors de l\'annulation');
 
@@ -125,9 +99,7 @@ export function useReservations() {
     setLoading(prev => ({ ...prev, list: true }));
     setError(null);
     try {
-      const res = await fetch(`${apiUrl}partner/reservations${buildQueryString(filters)}`, {
-        headers: getHeaders()
-      });
+      const res = await httpGet(`partner/reservations${buildQueryString(filters)}`);
       const raw = await res.json();
       if (!res.ok) throw new Error(raw.message || 'Erreur lors du chargement des réservations');
       const items = Array.isArray(raw) ? raw : Array.isArray(raw.data) ? raw.data : (raw.data?.data || []);
@@ -150,11 +122,7 @@ export function useReservations() {
   const partnerUpdateStatus = useCallback(async (id, status) => {
     setLoading(prev => ({ ...prev, update: true }));
     try {
-      const res = await fetch(`${apiUrl}partner/reservations/${id}/status`, {
-        method: 'PATCH',
-        headers: getHeaders(),
-        body: JSON.stringify({ status })
-      });
+      const res = await httpPatch(`partner/reservations/${id}/status`, { status });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Erreur lors du changement de statut');
 

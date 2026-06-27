@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { toast } from "@toast";
-import { apiUrl, token } from "../../../common/http";
+import { httpGet, httpPost, httpDelete, httpPostFormData } from "../../../common/http";
 import { useLanguage } from "../../../common/Language/LanguageContext";
 import "./PartnerRequestFlow.css";
 
@@ -43,9 +43,7 @@ const PartnerRequestFlow = () => {
     const check = async () => {
       setLoadingRequest(true);
       try {
-        const res = await fetch(`${apiUrl}client/partner-request`, {
-          headers: { Accept: "application/json", Authorization: "Bearer " + token() },
-        });
+        const res = await httpGet(`client/partner-request`);
         if (res.ok) {
           const data = await res.json();
           if (data.data) setExistingRequest(data.data);
@@ -99,13 +97,7 @@ const PartnerRequestFlow = () => {
   const handleSubmit = async () => {
     setSubmitting(true);
     try {
-      // 1 — Créer la demande
-      const body = JSON.stringify(form);
-      const res = await fetch(`${apiUrl}client/partner-request`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json", Authorization: "Bearer " + token() },
-        body,
-      });
+      const res = await httpPost(`client/partner-request`, form);
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || t("Erreur lors de la creation", "Error while creating request", "حدث خطا اثناء انشاء الطلب"));
 
@@ -114,11 +106,7 @@ const PartnerRequestFlow = () => {
         const fd = new FormData();
         fd.append("document", file);
         fd.append("type", type);
-        await fetch(`${apiUrl}client/partner-request/documents`, {
-          method: "POST",
-          headers: { Authorization: "Bearer " + token() },
-          body: fd,
-        });
+        await httpPostFormData(`client/partner-request/documents`, fd);
       };
 
       if (cinFile)      await uploadDoc(cinFile, "cin");
@@ -136,10 +124,7 @@ const PartnerRequestFlow = () => {
   const handleDelete = async () => {
     if (!window.confirm(t("Voulez-vous vraiment supprimer votre demande ?", "Do you really want to delete your request?", "هل تريد حقا حذف طلبك؟"))) return;
     try {
-      await fetch(`${apiUrl}client/partner-request`, {
-        method: "DELETE",
-        headers: { Authorization: "Bearer " + token() },
-      });
+      await httpDelete(`client/partner-request`);
       setExistingRequest(null);
       toast.success(t("Demande supprimee.", "Request deleted.", "تم حذف الطلب."));
     } catch {

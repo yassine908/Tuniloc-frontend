@@ -2,7 +2,7 @@ import { useState, useContext } from 'react';
 import { useLocation } from 'react-router-dom';
 import { AlertTriangle } from 'lucide-react';
 import { Authcontext } from '../../authentication/Auth';
-import { apiUrl, token as getToken } from '../../common/http';
+import { httpPost } from '../../common/http';
 import { toast } from '@toast';
 
 export default function GuestAccountBanner() {
@@ -30,15 +30,7 @@ export default function GuestAccountBanner() {
   const handleResendLink = async () => {
     setSending(true);
     try {
-      const authToken = getToken();
-      const response = await fetch(`${apiUrl}auth/resend-set-password`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Authorization: `Bearer ${authToken}`,
-        },
-      });
+      const response = await httpPost(`auth/resend-set-password`);
 
       const result = await response.json();
 

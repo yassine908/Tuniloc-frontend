@@ -1,15 +1,23 @@
 import { test, expect } from "@playwright/test";
 
-// API base utilisé par le frontend (vite preview lit .env : http://localhost:8000/api/)
-const API = "http://localhost:8000/api";
+// Le mock réseau intercepte TOUTES les requêtes **/api/**, quel que soit l'hôte
+// (vite build lit .env.production -> backend Render, .env -> localhost ; on match
+// uniquement sur le pathname pour rester agnostique à l'environnement de build).
+const apiPath = (url) => {
+  try {
+    return new URL(url).pathname;
+  } catch {
+    return url;
+  }
+};
 
 // Active le mock réseau global pour toute la suite E2E.
 test.beforeEach(async ({ page }) => {
   await page.route("**/api/**", async (route) => {
-    const url = route.request().url();
+    const path = apiPath(route.request().url());
     const method = route.request().method();
 
-    if (url.endsWith(`${API}/get-services`) && method === "GET") {
+    if (path.endsWith("/api/get-services") && method === "GET") {
       return route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -30,7 +38,7 @@ test.beforeEach(async ({ page }) => {
       });
     }
 
-    if (url.includes(`${API}/service-detail/`) && method === "GET") {
+    if (path.includes("/api/service-detail/") && method === "GET") {
       return route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -55,7 +63,7 @@ test.beforeEach(async ({ page }) => {
       });
     }
 
-    if (url.includes(`${API}/services/`) && url.includes("/reviews") && method === "GET") {
+    if (path.includes("/api/services/") && path.includes("/reviews") && method === "GET") {
       return route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -63,7 +71,7 @@ test.beforeEach(async ({ page }) => {
       });
     }
 
-    // Fallback 204 pour les routes non gérées (notifications, share, etc.)
+    // Fallback 200 vide pour les routes non gérées (notifications, share, etc.)
     return route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
   });
 });
@@ -76,7 +84,7 @@ test("parcours public : accueil → recherche d'un bien → consultation", async
   await expect(page.getByRole("heading", { name: /Appartement Sidi Bou Saïd/i })).toBeVisible({ timeout: 15000 });
 
   await page.getByText("Voir détails").first().click();
-  await expect(page.getByText(/Description complète/i)).toBeVisible({ timeout: 15000 });
+  await expect(page.getByRole("heading", { name: /Description complète/i })).toBeVisible({ timeout: 15000 });
 });
 
 test("parcours auth : accès à la page d'inscription puis de connexion", async ({ page }) => {

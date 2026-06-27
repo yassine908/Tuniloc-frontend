@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
-import { apiUrl, fileUrl, token } from "../../../common/http";
+import { fileUrl, httpGet, httpDelete } from "../../../common/http";
 import "../ListeServices/ClientListingsPage.css";
 import "./ClientFavoritesPage.css";
 
@@ -16,9 +16,7 @@ const ClientFavoritesPage = () => {
     const load = async () => {
       setLoading(true);
       try {
-        const res = await fetch(`${apiUrl}favorites`, {
-          headers: { Accept: "application/json", Authorization: "Bearer " + token() },
-        });
+        const res = await httpGet(`favorites`);
         const data = await res.json();
         setFavorites(data.data || []);
       } catch { /* ignore favorites fetch errors */ }
@@ -31,10 +29,7 @@ const ClientFavoritesPage = () => {
     setRemoving((prev) => [...prev, serviceId]);
     setTimeout(async () => {
       try {
-        const res = await fetch(`${apiUrl}favorites/${serviceId}`, {
-          method: "DELETE",
-          headers: { Authorization: "Bearer " + token() },
-        });
+        const res = await httpDelete(`favorites/${serviceId}`);
 
         if (!res.ok) {
           throw new Error("DELETE failed");

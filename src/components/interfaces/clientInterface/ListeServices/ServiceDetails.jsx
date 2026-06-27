@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useContext } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { apiUrl, fileUrl, token } from "../../../common/http";
+import { fileUrl, httpGet } from "../../../common/http";
 import { Authcontext } from "../../../authentication/Auth";
 import SuggestedProperties from "../../../common/Services/SuggestedProperties";
 import BookingForm from "../../../reservations/BookingForm";
@@ -336,12 +336,7 @@ const ClientDetailsPage = () => {
     (async () => {
       setLoading(true);
       try {
-        const res = await fetch(`${apiUrl}service-detail/${id}`, {
-          headers: {
-            Accept: "application/json",
-            Authorization: "Bearer " + token(),
-          },
-        });
+        const res = await httpGet(`service-detail/${id}`);
         if (!res.ok) throw new Error();
         const result = await res.json();
         setService(result.status === true ? result.data : null);
@@ -355,9 +350,8 @@ const ClientDetailsPage = () => {
     if (!user?.id) return;
     (async () => {
       try {
-        const res = await fetch(
-          `${apiUrl}my-reservations?service_id=${id}&status=completed`,
-          { headers: { Accept: "application/json", Authorization: "Bearer " + token() } }
+        const res = await httpGet(
+          `my-reservations?service_id=${id}&status=completed`
         );
         if (!res.ok) return;
         const data = await res.json();

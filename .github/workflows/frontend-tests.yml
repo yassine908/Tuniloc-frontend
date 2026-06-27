@@ -15,8 +15,8 @@ on:
       - "e2e/**"
       - "package*.json"
 
-# fail-fast: false pour voir tous les résultats même en cas d'échec partiel
-# (tous les jobs sont `continue-on-error` : mode informatif, non bloquant).
+# lint / test-unit / build sont bloquants (échec -> pipeline rouge).
+# e2e reste informatif (continue-on-error) : coûteux, signalé mais non bloquant.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -25,7 +25,6 @@ jobs:
   lint:
     name: Lint (ESLint)
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -39,7 +38,6 @@ jobs:
   test-unit:
     name: Tests unitaires & intégration (coverage)
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -61,7 +59,6 @@ jobs:
   build:
     name: Build (Vite)
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

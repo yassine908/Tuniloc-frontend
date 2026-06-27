@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useContext, useMemo } from "react";
 import { toast } from "@toast";
-import { apiUrl, fileUrl, token } from "../../../common/http";
+import { fileUrl, httpGet, httpPatch } from "../../../common/http";
 import { Authcontext } from "../../../authentication/Auth";
 import "./PartnerReservations.css";
 
@@ -58,15 +58,8 @@ const PartnerReservations = () => {
         setLoading(true);
         try {
             const statusParam = activeTab === "all" ? "" : `&status=${activeTab}`;
-            const response = await fetch(
-                `${apiUrl}partner/reservations?page=${page}${statusParam}`,
-                {
-                    method: "GET",
-                    headers: {
-                        "Authorization": `Bearer ${token()}`,
-                        "Accept": "application/json"
-                    }
-                }
+            const response = await httpGet(
+                `partner/reservations?page=${page}${statusParam}`
             );
 
             const result = await response.json();
@@ -114,17 +107,9 @@ const PartnerReservations = () => {
         setActionLoading(reservation.id);
 
         try {
-            const response = await fetch(
-                `${apiUrl}partner/reservations/${reservation.id}/status`,
-                {
-                    method: "PATCH",
-                    headers: {
-                        "Authorization": `Bearer ${token()}`,
-                        "Accept": "application/json",
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({ status: newStatus })
-                }
+            const response = await httpPatch(
+                `partner/reservations/${reservation.id}/status`,
+                { status: newStatus }
             );
 
             const result = await response.json();

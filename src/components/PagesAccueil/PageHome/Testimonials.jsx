@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useLanguage } from "../../common/Language/LanguageContext";
-import { apiUrl, fileUrl } from "../../common/http";
+import { fileUrl, httpGet } from "../../common/http";
 
 // Témoignages statiques par défaut (utilisés si pas d'avis disponibles)
 const DEFAULT_TESTIMONIALS = [
@@ -59,7 +59,7 @@ function Testimonials(){
 
     const fetchTestimonials = async () => {
         try {
-            const response = await fetch(`${apiUrl}testimonials?limit=6`);
+            const response = await httpGet(`testimonials?limit=6`);
             const data = await response.json();
             
             if (data.status && data.data && data.data.length > 0) {

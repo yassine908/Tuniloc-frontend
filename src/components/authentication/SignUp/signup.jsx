@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { apiUrl } from '../../common/http.jsx';
+import { apiUrl, httpPost } from '../../common/http.jsx';
 import { toast } from '@toast';
 import bannerImage from '../../../assets/banner.png';
 import './signup.css';
@@ -75,15 +75,11 @@ export default function Signup() {
 
     setIsSubmitting(true);
     try {
-      const response = await fetch(`${apiUrl}signup`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          name: fullName.trim(),
-          email: email.trim(),
-          password,
-          password_confirmation: passwordConfirmation,
-        }),
+      const response = await httpPost('signup', {
+        name: fullName.trim(),
+        email: email.trim(),
+        password,
+        password_confirmation: passwordConfirmation,
       });
       const result = await response.json();
 

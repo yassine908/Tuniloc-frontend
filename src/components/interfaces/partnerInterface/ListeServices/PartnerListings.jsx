@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import { apiUrl, fileUrl, token } from '../../../common/http';
+import { fileUrl, httpGet, httpDelete } from '../../../common/http';
 import { Link } from 'react-router-dom';
 import { toast } from '@toast';
 import {
@@ -314,14 +314,7 @@ const PartnerListings = () => {
   const fetchServices = async () => {
     setIsLoading(true);
     try {
-      const res = await fetch(apiUrl + 'services', {
-        method: 'GET',
-        headers: {
-          'content-type': 'application/json',
-          accept: 'application/json',
-          Authorization: 'Bearer ' + token(),
-        },
-      });
+      const res = await httpGet('services');
       const result = await res.json();
       if (result?.data) {
         setServices(result.data);
@@ -339,14 +332,7 @@ const PartnerListings = () => {
   const deleteService = async (id) => {
     if (!window.confirm('Êtes-vous sûr de vouloir supprimer cette annonce ?')) return;
     try {
-      const res = await fetch(apiUrl + 'services/' + id, {
-        method: 'DELETE',
-        headers: {
-          'content-type': 'application/json',
-          accept: 'application/json',
-          Authorization: 'Bearer ' + token(),
-        },
-      });
+      const res = await httpDelete('services/' + id);
       const result = await res.json();
       if (result.status === true) {
         const next = services.filter(s => s.id !== id);

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import './Clientlist.css';
-import { apiUrl, token } from '../../../common/http';
+import { httpGet, httpDelete } from '../../../common/http';
 import { toast } from '@toast';
 import { Users, Search, RefreshCw, Eye, Trash2, UserCheck, UserPlus } from 'lucide-react';
 import { useLanguage } from '../../../common/Language/LanguageContext';
@@ -45,14 +45,7 @@ const ClientList = () => {
   const fetchClients = async () => {
     try {
       setLoading(true);
-      const res = await fetch(apiUrl + "getClients", {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json",
-          "Authorization": "Bearer " + token(),
-        }
-      });
+      const res = await httpGet("getClients");
 
       const result = await res.json();
 
@@ -72,14 +65,7 @@ const ClientList = () => {
   const deleteClient = async (id) => {
     if (window.confirm(t("Etes-vous sur de vouloir supprimer ce client ?", "Are you sure you want to delete this client?", "هل انت متاكد من حذف هذا العميل؟"))) {
       try {
-        const res = await fetch(apiUrl + "users/" + id, {
-          method: "DELETE",
-          headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-            "Authorization": "Bearer " + token(),
-          }
-        });
+        const res = await httpDelete("users/" + id);
 
         const result = await res.json();
 

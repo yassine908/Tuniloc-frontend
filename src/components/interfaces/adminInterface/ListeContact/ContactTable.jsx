@@ -14,19 +14,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import '../../../../styles/spinners.css';
-import { apiUrl } from '../../../common/http';
-
-const token = () => {
-  try {
-    const userinfo = localStorage.getItem("userInfo");
-    if (!userinfo) return null;
-    const data = JSON.parse(userinfo);
-    return data?.token || null;
-  } catch (error) {
-    console.error("Erreur token:", error);
-    return null;
-  }
-};
+import { httpGet, httpPost, httpPatch } from '../../../common/http';
 
 const AdminContactMessages = () => {
   const [messages, setMessages] = useState([]);
@@ -45,28 +33,17 @@ const AdminContactMessages = () => {
 
   // Helper pour les requêtes API
   const apiRequest = async (endpoint, method = 'GET', body = null) => {
-    const headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-    };
-
-    const authToken = token();
-    if (authToken) {
-      headers['Authorization'] = `Bearer ${authToken}`;
-    }
-
-    const config = {
-      method,
-      headers,
-    };
-
-    if (body && method !== 'GET') {
-      config.body = JSON.stringify(body);
-    }
-
     const normalizedEndpoint = endpoint.startsWith('/') ? endpoint.slice(1) : endpoint;
-    const url = endpoint.startsWith('http') ? endpoint : `${apiUrl}${normalizedEndpoint}`;
-    const response = await fetch(url, config);
+    let response;
+    if (method === 'GET') {
+      response = await httpGet(normalizedEndpoint);
+    } else if (method === 'POST') {
+      response = await httpPost(normalizedEndpoint, body);
+    } else if (method === 'PATCH') {
+      response = await httpPatch(normalizedEndpoint, body);
+    } else {
+      throw new Error(`Unsupported method: ${method}`);
+    }
     
     if (!response.ok) {
       const errorText = await response.text();

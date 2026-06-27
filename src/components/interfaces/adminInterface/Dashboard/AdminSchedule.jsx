@@ -4,7 +4,7 @@ import {
   Home, User, MapPin, DollarSign, Clock, AlertCircle, X,
   CheckCircle, XCircle, Hourglass, Check, Users,
 } from 'lucide-react';
-import { apiUrl, token } from '../../../common/http';
+import { token, httpGet } from '../../../common/http';
 
 // ─── Palette ───────────────────────────────────────────────
 const C = {
@@ -81,12 +81,7 @@ export default function AdminSchedule() {
         throw new Error('Session expirée ou token manquant. Reconnectez-vous en tant qu\'admin.');
       }
 
-      const h = {
-        Authorization: `Bearer ${authToken}`,
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-      };
-      const res = await fetch(`${apiUrl}admin/reservations`, { headers: h });
+      const res = await httpGet(`admin/reservations`);
       if (!res.ok) {
         let serverMessage = '';
         const responseText = await res.text();

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { apiUrl, fileUrl } from "../../common/http";
+import { fileUrl, httpGet } from "../../common/http";
 import Header from "../../common/Header/Header.jsx";
 import Footer from "../../common/Footer/footer.jsx";
 import MapView from "../../common/Services/MapView";
@@ -109,7 +109,7 @@ const ListeHomes = () => {
     const load = async () => {
       try {
         setLoading(true);
-        const res  = await fetch(`${apiUrl}get-services`);
+        const res  = await httpGet(`get-services`);
         const data = await res.json();
         const list = Array.isArray(data) ? data : data.data || [];
         setServices(list);

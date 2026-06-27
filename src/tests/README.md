@@ -60,20 +60,40 @@ Rapport HTML dans `./coverage/index.html`.
 
 ## Pipeline GitHub Actions (`.github/workflows/frontend-tests.yml`)
 
+![CI](https://img.shields.io/badge/CI-frontend%20tests-2ea44f)
+
 | Job | Rôle | Bloquant |
 |-----|------|----------|
-| lint | `npm run lint` (ESLint) | **non** (`continue-on-error`) — 113 erreurs lint pré-existantes dans le code applicatif |
-| test-unit | `npm run test:coverage` | oui ; upload artifact `coverage-report` |
-| build | `npm run build` (Vite) | oui |
+| lint | `npm run lint` (ESLint) | **oui** — 0 erreur (113 erreurs pré-existantes corrigées) |
+| test-unit | `npm run test:coverage` | **oui** ; upload artifact `coverage-report` |
+| build | `npm run build` (Vite) | **oui** |
 | e2e | Playwright (`vite preview`) | **non** (`continue-on-error`) ; upload `playwright-report` + screenshots/vidéos |
 
-Le job E2E est volontairement non bloquant (coût CI élevé). Les artifacts (coverage + traces
-Playwright) sont conservés 14 jours.
+`lint`, `test-unit` et `build` sont bloquants : un échec fait passer la pipeline au rouge.
+Le job E2E reste informatif (coût CI élevé) ; il doit néanmoins rester vert.
+Les artifacts (coverage + traces Playwright) sont conservés 14 jours.
 
-## Zones fragiles signalées (sans refactor)
+## Lancer les E2E en local
 
-- `AllHomes.handleReset` appelle `navigate(window.location.pathname)` → la navigation ne fonctionne
-  pas sous `MemoryRouter` (test adapté : re-recherche vide au lieu du bouton “Effacer”).
-- `SignIn` ne stocke pas `expires_at` → la logique d'expiration de `Auth.jsx` est inactive.
-- Appels API dispersés (`fetch` vs `axios`), toast `react-aria` UNSTABLE couplé à `LanguageProvider`.
-- `useReservations` lit `data.meta` non fourni par `paginate()` brut → pagination non rempliesans ResourceCollection.
+```bash
+npm run test:install-playwright   # installe Chromium la 1re fois (avec dépendances)
+npm run test:e2e                  # headless, contre `vite preview` (API mockée par page.route)
+npm run test:e2e -- --ui          # mode interactif pour déboguer
+```
+
+> ⚠️ `vite build` lit `.env.production` (backend Render), pas `.env` (localhost). Le mock E2E
+> intercepte `**/api/**` et matche **uniquement sur le pathname** : il reste agnostique à l'hôte
+> de build, donc les tests passent quel que soit l'environnement.
+
+## Zones fragiles corrigées
+
+| # | Zone fragile | Statut | Détail |
+|---|--------------|--------|--------|
+| 1 | 113 erreurs ESLint dans le code applicatif | ✅ corrigé | `npm run lint` passe à 0 erreur ; job `lint` rendu bloquant en CI |
+| 2 | `AllHomes.handleReset` cassait sous `MemoryRouter` (`navigate(window.location.pathname)`) | ✅ corrigé | remplace `navigate(...)` par `setSearchParams(new URLSearchParams())` — compatible MemoryRouter |
+| 3 | `SignIn` ne stockait pas `expires_at` → logique d'expiration de `Auth.jsx` inactive | ⏳ en attente backend | `signin.jsx` stocke désormais `expires_at` (fallback 24 h) ; **TODO backend** : `/authenticate` doit renvoyer `expires_at` |
+| 4 | `useReservations` lisait `data.meta` non fourni par `paginate()` brut | ✅ corrigé | gère tableau brut *et* `{ data, meta }` (paginé) — pagination remise sans `ResourceCollection` |
+| 5 | Appels API dispersés (`fetch` vs `axios`) à travers le code | ✅ corrigé | tous les appels passent par le client centralisé `http.jsx` (`httpGet/Post/Patch/Delete`) |
+
+> Le toast `react-aria` UNSTABLE couplé à `LanguageProvider` reste tel quel (couplage acceptable,
+> hors périmètre de cette itération).

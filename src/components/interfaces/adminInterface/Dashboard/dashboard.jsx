@@ -10,7 +10,7 @@ import {
   ArrowUpRight, ArrowDownRight, Eye, MapPin, Building2, Mail, Star,
   Activity, BarChart2, ShieldCheck, Percent,
 } from 'lucide-react';
-import { apiUrl, token } from '../../../common/http';
+import { httpGet } from '../../../common/http';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../../common/Language/LanguageContext';
 import { Card, CardHeader, CardBody, CardFooter } from './MaterialDash/index';
@@ -100,14 +100,13 @@ export default function AdminDashboard() {
   const fetchAll = async () => {
     try {
       setLoading(true); setError(null);
-      const h = { Authorization: `Bearer ${token()}`, 'Content-Type': 'application/json' };
       const [sRes, cRes, pRes, rRes, mRes, resRes] = await Promise.all([
-        fetch(`${apiUrl}services`, { headers: h }),
-        fetch(`${apiUrl}getClients`, { headers: h }),
-        fetch(`${apiUrl}getPartners`, { headers: h }),
-        fetch(`${apiUrl}admin/partner-requests`, { headers: h }),
-        fetch(`${apiUrl}admin/contact-messages`, { headers: h }),
-        fetch(`${apiUrl}admin/reservations`, { headers: h }),
+        httpGet('services'),
+        httpGet('getClients'),
+        httpGet('getPartners'),
+        httpGet('admin/partner-requests'),
+        httpGet('admin/contact-messages'),
+        httpGet('admin/reservations'),
       ]);
       if (sRes.ok) { const d = await sRes.json(); setProperties(toArr(d.data ?? d)); }
       if (cRes.ok) { const d = await cRes.json(); setClients(toArr(d.data ?? d)); }

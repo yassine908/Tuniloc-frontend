@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useContext } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
-import { apiUrl, token } from "../../common/http";
+import { httpGet } from "../../common/http";
 import { Authcontext } from "../../authentication/Auth";
 import { useLanguage } from "../../common/Language/LanguageContext";
 import "./Clientdashboard.css";
@@ -21,12 +21,8 @@ const ClientDashboardPage = () => {
       if (!user?.id) return;
       try {
         const [resaRes, favRes] = await Promise.all([
-          fetch(`${apiUrl}user/${user.id}/reservations`, {
-            headers: { Accept: "application/json", Authorization: "Bearer " + token() },
-          }),
-          fetch(`${apiUrl}favorites`, {
-            headers: { Accept: "application/json", Authorization: "Bearer " + token() },
-          }),
+          httpGet(`user/${user.id}/reservations`),
+          httpGet(`favorites`),
         ]);
         const resaData = await resaRes.json();
         const favData = await favRes.json();

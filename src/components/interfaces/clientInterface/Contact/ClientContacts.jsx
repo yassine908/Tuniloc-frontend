@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { MessageSquare, Send, Clock, CheckCircle, AlertCircle, ChevronDown, ChevronUp, RefreshCw, Plus, X } from 'lucide-react';
-import { apiUrl, token } from '../../../common/http';
+import { httpGet, httpPost } from '../../../common/http';
 import { useLanguage } from '../../../common/Language/LanguageContext';
 import { toast } from '@toast';
 
@@ -37,13 +37,7 @@ const ClientMessages = () => {
   const fetchMessages = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${apiUrl}my-messages`, {
-        headers: {
-          Authorization: `Bearer ${token()}`,
-          'Content-Type': 'application/json',
-          Accept: 'application/json'
-        }
-      });
+      const res = await httpGet(`my-messages`);
       const data = await res.json();
       if (data.success) {
         const msgs = data.data?.data || data.data || [];
@@ -65,15 +59,7 @@ const ClientMessages = () => {
     }
     setSending(true);
     try {
-      const res = await fetch(`${apiUrl}contact`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token()}`,
-          'Content-Type': 'application/json',
-          Accept: 'application/json'
-        },
-        body: JSON.stringify({ ...newMessage, source: 'client_dashboard' })
-      });
+      const res = await httpPost(`contact`, { ...newMessage, source: 'client_dashboard' });
       const data = await res.json();
       if (data.success) {
         toast.success(t('Message envoye avec succes !', 'Message sent successfully!', 'تم إرسال الرسالة بنجاح!'));

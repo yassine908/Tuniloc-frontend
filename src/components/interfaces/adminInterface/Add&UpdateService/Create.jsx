@@ -1,6 +1,6 @@
 import React, { useState, useRef, useMemo } from "react";
 import { useForm } from "react-hook-form";
-import { apiUrl, token } from "../../../common/http";
+import { httpPost, httpPostFormData } from "../../../common/http";
 import { useNavigate, Link } from "react-router-dom";
 import { toast } from "@toast";
 import JoditEditor from "jodit-react";
@@ -171,14 +171,7 @@ const Create = ({ placeholder }) => {
       const formData = new FormData();
       filesToUpload.forEach((file, i) => formData.append(`image[${i}]`, file));
 
-      const res = await fetch(apiUrl + "temp-images", {
-        method: "POST",
-        headers: {
-          accept: "application/json",
-          Authorization: "Bearer " + token(),
-        },
-        body: formData,
-      });
+      const res = await httpPostFormData("temp-images", formData);
 
       if (!res.ok) {
         const errBody = await res.json();
@@ -284,15 +277,7 @@ const Create = ({ placeholder }) => {
         amenity_ids: getValues("amenity_ids") || [],
       };
 
-      const res = await fetch(apiUrl + "services", {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          accept: "application/json",
-          Authorization: "Bearer " + token(),
-        },
-        body: JSON.stringify(payload),
-      });
+      const res = await httpPost("services", payload);
 
       if (!res.ok) {
         const errBody = await res.json();
@@ -318,14 +303,7 @@ const Create = ({ placeholder }) => {
         try {
           const fd = new FormData();
           fd.append("image", mainImageFile);
-          await fetch(apiUrl + `services/${newId}/main-image`, {
-            method: "POST",
-            headers: {
-              accept: "application/json",
-              Authorization: "Bearer " + token(),
-            },
-            body: fd,
-          });
+          await httpPostFormData(`services/${newId}/main-image`, fd);
         } catch {
           toast.warning("Image principale non uploadée");
         }

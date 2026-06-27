@@ -1,5 +1,5 @@
 import { createContext, useState, useEffect } from "react";
-import { apiUrl } from "../common/http";
+import { httpGet } from "../common/http";
 
 // eslint-disable-next-line react-refresh/only-export-components -- Context file: exports the context object alongside its Provider.
 export const Authcontext = createContext(null);
@@ -11,13 +11,8 @@ export const AuthProvider = ({ children }) => {
   // Valider le token avec le backend
   const validateToken = async (token) => {
     try {
-      const response = await fetch(`${apiUrl}user`, {
-        method: "GET",
-        headers: {
-          "Authorization": `Bearer ${token}`,
-          "Content-Type": "application/json",
-          "Accept": "application/json",
-        },
+      const response = await httpGet("user", {
+        Authorization: `Bearer ${token}`,
       });
 
       if (response.status === 401 || response.status === 403) {

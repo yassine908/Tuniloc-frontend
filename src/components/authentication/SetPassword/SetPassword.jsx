@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff, Lock, XCircle, CheckCircle, ShieldCheck, Mail, Clock, Check, Circle, ArrowLeft } from 'lucide-react';
-import { apiUrl } from '../../common/http.jsx';
+import { httpGet, httpPost } from '../../common/http.jsx';
 import { toast } from '@toast';
 import bannerImage from '../../../assets/banner.png';
 import './SetPassword.css';
@@ -58,10 +58,7 @@ export default function SetPassword() {
       }
 
       try {
-        const response = await fetch(`${apiUrl}auth/verify-set-password-token?token=${token}`, {
-          method: 'GET',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        });
+        const response = await httpGet(`auth/verify-set-password-token?token=${token}`);
 
         const result = await response.json();
 
@@ -110,14 +107,10 @@ export default function SetPassword() {
 
     setLoading(true);
     try {
-      const response = await fetch(`${apiUrl}auth/set-password`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          token,
-          password,
-          password_confirmation: passwordConfirmation,
-        }),
+      const response = await httpPost('auth/set-password', {
+        token,
+        password,
+        password_confirmation: passwordConfirmation,
       });
 
       const result = await response.json();

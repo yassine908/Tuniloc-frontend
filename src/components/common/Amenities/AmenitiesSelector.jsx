@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useController } from 'react-hook-form';
-import { apiUrl } from '../http';
+import { httpGet } from '../http';
 import { Loader2, AlertCircle, CheckCircle2, ChevronDown, ChevronUp, Grid3X3, List } from 'lucide-react';
 import './AmenitiesSelector.css';
 
@@ -49,13 +49,7 @@ const AmenitiesSelector = ({ control, name = 'amenity_ids', defaultValue = [] })
       setLoading(true);
       setError(null);
 
-      const response = await fetch(`${apiUrl}amenities`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-      });
+      const response = await httpGet(`amenities`);
 
       if (!response.ok) {
         throw new Error(`Erreur serveur (${response.status})`);

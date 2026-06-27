@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "@toast";
-import { apiUrl } from "../http";
+import { httpPost } from "../http";
 import { useLanguage } from "../Language/LanguageContext";
 
 const ServiceSharePanel = ({
@@ -70,15 +70,7 @@ const ServiceSharePanel = ({
     if (!serviceId) return;
 
     try {
-      await fetch(`${apiUrl}services/${serviceId}/share`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({ platform }),
-        keepalive: true,
-      });
+      await httpPost(`services/${serviceId}/share`, { platform }, {}, { keepalive: true });
     } catch {
       // Tracking failure must never block share action.
     }

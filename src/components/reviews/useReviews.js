@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { apiUrl, token } from "../common/http";
+import { httpGet, httpPost } from "../common/http";
 
 /**
  * Hook for managing reviews for a specific service
@@ -27,15 +27,8 @@ const useReviews = (serviceId) => {
       setError(null);
 
       try {
-        const response = await fetch(
-          `${apiUrl}services/${serviceId}/reviews?page=${pageNum}`,
-          {
-            headers: {
-              "Content-Type": "application/json",
-              Accept: "application/json",
-              Authorization: token() ? `Bearer ${token()}` : "",
-            },
-          }
+        const response = await httpGet(
+          `services/${serviceId}/reviews?page=${pageNum}`
         );
 
         if (!response.ok) {
@@ -112,14 +105,8 @@ const useReviews = (serviceId) => {
     setEligibilityLoading(true);
 
     try {
-      const response = await fetch(
-        `${apiUrl}reviews/can-review/${reservationId}`,
-        {
-          headers: {
-            Accept: "application/json",
-            Authorization: `Bearer ${token()}`,
-          },
-        }
+      const response = await httpGet(
+        `reviews/can-review/${reservationId}`
       );
 
       if (!response.ok) {
@@ -157,17 +144,9 @@ const useReviews = (serviceId) => {
         throw new Error("Service ID is required");
       }
 
-      const response = await fetch(`${apiUrl}reviews`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-          Authorization: `Bearer ${token()}`,
-        },
-        body: JSON.stringify({
-          service_id: serviceId,
-          ...reviewData,
-        }),
+      const response = await httpPost(`reviews`, {
+        service_id: serviceId,
+        ...reviewData,
       });
 
       if (!response.ok) {

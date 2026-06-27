@@ -11,7 +11,7 @@ import WelcomeBadgeOverlay from '../WelcomeBadge/WelcomeBadgeOverlay';
 import { useFirstPartnerVisit } from '../WelcomeBadge/usePartnerVisit';
 import { Authcontext } from '../../../authentication/Auth';
 import { useLanguage } from '../../../common/Language/LanguageContext';
-import { apiUrl, token } from '../../../common/http';
+import { httpGet, httpPost } from '../../../common/http';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardHeader, CardBody, CardFooter } from '../../adminInterface/Dashboard/MaterialDash/index';
 import '../../adminInterface/Dashboard/MaterialDash/tuniloc-bridge.css';
@@ -329,11 +329,9 @@ function PartnerDashboard() {
     try {
       setLoading(true);
       setError(null);
-      const h = { Authorization: `Bearer ${token()}`, 'Content-Type': 'application/json' };
-
       const [servicesRes, reservationsRes] = await Promise.all([
-        fetch(`${apiUrl}services`, { headers: h }),
-        fetch(`${apiUrl}partner/reservations`, { headers: h }),
+        httpGet('services'),
+        httpGet('partner/reservations'),
       ]);
 
       if (servicesRes.ok) {
@@ -353,9 +351,7 @@ function PartnerDashboard() {
 
   const fetchCancellationStatus = async () => {
     try {
-      const res = await fetch(`${apiUrl}partner/cancellation-status`, {
-        headers: { Authorization: `Bearer ${token()}`, 'Content-Type': 'application/json' },
-      });
+      const res = await httpGet(`partner/cancellation-status`);
       if (res.ok) {
         const data = await res.json();
         setCancellationStatus({
@@ -372,11 +368,7 @@ function PartnerDashboard() {
     if (!cancelReason.trim() || cancelReason.trim().length < 10) return;
     setCancelLoading(true);
     try {
-      const res = await fetch(`${apiUrl}partner/request-cancellation`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token()}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ reason: cancelReason }),
-      });
+      const res = await httpPost(`partner/request-cancellation`, { reason: cancelReason });
       const data = await res.json();
       if (data.success) {
         setCancellationStatus({ requested: true, reason: cancelReason });

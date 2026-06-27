@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { apiUrl, fileUrl } from "../http";
+import { fileUrl, httpGet } from "../http";
 
 /* ─── Inline styles as JS object (drop SuggestedProperties.css entirely) ─── */
 const S = {
@@ -423,7 +423,7 @@ const SuggestedProperties = ({ serviceId, currentPath = "/home" }) => {
     (async () => {
       try {
         setLoading(true); setError(null);
-        const res = await fetch(`${apiUrl}suggestions/${serviceId}?limit=12`);
+        const res = await httpGet(`suggestions/${serviceId}?limit=12`);
         if (!res.ok) throw new Error("Échec du chargement");
         const result = await res.json();
         if (result.status === true && result.data?.suggestions) {

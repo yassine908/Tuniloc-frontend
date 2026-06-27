@@ -5,7 +5,7 @@ import {
   ChevronLeft, ChevronRight, Search, Inbox
 } from "lucide-react";
 import "./ReviewsManagement.scss";
-import { apiUrl, token } from "../../../common/http";
+import { httpGet, httpPatch } from "../../../common/http";
 import { useLanguage } from "../../../common/Language/LanguageContext";
 
 const ReviewsManagement = () => {
@@ -24,14 +24,8 @@ const ReviewsManagement = () => {
     setLoading(true);
     try {
       const statusParam = activeTab !== "all" ? `&status=${activeTab}` : "";
-      const response = await fetch(
-        `${apiUrl}admin/reviews?page=${currentPage}${statusParam}`,
-        {
-          headers: {
-            Accept: "application/json",
-            Authorization: `Bearer ${token()}`,
-          },
-        }
+      const response = await httpGet(
+        `admin/reviews?page=${currentPage}${statusParam}`
       );
 
       if (!response.ok) {
@@ -61,15 +55,7 @@ const ReviewsManagement = () => {
   const handleStatusChange = async (reviewId, newStatus) => {
     setActionLoading(reviewId);
     try {
-      const response = await fetch(`${apiUrl}admin/reviews/${reviewId}/status`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-          Authorization: `Bearer ${token()}`,
-        },
-        body: JSON.stringify({ status: newStatus }),
-      });
+      const response = await httpPatch(`admin/reviews/${reviewId}/status`, { status: newStatus });
 
       if (!response.ok) {
         throw new Error("Failed to update status");

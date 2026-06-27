@@ -1,6 +1,6 @@
 import React, { useState, useRef, useMemo, useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { apiUrl, token, fileUrl } from "../../../common/http";
+import { fileUrl, httpGet, httpPut, httpPostFormData } from "../../../common/http";
 import { useNavigate, Link, useParams } from "react-router-dom";
 import { toast } from "@toast";
 import JoditEditor from "jodit-react";
@@ -112,14 +112,7 @@ const Edit = ({ placeholder }) => {
   useEffect(() => {
     const fetchService = async () => {
       try {
-        const res = await fetch(apiUrl + "services/" + params.id, {
-          method: "GET",
-          headers: {
-            "content-type": "application/json",
-            accept:         "application/json",
-            Authorization:  "Bearer " + token(),
-          },
-        });
+        const res = await httpGet("services/" + params.id);
 
         if (!res.ok) throw new Error("Service non trouvé");
 
@@ -226,14 +219,7 @@ const Edit = ({ placeholder }) => {
       const formData = new FormData();
       filesToUpload.forEach((file, i) => formData.append(`image[${i}]`, file));
 
-      const res = await fetch(apiUrl + "temp-images", {
-        method: "POST",
-        headers: {
-          accept:        "application/json",
-          Authorization: "Bearer " + token(),
-        },
-        body: formData,
-      });
+      const res = await httpPostFormData("temp-images", formData);
 
       if (!res.ok) {
         const errBody = await res.json().catch(() => ({}));
@@ -314,15 +300,7 @@ const Edit = ({ placeholder }) => {
         amenity_ids:     getValues("amenity_ids") || [],
       };
 
-      const res = await fetch(apiUrl + "services/" + params.id, {
-        method: "PUT",
-        headers: {
-          "content-type": "application/json",
-          accept:         "application/json",
-          Authorization:  "Bearer " + token(),
-        },
-        body: JSON.stringify(payload),
-      });
+      const res = await httpPut("services/" + params.id, payload);
 
       if (!res.ok) {
         const errBody = await res.json().catch(() => ({}));
@@ -342,11 +320,7 @@ const Edit = ({ placeholder }) => {
         try {
           const fd = new FormData();
           fd.append("image", mainImageFile);
-          await fetch(apiUrl + `services/${params.id}/main-image`, {
-            method: "POST",
-            headers: { accept: "application/json", Authorization: "Bearer " + token() },
-            body: fd,
-          });
+          await httpPostFormData(`services/${params.id}/main-image`, fd);
         } catch {
           toast.warning("Image principale non mise à jour");
         }

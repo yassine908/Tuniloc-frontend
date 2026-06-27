@@ -52,8 +52,8 @@ export const getUser = () => {
 export const isAuthenticated = () => token() !== null;
 
 /**
- * Headers à utiliser dans TOUS tes appels API
- * Usage : fetch(`${apiUrl}properties`, { headers: authHeaders() })
+ * Headers à utiliser dans TOUS tes appels API (gérés automatiquement par les helpers http*)
+ * Usage : httpGet('properties') ou httpPost('properties', body)
  */
 export const authHeaders = () => {
     const t = token();
@@ -69,36 +69,93 @@ function buildUrl(path) {
     return `${apiUrl}${path}`;
 }
 
-export async function httpGet(path, extraHeaders = {}) {
+export async function httpGet(path, extraHeaders = {}, options = {}) {
     const res = await fetch(buildUrl(path), {
         method: "GET",
         headers: { ...authHeaders(), ...extraHeaders },
+        ...options,
     });
     return res;
 }
 
-export async function httpPost(path, body, extraHeaders = {}) {
+export async function httpPost(path, body, extraHeaders = {}, options = {}) {
     const res = await fetch(buildUrl(path), {
         method: "POST",
         headers: { ...authHeaders(), ...extraHeaders },
         body: JSON.stringify(body),
+        ...options,
     });
     return res;
 }
 
-export async function httpPatch(path, body, extraHeaders = {}) {
+export async function httpPatch(path, body, extraHeaders = {}, options = {}) {
     const res = await fetch(buildUrl(path), {
         method: "PATCH",
         headers: { ...authHeaders(), ...extraHeaders },
         body: body !== undefined ? JSON.stringify(body) : undefined,
+        ...options,
     });
     return res;
 }
 
-export async function httpDelete(path, extraHeaders = {}) {
+export async function httpDelete(path, extraHeaders = {}, options = {}) {
     const res = await fetch(buildUrl(path), {
         method: "DELETE",
         headers: { ...authHeaders(), ...extraHeaders },
+        ...options,
+    });
+    return res;
+}
+
+export async function httpPut(path, body, extraHeaders = {}, options = {}) {
+    const res = await fetch(buildUrl(path), {
+        method: "PUT",
+        headers: { ...authHeaders(), ...extraHeaders },
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+        ...options,
+    });
+    return res;
+}
+
+export async function httpPostFormData(path, formData, extraHeaders = {}, options = {}) {
+    const t = token();
+    const headers = {
+        Accept: "application/json",
+        ...(t ? { Authorization: `Bearer ${t}` } : {}),
+        ...extraHeaders,
+    };
+    const res = await fetch(buildUrl(path), {
+        method: "POST",
+        headers,
+        body: formData,
+        ...options,
+    });
+    return res;
+}
+
+/**
+ * Effectue un GET vers une URL externe (APIs tierces : Nominatim, Overpass, etc.)
+ * N'ajoute PAS les headers d'auth TuniLoc ni Content-Type par défaut.
+ */
+export async function httpExternalGet(url, extraHeaders = {}, options = {}) {
+    const res = await fetch(url, {
+        method: "GET",
+        headers: { ...extraHeaders },
+        ...options,
+    });
+    return res;
+}
+
+/**
+ * Effectue un POST vers une URL externe (APIs tierces).
+ * N'ajoute PAS les headers d'auth TuniLoc.
+ */
+export async function httpExternalPost(url, body, extraHeaders = {}, options = {}) {
+    const res = await fetch(url, {
+        method: "POST",
+        headers: { ...extraHeaders },
+        body,
+        ...options,
     });
     return res;
 }

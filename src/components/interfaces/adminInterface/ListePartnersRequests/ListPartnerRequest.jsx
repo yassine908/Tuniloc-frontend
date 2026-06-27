@@ -5,7 +5,7 @@ import {
   AlertTriangle, FileText, Search, Inbox, X
 } from 'lucide-react';
 import './ListePartnerRequest.scss';
-import { apiUrl, token } from '../../../common/http';
+import { httpGet, httpPost, httpDelete } from '../../../common/http';
 import { toast } from '@toast';
 import { useLanguage } from '../../../common/Language/LanguageContext';
 import { resolveAvatarUrl } from '../../../common/Avatar/profileUtils';
@@ -55,14 +55,7 @@ const ListePartnerRequest = () => {
 
   const fetchStats = async () => {
     try {
-      const res = await fetch(apiUrl + "admin/partner-requests-statistics", {
-        method: "GET",
-        headers: {
-          "content-type": "application/json",
-          "accept": "application/json",
-          "Authorization": "Bearer " + token(),
-        }
-      });
+      const res = await httpGet("admin/partner-requests-statistics");
 
       const result = await res.json();
 
@@ -77,20 +70,13 @@ const ListePartnerRequest = () => {
   const fetchRequests = async () => {
     setIsLoading(true);
     try {
-      let url = apiUrl + "admin/partner-requests?per_page=100";
+      let path = "admin/partner-requests?per_page=100";
 
       if (selectedStatus !== 'all') {
-        url += `&status=${selectedStatus}`;
+        path += `&status=${selectedStatus}`;
       }
 
-      const res = await fetch(url, {
-        method: "GET",
-        headers: {
-          "content-type": "application/json",
-          "accept": "application/json",
-          "Authorization": "Bearer " + token(),
-        }
-      });
+      const res = await httpGet(path);
 
       const result = await res.json();
 
@@ -111,14 +97,7 @@ const ListePartnerRequest = () => {
   const approveRequest = async (id) => {
     if (window.confirm(t('Etes-vous sur de vouloir approuver cette demande de partenariat ?', 'Are you sure you want to approve this partnership request?', 'هل انت متأكد من الموافقة على طلب الشراكة هذا؟'))) {
       try {
-        const res = await fetch(apiUrl + `admin/partner-requests/${id}/approve`, {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-            "accept": "application/json",
-            "Authorization": "Bearer " + token(),
-          }
-        });
+        const res = await httpPost(`admin/partner-requests/${id}/approve`);
 
         const result = await res.json();
 
@@ -149,16 +128,8 @@ const ListePartnerRequest = () => {
     }
 
     try {
-      const res = await fetch(apiUrl + `admin/partner-requests/${selectedRequest.id}/reject`, {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          "accept": "application/json",
-          "Authorization": "Bearer " + token(),
-        },
-        body: JSON.stringify({
-          rejection_reason: rejectionReason
-        })
+      const res = await httpPost(`admin/partner-requests/${selectedRequest.id}/reject`, {
+        rejection_reason: rejectionReason
       });
 
       const result = await res.json();
@@ -187,16 +158,8 @@ const ListePartnerRequest = () => {
 
   const revokePartnership = async () => {
     try {
-      const res = await fetch(apiUrl + `admin/partner-requests/${selectedRequest.id}/revoke`, {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          "accept": "application/json",
-          "Authorization": "Bearer " + token(),
-        },
-        body: JSON.stringify({
-          reason: revokeReason || null
-        })
+      const res = await httpPost(`admin/partner-requests/${selectedRequest.id}/revoke`, {
+        reason: revokeReason || null
       });
 
       const result = await res.json();
@@ -224,14 +187,7 @@ const ListePartnerRequest = () => {
       'هل انت متأكد من حذف هذا الشريك؟ سيتم اعادة دوره الى عميل.'
     ))) {
       try {
-        const res = await fetch(apiUrl + `admin/partner-requests/${id}/partner`, {
-          method: "DELETE",
-          headers: {
-            "content-type": "application/json",
-            "accept": "application/json",
-            "Authorization": "Bearer " + token(),
-          }
-        });
+        const res = await httpDelete(`admin/partner-requests/${id}/partner`);
 
         const result = await res.json();
 
@@ -251,14 +207,9 @@ const ListePartnerRequest = () => {
 
   const downloadDocument = async (requestId, documentId, fileName) => {
     try {
-      const url = `${apiUrl}admin/partner-requests/${requestId}/documents/${documentId}/download`;
+      const path = `admin/partner-requests/${requestId}/documents/${documentId}/download`;
 
-      const response = await fetch(url, {
-        method: 'GET',
-        headers: {
-          'Authorization': 'Bearer ' + token(),
-        },
-      });
+      const response = await httpGet(path);
 
       if (!response.ok) {
         const error = await response.json();

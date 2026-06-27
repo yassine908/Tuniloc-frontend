@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { httpExternalGet } from "../http";
 import "./Locationpicker.css"; // CSS file kept as-is (no rename needed)
 
 delete L.Icon.Default.prototype._getIconUrl;
@@ -26,14 +27,14 @@ const pinIcon = L.divIcon({
 
 const geocodeAddress = async (address) => {
   const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(address)}&format=json&limit=5&countrycodes=tn&addressdetails=1`;
-  const res = await fetch(url, { headers: { "User-Agent": "TuniLoc/1.0" } });
+  const res = await httpExternalGet(url, { "User-Agent": "TuniLoc/1.0" });
   if (!res.ok) return [];
   return res.json();
 };
 
 const reverseGeocode = async (lat, lng) => {
   const url = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`;
-  const res = await fetch(url, { headers: { "User-Agent": "TuniLoc/1.0" } });
+  const res = await httpExternalGet(url, { "User-Agent": "TuniLoc/1.0" });
   if (!res.ok) return null;
   return res.json();
 };

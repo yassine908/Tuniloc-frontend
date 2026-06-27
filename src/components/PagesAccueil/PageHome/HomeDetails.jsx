@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useContext } from "react";
 import { useParams, Link } from "react-router-dom";
-import { apiUrl, fileUrl, token } from "../../common/http";
+import { fileUrl, httpGet, httpPost } from "../../common/http";
 import { Authcontext } from "../../authentication/Auth";
 import { toast } from "@toast";
 import Header from "../../common/Header/Header.jsx";
@@ -360,7 +360,7 @@ const HomeDetails = () => {
     (async () => {
       try {
         setLoading(true);
-        const res = await fetch(`${apiUrl}service-detail/${id}`);
+        const res = await httpGet(`service-detail/${id}`);
         if (!res.ok) throw new Error();
         const result = await res.json();
         setHomeDetails(result.status === true ? result.data : null);
@@ -374,7 +374,7 @@ const HomeDetails = () => {
   const fetchReviews = async () => {
     try {
       setReviewsLoading(true);
-      const res = await fetch(`${apiUrl}services/${id}/reviews`);
+      const res = await httpGet(`services/${id}/reviews`);
       const data = await res.json();
       const list = data.reviews?.data ?? data.data ?? [];
       setReviews(Array.isArray(list) ? list : []);
@@ -391,18 +391,10 @@ const HomeDetails = () => {
     if (!newReview.comment.trim()) { toast.warning("Veuillez écrire un commentaire."); return; }
     setSubmittingReview(true);
     try {
-      const res = await fetch(`${apiUrl}reviews`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-          Authorization: "Bearer " + token(),
-        },
-        body: JSON.stringify({
-          service_id: id,
-          rating: newReview.rating,
-          comment: newReview.comment,
-        }),
+      const res = await httpPost(`reviews`, {
+        service_id: id,
+        rating: newReview.rating,
+        comment: newReview.comment,
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Erreur");

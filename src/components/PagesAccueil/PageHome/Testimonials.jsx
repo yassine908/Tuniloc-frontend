@@ -53,15 +53,12 @@ function Testimonials(){
     const [testimonials, setTestimonials] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
-        fetchTestimonials();
-    }, []);
-
+    // Move fetchTestimonials ABOVE useEffect
     const fetchTestimonials = async () => {
         try {
             const response = await httpGet(`testimonials?limit=6`);
             const data = await response.json();
-            
+
             if (data.status && data.data && data.data.length > 0) {
                 setTestimonials(data.data);
             } else {
@@ -75,6 +72,10 @@ function Testimonials(){
             setLoading(false);
         }
     };
+
+    useEffect(() => {
+        fetchTestimonials();
+    }, []);
 
     // Utiliser les témoignages de l'API ou les valeurs par défaut
     const displayTestimonials = testimonials.length > 0 ? testimonials : DEFAULT_TESTIMONIALS;

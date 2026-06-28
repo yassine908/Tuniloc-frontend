@@ -1,174 +1,174 @@
-import React, { useEffect, useState } from 'react';
-import axios from 'axios';
-import { apiUrl, token } from '../../../common/http';
-import { toast } from '@toast';
+import React, { useEffect, useState, useMemo, useCallback } from "react";
+import axios from "axios";
+import { apiUrl, token } from "../../../common/http";
+import { toast } from "@toast";
 import {
-  Star, Plus, Edit2, Power, PowerOff, RefreshCw, Search, X, Grid3x3, Tag
-} from 'lucide-react';
-import './AmenitiesAdmin.css';
+  Star,
+  Plus,
+  Edit2,
+  Power,
+  PowerOff,
+  RefreshCw,
+  Search,
+  X,
+  Grid3x3,
+  Tag,
+} from "lucide-react";
+import "./AmenitiesAdmin.css";
 
 const AmenitiesAdmin = () => {
   const [amenities, setAmenities] = useState([]);
-  const [filteredAmenities, setFilteredAmenities] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [currentAmenity, setCurrentAmenity] = useState(null);
 
-  // Form state
   const [formData, setFormData] = useState({
-    name: '',
-    icon: '',
-    category: '',
+    name: "",
+    icon: "",
+    category: "",
     is_active: true,
   });
-  const [newCategory, setNewCategory] = useState('');
+  const [newCategory, setNewCategory] = useState("");
 
-  // Load amenities
-  const loadAmenities = async () => {
-  try {
-    setLoading(true);
-
-    const response = await axios.get(`${apiUrl}admin/amenities`, {
-      headers: { Authorization: `Bearer ${token()}` },
-    });
-
-    let data = response.data;
-
-    if (Array.isArray(data)) {
-      // OK
-    } else if (Array.isArray(data.data)) {
-      data = data.data;
-    } else if (Array.isArray(data.data?.data)) {
-      data = data.data.data;
-    } else {
-      console.error('Unexpected API format:', response.data);
-      data = [];
-    }
-
-    setAmenities(data);
-    setFilteredAmenities(data);
-
-    const uniqueCategories = [
-      ...new Set(data.map(a => a.category).filter(Boolean))
-    ];
-    setCategories(uniqueCategories);
-
-  } catch (error) {
-    console.error('Error loading amenities:', error);
-    toast.error('Erreur lors du chargement des équipements');
-  } finally {
-    setLoading(false);
-  }
-};
-
-  useEffect(() => {
-    loadAmenities();
-  }, []);
-
-  // Search filter
-  useEffect(() => {
-    if (!searchQuery.trim()) {
-      setFilteredAmenities(amenities);
-    } else {
-      const query = searchQuery.toLowerCase();
-      const filtered = amenities.filter(
-        a =>
-          a.name.toLowerCase().includes(query) ||
-          (a.category && a.category.toLowerCase().includes(query))
-      );
-      setFilteredAmenities(filtered);
-    }
+  /* ── Filtre dérivé via useMemo (plus de setState dans un effect) ── */
+  const filteredAmenities = useMemo(() => {
+    if (!searchQuery.trim()) return amenities;
+    const query = searchQuery.toLowerCase();
+    return amenities.filter(
+      (a) =>
+        a.name.toLowerCase().includes(query) ||
+        (a.category && a.category.toLowerCase().includes(query)),
+    );
   }, [searchQuery, amenities]);
 
-  // Open modal for create
+  /* ── Helper: parse API response ── */
+  const parseAmenitiesResponse = (responseData) => {
+    if (Array.isArray(responseData)) return responseData;
+    if (Array.isArray(responseData.data)) return responseData.data;
+    if (Array.isArray(responseData.data?.data)) return responseData.data.data;
+    console.error("Unexpected API format:", responseData);
+    return [];
+  };
+
+  /* ── Refresh manuel (bouton) ── */
+  const loadAmenities = useCallback(async () => {
+    setLoading(true);
+    try {
+      const response = await axios.get(`${apiUrl}admin/amenities`, {
+        headers: { Authorization: `Bearer ${token()}` },
+      });
+      const data = parseAmenitiesResponse(response.data);
+      setAmenities(data);
+      const uniqueCategories = [
+        ...new Set(data.map((a) => a.category).filter(Boolean)),
+      ];
+      setCategories(uniqueCategories);
+    } catch (error) {
+      console.error("Error loading amenities:", error);
+      toast.error("Erreur lors du chargement des équipements");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  /* ── Chargement initial (IIFE async dans useEffect) ── */
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const response = await axios.get(`${apiUrl}admin/amenities`, {
+          headers: { Authorization: `Bearer ${token()}` },
+        });
+        const data = parseAmenitiesResponse(response.data);
+        if (!cancelled) {
+          setAmenities(data);
+          const uniqueCategories = [
+            ...new Set(data.map((a) => a.category).filter(Boolean)),
+          ];
+          setCategories(uniqueCategories);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          console.error("Error loading amenities:", error);
+          toast.error("Erreur lors du chargement des équipements");
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const handleCreate = () => {
     setIsEditing(false);
     setCurrentAmenity(null);
-    setFormData({
-      name: '',
-      icon: '',
-      category: '',
-      is_active: true,
-    });
-    setNewCategory('');
+    setFormData({ name: "", icon: "", category: "", is_active: true });
+    setNewCategory("");
     setShowModal(true);
   };
 
-  // Open modal for edit
   const handleEdit = (amenity) => {
     setIsEditing(true);
     setCurrentAmenity(amenity);
     setFormData({
       name: amenity.name,
       icon: amenity.icon,
-      category: amenity.category || '',
+      category: amenity.category || "",
       is_active: amenity.is_active,
     });
-    setNewCategory('');
+    setNewCategory("");
     setShowModal(true);
   };
 
-  // Close modal
   const handleCloseModal = () => {
     setShowModal(false);
     setIsEditing(false);
     setCurrentAmenity(null);
-    setFormData({
-      name: '',
-      icon: '',
-      category: '',
-      is_active: true,
-    });
-    setNewCategory('');
+    setFormData({ name: "", icon: "", category: "", is_active: true });
+    setNewCategory("");
   };
 
-  // Handle form change
   const handleFormChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  // Toggle active status
   const handleToggleActive = async (amenity) => {
     try {
       await axios.patch(
         `${apiUrl}admin/amenities/${amenity.id}`,
         { is_active: !amenity.is_active },
-        { headers: { Authorization: `Bearer ${token()}` } }
+        { headers: { Authorization: `Bearer ${token()}` } },
       );
-
       toast.success(
         amenity.is_active
-          ? 'Équipement désactivé avec succès'
-          : 'Équipement activé avec succès'
+          ? "Équipement désactivé avec succès"
+          : "Équipement activé avec succès",
       );
       loadAmenities();
     } catch (error) {
-      console.error('Error toggling amenity status:', error);
-      toast.error('Erreur lors de la modification du statut');
+      console.error("Error toggling amenity status:", error);
+      toast.error("Erreur lors de la modification du statut");
     }
   };
 
-  // Submit form
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    // Validation
     if (!formData.name.trim()) {
-      toast.error('Le nom est requis');
+      toast.error("Le nom est requis");
       return;
     }
     if (!formData.icon.trim()) {
-      toast.error('L\'icône est requise');
+      toast.error("L'icône est requise");
       return;
     }
 
-    // Use new category if provided
     const finalCategory = newCategory.trim() || formData.category;
-
     const payload = {
       name: formData.name.trim(),
       icon: formData.icon.trim(),
@@ -178,38 +178,32 @@ const AmenitiesAdmin = () => {
 
     try {
       if (isEditing && currentAmenity) {
-        // Update
         await axios.put(
           `${apiUrl}admin/amenities/${currentAmenity.id}`,
           payload,
-          { headers: { Authorization: `Bearer ${token()}` } }
+          { headers: { Authorization: `Bearer ${token()}` } },
         );
-        toast.success('Équipement modifié avec succès');
+        toast.success("Équipement modifié avec succès");
       } else {
-        // Create
-        await axios.post(
-          `${apiUrl}admin/amenities`,
-          payload,
-          { headers: { Authorization: `Bearer ${token()}` } }
-        );
-        toast.success('Équipement créé avec succès');
+        await axios.post(`${apiUrl}admin/amenities`, payload, {
+          headers: { Authorization: `Bearer ${token()}` },
+        });
+        toast.success("Équipement créé avec succès");
       }
-
       handleCloseModal();
       loadAmenities();
     } catch (error) {
-      console.error('Error saving amenity:', error);
+      console.error("Error saving amenity:", error);
       toast.error(
         isEditing
-          ? 'Erreur lors de la modification'
-          : 'Erreur lors de la création'
+          ? "Erreur lors de la modification"
+          : "Erreur lors de la création",
       );
     }
   };
 
   return (
     <div className="amenities-wrap">
-      {/* Header */}
       <header className="amenities-header">
         <div className="amenities-header__left">
           <div className="amenities-header__icon">
@@ -217,9 +211,13 @@ const AmenitiesAdmin = () => {
           </div>
           <div>
             <h1 className="amenities-header__title">Gestion des Équipements</h1>
-            <p className="amenities-header__subtitle">Gérer les amenities disponibles pour les annonces</p>
+            <p className="amenities-header__subtitle">
+              Gérer les amenities disponibles pour les annonces
+            </p>
           </div>
-          <div className="amenities-header__count">{amenities.length} équipements</div>
+          <div className="amenities-header__count">
+            {amenities.length} équipements
+          </div>
         </div>
         <div className="amenities-header__right">
           <button className="btn-refresh" onClick={loadAmenities}>
@@ -233,7 +231,6 @@ const AmenitiesAdmin = () => {
         </div>
       </header>
 
-      {/* Search */}
       <div className="amenities-search">
         <Search size={20} color="#64748b" />
         <input
@@ -244,13 +241,15 @@ const AmenitiesAdmin = () => {
           className="amenities-search__input"
         />
         {searchQuery && (
-          <button className="amenities-search__clear" onClick={() => setSearchQuery('')}>
+          <button
+            className="amenities-search__clear"
+            onClick={() => setSearchQuery("")}
+          >
             <X size={18} />
           </button>
         )}
       </div>
 
-      {/* Table */}
       <div className="amenities-table-card">
         {loading ? (
           <div className="loader">Chargement...</div>
@@ -261,8 +260,8 @@ const AmenitiesAdmin = () => {
             </div>
             <p className="empty-state__text">
               {searchQuery
-                ? 'Aucun équipement trouvé pour cette recherche'
-                : 'Aucun équipement disponible'}
+                ? "Aucun équipement trouvé pour cette recherche"
+                : "Aucun équipement disponible"}
             </p>
           </div>
         ) : (
@@ -284,7 +283,7 @@ const AmenitiesAdmin = () => {
                       <div className="icon-preview">
                         <i className={amenity.icon}></i>
                       </div>
-                      <span style={{ fontSize: '.8rem', color: '#94a3b8' }}>
+                      <span style={{ fontSize: ".8rem", color: "#94a3b8" }}>
                         {amenity.icon}
                       </span>
                     </div>
@@ -298,37 +297,39 @@ const AmenitiesAdmin = () => {
                         {amenity.category}
                       </span>
                     ) : (
-                      <span style={{ color: '#cbd5e1', fontSize: '.85rem' }}>
+                      <span style={{ color: "#cbd5e1", fontSize: ".85rem" }}>
                         Non catégorisé
                       </span>
                     )}
                   </td>
                   <td>
-                    <span className={`badge ${amenity.is_active ? 'badge--active' : 'badge--inactive'}`}>
-                      {amenity.is_active ? 'Actif' : 'Inactif'}
+                    <span
+                      className={`badge ${amenity.is_active ? "badge--active" : "badge--inactive"}`}
+                    >
+                      {amenity.is_active ? "Actif" : "Inactif"}
                     </span>
                   </td>
                   <td>
                     <div className="action-btns">
-                      <button className="btn-action btn-edit" onClick={() => handleEdit(amenity)}>
-                        <Edit2 size={14} />
-                        Modifier
+                      <button
+                        className="btn-action btn-edit"
+                        onClick={() => handleEdit(amenity)}
+                      >
+                        <Edit2 size={14} /> Modifier
                       </button>
                       {amenity.is_active ? (
                         <button
                           className="btn-action btn-deactivate"
                           onClick={() => handleToggleActive(amenity)}
                         >
-                          <PowerOff size={14} />
-                          Désactiver
+                          <PowerOff size={14} /> Désactiver
                         </button>
                       ) : (
                         <button
                           className="btn-action btn-toggle"
                           onClick={() => handleToggleActive(amenity)}
                         >
-                          <Power size={14} />
-                          Activer
+                          <Power size={14} /> Activer
                         </button>
                       )}
                     </div>
@@ -340,7 +341,6 @@ const AmenitiesAdmin = () => {
         )}
       </div>
 
-      {/* Modal */}
       {showModal && (
         <div className="modal-overlay" onClick={handleCloseModal}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
@@ -348,13 +348,11 @@ const AmenitiesAdmin = () => {
               <h2 className="modal__title">
                 {isEditing ? (
                   <>
-                    <Edit2 size={22} />
-                    Modifier l'équipement
+                    <Edit2 size={22} /> Modifier l'équipement
                   </>
                 ) : (
                   <>
-                    <Plus size={22} />
-                    Ajouter un équipement
+                    <Plus size={22} /> Ajouter un équipement
                   </>
                 )}
               </h2>
@@ -362,12 +360,12 @@ const AmenitiesAdmin = () => {
                 <X size={24} />
               </button>
             </div>
-
             <form onSubmit={handleSubmit}>
               <div className="modal__body">
-                {/* Name */}
                 <div className="form-group">
-                  <label className="form-group__label">Nom de l'équipement *</label>
+                  <label className="form-group__label">
+                    Nom de l'équipement *
+                  </label>
                   <input
                     type="text"
                     name="name"
@@ -378,10 +376,10 @@ const AmenitiesAdmin = () => {
                     required
                   />
                 </div>
-
-                {/* Icon with live preview */}
                 <div className="form-group">
-                  <label className="form-group__label">Icône Bootstrap Icons *</label>
+                  <label className="form-group__label">
+                    Icône Bootstrap Icons *
+                  </label>
                   <input
                     type="text"
                     name="icon"
@@ -394,29 +392,27 @@ const AmenitiesAdmin = () => {
                   <p className="form-group__hint">
                     Entrez le nom de classe Bootstrap Icons (ex: bi bi-wifi)
                     <br />
-                    Voir la liste sur{' '}
+                    Voir la liste sur{" "}
                     <a
                       href="https://icons.getbootstrap.com/"
                       target="_blank"
                       rel="noopener noreferrer"
-                      style={{ color: '#1d4ed8', fontWeight: 600 }}
+                      style={{ color: "#1d4ed8", fontWeight: 600 }}
                     >
                       icons.getbootstrap.com
                     </a>
                   </p>
-
-                  {/* Live Preview */}
                   {formData.icon && (
                     <div className="icon-preview-box">
                       <div className="icon-preview-box__large">
                         <i className={formData.icon}></i>
                       </div>
-                      <span className="icon-preview-box__label">Aperçu en direct</span>
+                      <span className="icon-preview-box__label">
+                        Aperçu en direct
+                      </span>
                     </div>
                   )}
                 </div>
-
-                {/* Category */}
                 <div className="form-group">
                   <label className="form-group__label">Catégorie</label>
                   <select
@@ -433,8 +429,7 @@ const AmenitiesAdmin = () => {
                     ))}
                     <option value="__new__">➕ Nouvelle catégorie</option>
                   </select>
-
-                  {formData.category === '__new__' && (
+                  {formData.category === "__new__" && (
                     <input
                       type="text"
                       value={newCategory}
@@ -444,32 +439,36 @@ const AmenitiesAdmin = () => {
                     />
                   )}
                 </div>
-
-                {/* Is Active Toggle */}
                 <div className="form-group">
                   <label className="form-group__label">Statut</label>
                   <div className="toggle-container">
                     <div
-                      className={`toggle-switch ${formData.is_active ? 'active' : ''}`}
+                      className={`toggle-switch ${formData.is_active ? "active" : ""}`}
                       onClick={() =>
-                        setFormData(prev => ({ ...prev, is_active: !prev.is_active }))
+                        setFormData((prev) => ({
+                          ...prev,
+                          is_active: !prev.is_active,
+                        }))
                       }
                     >
                       <div className="toggle-switch__knob" />
                     </div>
                     <span className="toggle-switch__label">
-                      {formData.is_active ? 'Actif' : 'Inactif'}
+                      {formData.is_active ? "Actif" : "Inactif"}
                     </span>
                   </div>
                 </div>
               </div>
-
               <div className="modal__footer">
-                <button type="button" className="btn-secondary" onClick={handleCloseModal}>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={handleCloseModal}
+                >
                   Annuler
                 </button>
                 <button type="submit" className="btn-primary">
-                  {isEditing ? 'Enregistrer' : 'Créer'}
+                  {isEditing ? "Enregistrer" : "Créer"}
                 </button>
               </div>
             </form>

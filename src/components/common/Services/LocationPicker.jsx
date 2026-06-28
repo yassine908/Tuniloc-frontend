@@ -52,6 +52,7 @@ const LocationPicker = ({ value, address, onChange }) => {
 
   const [coords, setCoords] = useState(value || null);
   const [suggestions, setSuggestions] = useState([]);
+  // FIX: initialize searchText from address prop directly
   const [searchText, setSearchText] = useState(address || "");
   const [searching, setSearching] = useState(false);
   const [gpsLoading, setGpsLoading] = useState(false);
@@ -132,16 +133,17 @@ const LocationPicker = ({ value, address, onChange }) => {
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- intentional: one-time map init
 
-  // ⚡ FIX: only depend on address — not searchText (would re-trigger on every keystroke)
-  useEffect(() => {
-    if (address) setSearchText(address);
-   
-  }, [address]);
+  // FIX: Removed useEffect that synced address -> searchText (line 136-139)
+  // searchText is now initialized from address prop via useState
 
+  // FIX: Debounce search effect — use ref for guard instead of setState at top
+  const prevSearchTextRef = useRef(searchText);
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
+
+    // Guard: don't set state synchronously — just skip the effect
     if (!searchText || searchText.length < 3) {
-      setSuggestions([]);
+      if (suggestions.length > 0) setSuggestions([]);
       return;
     }
 

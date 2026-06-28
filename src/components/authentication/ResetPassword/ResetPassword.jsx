@@ -28,21 +28,35 @@ function getStrengthLabel(cls) {
   }[cls] || '';
 }
 
+/* ── Requirement row (moved outside component) ── */
+const Req = ({ ok, label }) => (
+  <div className={`reset-password-requirement${ok ? ' valid' : ''}`}>
+    <i className={`fas ${ok ? 'fa-check-circle' : 'fa-circle'}`} />
+    {label}
+  </div>
+);
+
 export default function ResetPassword() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
-  const [formData, setFormData] = useState({
-    token: '',
-    email: '',
-    password: '',
-    password_confirmation: '',
+  // Initialize formData directly from URL params (no effect needed)
+  const [formData, setFormData] = useState(() => {
+    const token = searchParams.get('token') || '';
+    const email = searchParams.get('email') || '';
+    return {
+      token,
+      email,
+      password: '',
+      password_confirmation: '',
+    };
   });
 
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
+  // Validation effect: only navigate away if params are missing
   useEffect(() => {
     const token = searchParams.get('token');
     const email = searchParams.get('email');
@@ -50,10 +64,7 @@ export default function ResetPassword() {
     if (!token || !email) {
       toast.error('Invalid link. Please request a new password reset link.');
       navigate('/auth/forgot-password');
-      return;
     }
-
-    setFormData(prev => ({ ...prev, token, email }));
   }, [searchParams, navigate]);
 
   const req = {
@@ -123,13 +134,6 @@ export default function ResetPassword() {
     }
   };
 
-  const Req = ({ ok, label }) => (
-    <div className={`reset-password-requirement${ok ? ' valid' : ''}`}>
-      <i className={`fas ${ok ? 'fa-check-circle' : 'fa-circle'}`} />
-      {label}
-    </div>
-  );
-
   return (
     <div className="reset-password-page">
       <div className="reset-password-card">
@@ -163,9 +167,9 @@ export default function ResetPassword() {
                 <h3>E-mail verified</h3>
               </div>
             </div>
-            
+
             <div className="step-line active"></div>
-            
+
             <div className="banner-step active">
               <div className="step-badge">
                 <span>2</span>
@@ -174,9 +178,9 @@ export default function ResetPassword() {
                 <h3>New password</h3>
               </div>
             </div>
-            
+
             <div className="step-line"></div>
-            
+
             <div className="banner-step pending">
               <div className="step-badge">
                 <span>3</span>
@@ -199,14 +203,14 @@ export default function ResetPassword() {
               <rect x="265" y="20" width="38" height="130" rx="2" fill="currentColor" fillOpacity="0.15" />
               <rect x="315" y="70" width="30" height="80" rx="2" fill="currentColor" fillOpacity="0.1" />
               <rect x="355" y="95" width="25" height="55" rx="2" fill="currentColor" fillOpacity="0.1" />
-              
+
               <circle cx="145" cy="45" r="2" fill="currentColor" fillOpacity="0.4" />
               <circle cx="160" cy="45" r="2" fill="currentColor" fillOpacity="0.4" />
               <circle cx="145" cy="60" r="2" fill="currentColor" fillOpacity="0.4" />
               <circle cx="160" cy="60" r="2" fill="currentColor" fillOpacity="0.4" />
               <circle cx="145" cy="75" r="2" fill="currentColor" fillOpacity="0.4" />
               <circle cx="160" cy="75" r="2" fill="currentColor" fillOpacity="0.4" />
-              
+
               <circle cx="277" cy="35" r="2" fill="currentColor" fillOpacity="0.4" />
               <circle cx="291" cy="35" r="2" fill="currentColor" fillOpacity="0.4" />
               <circle cx="277" cy="50" r="2" fill="currentColor" fillOpacity="0.4" />
@@ -246,7 +250,7 @@ export default function ResetPassword() {
 
           {/* Form */}
           <form onSubmit={handleSubmit}>
-            
+
             {/* Account Email Display (Readonly) */}
             <div className="reset-password-account-display">
               <svg className="account-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -355,4 +359,3 @@ export default function ResetPassword() {
     </div>
   );
 }
-

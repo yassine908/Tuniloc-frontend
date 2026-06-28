@@ -10,6 +10,24 @@ import {
 import { useLanguage } from '../Language/LanguageContext';
 import './Settings.css';
 
+/* ── PasswordInput sub-component (moved outside SettingsPage) ── */
+const PasswordInput = ({ id, name, value, placeholder, show, onToggle, onChange }) => (
+  <div className="st-pass-wrap">
+    <input
+      type={show ? 'text' : 'password'}
+      className="st-input"
+      id={id}
+      name={name}
+      value={value}
+      onChange={onChange}
+      placeholder={placeholder}
+    />
+    <button type="button" className="st-pass-toggle" onClick={onToggle}>
+      {show ? <EyeOff size={15} /> : <Eye size={15} />}
+    </button>
+  </div>
+);
+
 const SettingsPage = () => {
   const { t } = useLanguage();
   const { user: authUser, login } = useContext(Authcontext);
@@ -36,9 +54,6 @@ const SettingsPage = () => {
   const isFacebookUser = originalFacebookEmail !== null;
   const displayEmail = isFacebookUser && formData.email === originalFacebookEmail ? '' : formData.email;
 
-  useEffect(() => { fetchUserData(); // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: fetch on mount only
-  }, []);
-
   const syncUserSession = (profileData = {}) => {
     const storedUser = readStoredUser() || {};
     const merged = {
@@ -64,6 +79,7 @@ const SettingsPage = () => {
     }
   };
 
+  // FIX: fetchUserData declared BEFORE useEffect that uses it
   const fetchUserData = async () => {
     try {
       const response = await axios.get(apiUrl + 'user', {
@@ -99,6 +115,11 @@ const SettingsPage = () => {
       }
     }
   };
+
+  useEffect(() => {
+    fetchUserData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: fetch on mount only
+  }, []);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -290,27 +311,10 @@ const SettingsPage = () => {
     }
   };
 
-  const PasswordInput = ({ id, name, value, placeholder, show, onToggle }) => (
-    <div className="st-pass-wrap">
-      <input
-        type={show ? 'text' : 'password'}
-        className="st-input"
-        id={id}
-        name={name}
-        value={value}
-        onChange={handleInputChange}
-        placeholder={placeholder}
-      />
-      <button type="button" className="st-pass-toggle" onClick={onToggle}>
-        {show ? <EyeOff size={15} /> : <Eye size={15} />}
-      </button>
-    </div>
-  );
-
   return (
     <div className="st-page">
 
-      {/* â”€â”€ Header â”€â”€ */}
+      {/* Header */}
       <div className="st-header">
         <div className="st-header-left">
           <div className="st-icon-box"><Settings size={22} /></div>
@@ -324,7 +328,7 @@ const SettingsPage = () => {
         </button>
       </div>
 
-      {/* â”€â”€ Alert â”€â”€ */}
+      {/* Alert */}
       {message.text && (
         <div className={`st-alert st-alert-${message.type}`}>
           {message.type === 'success' ? <Check size={16} /> : <AlertCircle size={16} />}
@@ -335,7 +339,7 @@ const SettingsPage = () => {
         </div>
       )}
 
-      {/* â”€â”€ Tabs â”€â”€ */}
+      {/* Tabs */}
       <div className="st-tabs">
         <button
           className={`st-tab ${activeTab === 'profile' ? 'active' : ''}`}
@@ -353,7 +357,7 @@ const SettingsPage = () => {
         </button>
       </div>
 
-      {/* â”€â”€ Form â”€â”€ */}
+      {/* Form */}
       <form onSubmit={handleSubmit}>
         <div className="st-grid">
 
@@ -513,9 +517,10 @@ const SettingsPage = () => {
                       id="current_password"
                       name="current_password"
                       value={formData.current_password}
-                      placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                      placeholder="••••••••"
                       show={showPass.current}
                       onToggle={() => setShowPass(p => ({ ...p, current: !p.current }))}
+                      onChange={handleInputChange}
                     />
                   </div>
                   <div className="st-row-2">
@@ -525,9 +530,10 @@ const SettingsPage = () => {
                         id="password"
                         name="password"
                         value={formData.password}
-                        placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                        placeholder="••••••••"
                         show={showPass.new}
                         onToggle={() => setShowPass(p => ({ ...p, new: !p.new }))}
+                        onChange={handleInputChange}
                       />
                       <p className="st-input-hint">{t('Minimum 6 caracteres', 'Minimum 6 characters', '6 احرف على الاقل')}</p>
                     </div>
@@ -537,9 +543,10 @@ const SettingsPage = () => {
                         id="password_confirmation"
                         name="password_confirmation"
                         value={formData.password_confirmation}
-                        placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                        placeholder="••••••••"
                         show={showPass.confirm}
                         onToggle={() => setShowPass(p => ({ ...p, confirm: !p.confirm }))}
+                        onChange={handleInputChange}
                       />
                     </div>
                   </div>

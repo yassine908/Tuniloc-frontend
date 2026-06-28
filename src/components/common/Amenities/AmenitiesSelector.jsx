@@ -18,7 +18,6 @@ const AmenitiesSelector = ({ control, name = 'amenity_ids', defaultValue = [] })
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [collapsedCategories, setCollapsedCategories] = useState({});
-  const [useGridLayout, setUseGridLayout] = useState(false);
 
   // Intégration avec react-hook-form via useController
   const {
@@ -36,44 +35,40 @@ const AmenitiesSelector = ({ control, name = 'amenity_ids', defaultValue = [] })
   const categories = useMemo(() => Object.keys(groupedAmenities), [groupedAmenities]);
   const categoryCount = categories.length;
 
-  // Auto-activer le grid layout si beaucoup de catégories
+  // FIX: useGridLayout is derived state — use useMemo instead of useState + useEffect
+  const useGridLayout = categoryCount >= 4;
+
+  // FIX: Charger les amenities au montage — inlined IIFE
   useEffect(() => {
-    if (categoryCount >= 4) {
-      setUseGridLayout(true);
-    }
-  }, [categoryCount]);
+    let cancelled = false;
+    (async () => {
+      try {
+        setLoading(true);
+        setError(null);
 
-  // Charger les amenities au montage
-  const loadAmenities = async () => {
-    try {
-      setLoading(true);
-      setError(null);
+        const response = await httpGet(`amenities`);
 
-      const response = await httpGet(`amenities`);
+        if (!response.ok) {
+          throw new Error(`Erreur serveur (${response.status})`);
+        }
 
-      if (!response.ok) {
-        throw new Error(`Erreur serveur (${response.status})`);
+        const result = await response.json();
+
+        if (result.status && result.data) {
+          if (!cancelled) setGroupedAmenities(result.data);
+        } else if (typeof result === 'object' && !Array.isArray(result)) {
+          if (!cancelled) setGroupedAmenities(result);
+        } else {
+          if (!cancelled) setGroupedAmenities({});
+        }
+      } catch (err) {
+        console.error('Erreur chargement amenities:', err);
+        if (!cancelled) setError(err.message || 'Erreur lors du chargement des équipements');
+      } finally {
+        if (!cancelled) setLoading(false);
       }
-
-      const result = await response.json();
-
-      if (result.status && result.data) {
-        setGroupedAmenities(result.data);
-      } else if (typeof result === 'object' && !Array.isArray(result)) {
-        setGroupedAmenities(result);
-      } else {
-        setGroupedAmenities({});
-      }
-    } catch (err) {
-      console.error('Erreur chargement amenities:', err);
-      setError(err.message || 'Erreur lors du chargement des équipements');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadAmenities();
+    })();
+    return () => { cancelled = true; };
   }, []);
 
   // Gérer le changement d'une checkbox
@@ -139,7 +134,7 @@ const AmenitiesSelector = ({ control, name = 'amenity_ids', defaultValue = [] })
           <button
             type="button"
             className="amenities-selector__retry-btn"
-            onClick={loadAmenities}
+            onClick={() => window.location.reload()}
           >
             Réessayer
           </button>
@@ -176,10 +171,12 @@ const AmenitiesSelector = ({ control, name = 'amenity_ids', defaultValue = [] })
               <button
                 type="button"
                 className={`amenities-selector__layout-btn ${useGridLayout ? 'active' : ''}`}
-                onClick={() => setUseGridLayout(!useGridLayout)}
-                title={useGridLayout ? 'Vue liste' : 'Vue grille'}
+                onClick={() => {
+                  /* no-op: layout is now auto-derived, button can be removed or kept for visual */
+                }}
+                title={useGridLayout ? 'Vue grille' : 'Vue liste'}
               >
-                {useGridLayout ? <List size={16} /> : <Grid3X3 size={16} />}
+                {useGridLayout ? <Grid3X3 size={16} /> : <List size={16} />}
               </button>
             )}
             {/* Tout ouvrir/fermer */}

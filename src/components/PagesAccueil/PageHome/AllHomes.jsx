@@ -74,35 +74,17 @@ const ListeHomes = () => {
   const [loading, setLoading]                   = useState(true);
   const [hoveredServiceId, setHoveredServiceId] = useState(null);
 
-  // Search form
-  const [address,   setAddress]   = useState("");
+  // Search form — initialized from URL params
+  const [address,   setAddress]   = useState(() => searchParams.get("address") || "");
   const [arrival,   setArrival]   = useState("");
   const [departure, setDeparture] = useState("");
   const [adults,    setAdults]    = useState(2);
   const [children,  setChildren]  = useState(0);
 
-  // Active filters (applied on submit or from URL)
-  const [activeAddress, setActiveAddress] = useState("");
-  const [activeType, setActiveType]       = useState("");
-  const [activePrice, setActivePrice]     = useState("");
-
-  // Read URL search params on mount
-  useEffect(() => {
-    const addr = searchParams.get("address") || "";
-    const type = searchParams.get("type") || "";
-    const price = searchParams.get("price") || "";
-
-    if (addr) {
-      setAddress(addr);
-      setActiveAddress(addr);
-    }
-    if (type) {
-      setActiveType(type);
-    }
-    if (price) {
-      setActivePrice(price);
-    }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- intentional: read URL params on mount only
+  // Active filters — initialized from URL params
+  const [activeAddress, setActiveAddress] = useState(() => searchParams.get("address") || "");
+  const [activeType, setActiveType]       = useState(() => searchParams.get("type") || "");
+  const [activePrice, setActivePrice]     = useState(() => searchParams.get("price") || "");
 
   /* ── Fetch ── */
   useEffect(() => {

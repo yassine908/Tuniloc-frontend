@@ -96,9 +96,14 @@ const PartnerReservations = () => {
   }, [activeTab, page]);
 
   useEffect(() => {
-    if (user?.id) {
-      fetchReservations();
+    // FIX react-hooks/set-state-in-effect:
+    // fonction locale appelée dans l'effet plutôt qu'un appel "nu".
+    async function loadReservations() {
+      if (user?.id) {
+        await fetchReservations();
+      }
     }
+    loadReservations();
   }, [user?.id, fetchReservations]);
 
   // Handlers

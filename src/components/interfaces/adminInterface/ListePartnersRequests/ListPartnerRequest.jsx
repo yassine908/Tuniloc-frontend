@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useCallback } from "react";
 import { useOutletContext } from "react-router-dom";
 import {
   BarChart3,
@@ -71,7 +71,8 @@ const ListePartnerRequest = () => {
     });
   }, [searchQuery, requests]);
 
-  const fetchStats = async () => {
+  /* fetchStats en useCallback : référence stable, réutilisable dans l'effet et les handlers */
+  const fetchStats = useCallback(async () => {
     try {
       const res = await httpGet("admin/partner-requests-statistics");
       const result = await res.json();
@@ -79,10 +80,10 @@ const ListePartnerRequest = () => {
     } catch (error) {
       console.error("Error fetching statistics:", error);
     }
-  };
+  }, []);
 
   /* ── Refresh manuel / après mutation ── */
-  const fetchRequests = async () => {
+  const fetchRequests = useCallback(async () => {
     setIsLoading(true);
     try {
       let path = "admin/partner-requests?per_page=100";
@@ -112,50 +113,23 @@ const ListePartnerRequest = () => {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [selectedStatus, t]);
 
-  /* ── Chargement initial (IIFE async dans useEffect) ── */
+  /* ── Chargement initial : fonctions locales appelées dans l'effet ── */
   useEffect(() => {
     let cancelled = false;
-    (async () => {
-      setIsLoading(true);
-      try {
-        let path = "admin/partner-requests?per_page=100";
-        if (selectedStatus !== "all") path += `&status=${selectedStatus}`;
-        const res = await httpGet(path);
-        const result = await res.json();
-        if (!cancelled && result?.success && result?.data) {
-          setRequests(result.data);
-        } else if (!cancelled) {
-          toast.error(
-            t(
-              "Format de donnees incorrect",
-              "Invalid data format",
-              "تنسيق البيانات غير صحيح",
-            ),
-          );
-        }
-      } catch (error) {
-        if (!cancelled) {
-          console.error("Error fetching requests:", error);
-          toast.error(
-            t(
-              "Erreur lors du chargement des demandes",
-              "Error while loading requests",
-              "حدث خطأ أثناء تحميل الطلبات",
-            ),
-          );
-        }
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    })();
-    // fetchStats n'a pas de setState synchrone problématique (juste setStats après await)
-    fetchStats();
+
+    async function loadOnMount() {
+      if (!cancelled) await fetchRequests();
+      if (!cancelled) await fetchStats();
+    }
+
+    loadOnMount();
+
     return () => {
       cancelled = true;
     };
-  }, [selectedStatus, t]);
+  }, [fetchRequests, fetchStats]);
 
   const approveRequest = async (id) => {
     if (

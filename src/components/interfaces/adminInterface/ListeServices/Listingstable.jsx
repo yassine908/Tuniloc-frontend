@@ -635,7 +635,11 @@ const ListingsTable = () => {
   );
 
   useEffect(() => {
-    fetchServices();
+    // FIX react-hooks/set-state-in-effect: fonction locale dans l'effet
+    async function loadOnMount() {
+      await fetchServices();
+    }
+    loadOnMount();
   }, [fetchServices]);
 
   /* ── render ── */

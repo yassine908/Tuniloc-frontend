@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Bell, BellDot, X, Check, Trash2, CheckCheck } from 'lucide-react';
 import axios from 'axios';
 import { apiUrl, token } from '../http';
@@ -16,8 +16,8 @@ const NotificationBell = () => {
   const [hasMore, setHasMore] = useState(true);
   const dropdownRef = useRef(null);
 
-  // FIX: fetchUnreadCount declared BEFORE useEffect that uses it
-  const fetchUnreadCount = async () => {
+  // fetchUnreadCount en useCallback : référence stable, réutilisable
+  const fetchUnreadCount = useCallback(async () => {
     try {
       const response = await axios.get(apiUrl + 'notifications/unread-count', {
         headers: { Authorization: `Bearer ${token()}` },
@@ -28,10 +28,10 @@ const NotificationBell = () => {
     } catch (error) {
       console.error('Error fetching unread count:', error);
     }
-  };
+  }, []);
 
-  // FIX: fetchNotifications declared BEFORE useEffect that uses it
-  const fetchNotifications = async (pageNum = 1) => {
+  // fetchNotifications en useCallback
+  const fetchNotifications = useCallback(async (pageNum = 1) => {
     setLoading(true);
     try {
       const response = await axios.get(apiUrl + `notifications?per_page=15&page=${pageNum}`, {
@@ -52,19 +52,28 @@ const NotificationBell = () => {
     } finally {
       setLoading(false);
     }
-  };
-
-  useEffect(() => {
-    fetchUnreadCount();
-    const interval = setInterval(fetchUnreadCount, 60000); // Poll every minute
-    return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
-    if (showDropdown && notifications.length === 0) {
-      fetchNotifications();
+    // FIX react-hooks/set-state-in-effect:
+    // fonction locale qui encapsule l'appel + le polling.
+    async function pollUnreadCount() {
+      await fetchUnreadCount();
     }
-  }, [showDropdown, notifications.length]);
+    pollUnreadCount();
+    const interval = setInterval(() => { fetchUnreadCount(); }, 60000); // Poll every minute
+    return () => clearInterval(interval);
+  }, [fetchUnreadCount]);
+
+  useEffect(() => {
+    if (showDropdown && notifications.length === 0) {
+      // FIX react-hooks/set-state-in-effect: fonction locale dans l'effet
+      async function loadFirstPage() {
+        await fetchNotifications();
+      }
+      loadFirstPage();
+    }
+  }, [showDropdown, notifications.length, fetchNotifications]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {

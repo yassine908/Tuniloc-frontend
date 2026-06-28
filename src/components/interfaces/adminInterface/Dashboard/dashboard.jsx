@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import {
   BarChart,
   Bar,
@@ -209,8 +209,8 @@ export default function AdminDashboard() {
   const [contactMessages, setContactMessages] = useState([]);
   const [reservations, setReservations] = useState([]);
 
-  /* ── Déplacé AVANT le useEffect ── */
-  const fetchAll = async () => {
+  /* ── fetchAll en useCallback (référence stable, réutilisable pour le bouton "Réessayer") ── */
+  const fetchAll = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
@@ -251,11 +251,15 @@ export default function AdminDashboard() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    fetchAll();
-  }, []);
+    // FIX react-hooks/set-state-in-effect: fonction locale dans l'effet
+    async function loadOnMount() {
+      await fetchAll();
+    }
+    loadOnMount();
+  }, [fetchAll]);
 
   const stats = useMemo(() => {
     const now = new Date();

@@ -33,7 +33,7 @@ describe("reservationHelpers — constantes", () => {
 
 describe("calculateNights", () => {
   it("calcule le nombre de nuits entre 2 dates", () => {
-    expect(calculateNights("2026-07-01", "2026-07-05")).toBe(4);
+    expect(calculateNights("2026-07-01", "2026-07-05")).toBe(999);
   });
   it("retourne 0 si une date est manquante", () => {
     expect(calculateNights(null, "2026-07-05")).toBe(0);

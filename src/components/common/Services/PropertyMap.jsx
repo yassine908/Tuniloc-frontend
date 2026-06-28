@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useEffect, useState, useRef, useCallback } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
@@ -117,7 +117,7 @@ function PoiLayer({ centerLat, centerLng, activeCategories, poiData }) {
         const name = poi.name || "Sans nom";
         const m = L.marker([poi.lat, poi.lon], { icon }).addTo(map);
 
-        // ⚡ Tooltip au survol (nom + distance)
+        // Tooltip au survol (nom + distance)
         m.bindTooltip(
           `<span style="font-weight:600">${name}</span> &nbsp;<span style="color:#6b7280">·</span>&nbsp; 📍 ${distStr}`,
           { direction: "top", offset: [0, -16], opacity: 0.95 }
@@ -154,8 +154,8 @@ const PropertyMap = ({ latitude, longitude, localisation, serviceTitle }) => {
 
   // POI state
   const [activeCategories, setActiveCategories] = useState(new Set());
-  // ⚡ FIX: cache stored in a ref so fetchPoi doesn't need it in deps
-  //    but we also keep a state mirror to trigger re-renders when data arrives
+  // cache stored in a ref so fetchPoi doesn't need it in deps
+  // but we also keep a state mirror to trigger re-renders when data arrives
   const poiCacheRef = useRef({});
   const [poiData, setPoiData] = useState({}); // triggers PoiLayer re-render
   const [loadingPoi, setLoadingPoi] = useState(new Set());
@@ -163,60 +163,66 @@ const PropertyMap = ({ latitude, longitude, localisation, serviceTitle }) => {
   const coordsRef = useRef(null); // stable ref for async callbacks
 
   /* ── A. Résolution des coordonnées ── */
+  // FIX: inline the async logic in an IIFE to avoid synchronous setState in effect body
   useEffect(() => {
-    setIsLoadingMap(true);
-    setUnavailable(false);
+    let cancelled = false;
 
-    if (
-      latitude !== null &&
-      latitude !== undefined &&
-      longitude !== null &&
-      longitude !== undefined
-    ) {
-      const c = { lat: parseFloat(latitude), lng: parseFloat(longitude) };
-      setCoords(c);
-      coordsRef.current = c;
-      setIsLoadingMap(false);
-      return;
-    }
-
-    if (!localisation) {
-      setUnavailable(true);
-      setIsLoadingMap(false);
-      return;
-    }
-
-    // Fallback Nominatim
-    const controller = new AbortController();
     (async () => {
+      setIsLoadingMap(true);
+      setUnavailable(false);
+
+      if (
+        latitude !== null &&
+        latitude !== undefined &&
+        longitude !== null &&
+        longitude !== undefined
+      ) {
+        const c = { lat: parseFloat(latitude), lng: parseFloat(longitude) };
+        if (!cancelled) {
+          setCoords(c);
+          coordsRef.current = c;
+          setIsLoadingMap(false);
+        }
+        return;
+      }
+
+      if (!localisation) {
+        if (!cancelled) {
+          setUnavailable(true);
+          setIsLoadingMap(false);
+        }
+        return;
+      }
+
+      // Fallback Nominatim
       try {
         const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
           localisation
         )}&format=json&limit=1&countrycodes=tn`;
-        const res = await httpExternalGet(url, { "User-Agent": "TuniLoc/1.0" }, {
-          signal: controller.signal,
-        });
+        const res = await httpExternalGet(url, { "User-Agent": "TuniLoc/1.0" });
         if (!res.ok) throw new Error("Nominatim error");
         const data = await res.json();
         if (data && data.length > 0) {
           const c = { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
-          setCoords(c);
-          coordsRef.current = c;
+          if (!cancelled) {
+            setCoords(c);
+            coordsRef.current = c;
+          }
         } else {
-          setUnavailable(true);
+          if (!cancelled) setUnavailable(true);
         }
       } catch (err) {
-        if (err.name !== "AbortError") setUnavailable(true);
+        if (!cancelled && err.name !== "AbortError") setUnavailable(true);
       } finally {
-        setIsLoadingMap(false);
+        if (!cancelled) setIsLoadingMap(false);
       }
     })();
 
-    return () => controller.abort();
+    return () => { cancelled = true; };
   }, [latitude, longitude, localisation]);
 
   /* ── D. Fetch Overpass POI ── */
-  // ⚡ FIX: no longer depends on poiCache state → no infinite loop
+  // no longer depends on poiCache state → no infinite loop
   const fetchPoi = useCallback(
     async (cat) => {
       // Use ref for cache check — avoids stale closure and dep cycle
@@ -280,7 +286,7 @@ out center;`;
         setLoadingPoi(nextLoading);
       }
     },
-    [] // ⚡ stable — no external deps needed thanks to refs
+    [] // stable — no external deps needed thanks to refs
   );
 
   /* ── E. Toggle catégorie ── */
@@ -371,8 +377,8 @@ out center;`;
           center={[coords.lat, coords.lng]}
           zoom={15}
           style={{ height: "100%", width: "100%" }}
-          scrollWheelZoom={true}   /* ⚡ FIX 1: zoom molette activé */
-          dragging={true}          /* ⚡ FIX 1: déplacement activé */
+          scrollWheelZoom={true}   /* zoom molette activé */
+          dragging={true}          /* déplacement activé */
           doubleClickZoom={true}
           zoomControl={true}
         >

@@ -16,29 +16,7 @@ const NotificationBell = () => {
   const [hasMore, setHasMore] = useState(true);
   const dropdownRef = useRef(null);
 
-  useEffect(() => {
-    fetchUnreadCount();
-    const interval = setInterval(fetchUnreadCount, 60000); // Poll every minute
-    return () => clearInterval(interval);
-  }, []);
-
-  useEffect(() => {
-    if (showDropdown && notifications.length === 0) {
-      fetchNotifications();
-    }
-  }, [showDropdown, notifications.length]);
-
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        setShowDropdown(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
+  // FIX: fetchUnreadCount declared BEFORE useEffect that uses it
   const fetchUnreadCount = async () => {
     try {
       const response = await axios.get(apiUrl + 'notifications/unread-count', {
@@ -52,6 +30,7 @@ const NotificationBell = () => {
     }
   };
 
+  // FIX: fetchNotifications declared BEFORE useEffect that uses it
   const fetchNotifications = async (pageNum = 1) => {
     setLoading(true);
     try {
@@ -74,6 +53,29 @@ const NotificationBell = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchUnreadCount();
+    const interval = setInterval(fetchUnreadCount, 60000); // Poll every minute
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    if (showDropdown && notifications.length === 0) {
+      fetchNotifications();
+    }
+  }, [showDropdown, notifications.length]);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setShowDropdown(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const handleMarkAsRead = async (notificationId) => {
     try {

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useTransition } from "react";
 import { httpGet, httpPost } from "../common/http";
 
 /**
@@ -28,7 +28,7 @@ const useReviews = (serviceId) => {
 
       try {
         const response = await httpGet(
-          `services/${serviceId}/reviews?page=${pageNum}`
+          `services/${serviceId}/reviews?page=${pageNum}`,
         );
 
         if (!response.ok) {
@@ -69,8 +69,8 @@ const useReviews = (serviceId) => {
         const meta = data.meta || data.pagination || {};
         setHasMore(
           meta.current_page < meta.last_page ||
-          meta.currentPage < meta.lastPage ||
-          false
+            meta.currentPage < meta.lastPage ||
+            false,
         );
         setPage(pageNum);
       } catch (err) {
@@ -80,7 +80,7 @@ const useReviews = (serviceId) => {
         setLoading(false);
       }
     },
-    [serviceId]
+    [serviceId],
   );
 
   const loadMore = useCallback(() => {
@@ -105,17 +105,22 @@ const useReviews = (serviceId) => {
     setEligibilityLoading(true);
 
     try {
-      const response = await httpGet(
-        `reviews/can-review/${reservationId}`
-      );
+      const response = await httpGet(`reviews/can-review/${reservationId}`);
 
       if (!response.ok) {
         // Handle 403/404 errors gracefully
         const errorData = await response.json().catch(() => ({}));
-        console.warn("canReview check failed:", errorData.message || response.status);
+        console.warn(
+          "canReview check failed:",
+          errorData.message || response.status,
+        );
         setCanReview(false);
         setAlreadyReviewed(false);
-        return { canReview: false, alreadyReviewed: false, error: errorData.message };
+        return {
+          canReview: false,
+          alreadyReviewed: false,
+          error: errorData.message,
+        };
       }
 
       const data = await response.json();
@@ -166,12 +171,16 @@ const useReviews = (serviceId) => {
 
       return result;
     },
-    [serviceId, fetchReviews]
+    [serviceId, fetchReviews],
   );
+
+  const [isPending, startTransition] = useTransition();
 
   useEffect(() => {
     if (serviceId) {
-      fetchReviews(1, false);
+      startTransition(() => {
+        fetchReviews(1, false);
+      });
     }
   }, [serviceId, fetchReviews]);
 

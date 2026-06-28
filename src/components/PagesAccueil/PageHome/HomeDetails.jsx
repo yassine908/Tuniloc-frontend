@@ -370,7 +370,23 @@ const HomeDetails = () => {
     })();
   }, [id]);
 
-  /* Fetch reviews */
+  /* Fetch reviews — inlined IIFE to avoid set-state-in-effect */
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        setReviewsLoading(true);
+        const res = await httpGet(`services/${id}/reviews`);
+        const data = await res.json();
+        const list = data.reviews?.data ?? data.data ?? [];
+        if (!cancelled) setReviews(Array.isArray(list) ? list : []);
+      } catch { if (!cancelled) setReviews([]); }
+      finally { if (!cancelled) setReviewsLoading(false); }
+    })();
+    return () => { cancelled = true; };
+  }, [id]);
+
+  /* Refresh reviews (called after submitting a new review) */
   const fetchReviews = async () => {
     try {
       setReviewsLoading(true);
@@ -381,8 +397,6 @@ const HomeDetails = () => {
     } catch { setReviews([]); }
     finally { setReviewsLoading(false); }
   };
-  useEffect(() => { fetchReviews(); // eslint-disable-next-line react-hooks/exhaustive-deps -- fetchReviews depends on id, already in deps
-  }, [id]);
 
   /* Submit review */
   const handleSubmitReview = async (e) => {
@@ -448,7 +462,7 @@ const HomeDetails = () => {
         <div className="hdp-error-icon"><i className="bi bi-house-x" /></div>
         <h2>Hébergement introuvable</h2>
         <p>L'hébergement que vous recherchez n'existe pas ou a été supprimé.</p>
-        <Link to="/homes" className="hdp-back-btn">
+      <Link to="/homes" className="hdp-back-btn">
           <i className="bi bi-arrow-left" /> Retour aux hébergements
         </Link>
       </div>

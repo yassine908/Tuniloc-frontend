@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { MessageSquare, Send, Clock, CheckCircle, AlertCircle, ChevronDown, ChevronUp, RefreshCw, Plus, X } from 'lucide-react';
 import { httpGet, httpPost } from '../../../common/http';
 import { useLanguage } from '../../../common/Language/LanguageContext';
@@ -31,10 +31,14 @@ const ClientMessages = () => {
         }));
       }
     } catch { /* ignore parse errors */ }
-    fetchMessages();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- intentional: fetch on mount only
+  }, []);
 
-  const fetchMessages = async () => {
+  // Fetch messages
+  useEffect(() => {
+    fetchMessages();
+  }, [fetchMessages]);
+
+  const fetchMessages = useCallback(async () => {
     setLoading(true);
     try {
       const res = await httpGet(`my-messages`);
@@ -49,7 +53,7 @@ const ClientMessages = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [t]);
 
   const sendMessage = async (e) => {
     e.preventDefault();

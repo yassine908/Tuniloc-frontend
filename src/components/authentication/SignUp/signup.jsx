@@ -35,6 +35,14 @@ function BannerFallback() {
   );
 }
 
+/* ── Requirement row (moved outside component) ── */
+const Req = ({ ok, label }) => (
+  <div className={`requirement${ok ? ' valid' : ''}`}>
+    <i className={`fas ${ok ? 'fa-check-circle' : 'fa-circle'}`} />
+    {label}
+  </div>
+);
+
 export default function Signup() {
   const navigate = useNavigate();
 
@@ -97,14 +105,6 @@ export default function Signup() {
       setIsSubmitting(false);
     }
   };
-
-  /* ── Requirement row ── */
-  const Req = ({ ok, label }) => (
-    <div className={`requirement${ok ? ' valid' : ''}`}>
-      <i className={`fas ${ok ? 'fa-check-circle' : 'fa-circle'}`} />
-      {label}
-    </div>
-  );
 
   return (
     <div className="signup-page">

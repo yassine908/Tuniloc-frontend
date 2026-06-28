@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, createElement, useMemo, useCallback } from 'react';
+import { useEffect, useRef, useState, useMemo, useCallback } from 'react';
 import { gsap } from 'gsap';
 import './text-type.css';
 
@@ -148,25 +148,30 @@ const TextType = ({
   const shouldHideCursor =
     hideCursorWhileTyping && (currentCharIndex < textArray[currentTextIndex].length || isDeleting);
 
-  return createElement(
-    Component,
-    {
-      ref: containerRef,
-      className: `text-type ${className}`,
-      ...props
-    },
-    [
-      createElement('span', {
-        key: 'content',
-        className: 'text-type__content',
-        style: { color: getCurrentTextColor() || 'inherit' }
-      }, displayedText),
-      showCursor && createElement('span', {
-        key: 'cursor',
-        ref: cursorRef,
-        className: `text-type__cursor ${cursorClassName} ${shouldHideCursor ? 'text-type__cursor--hidden' : ''}`,
-      }, cursorCharacter)
-    ]
+  // FIX: Use JSX instead of createElement to avoid ref access during render
+  return (
+    <Component
+      ref={containerRef}
+      className={`text-type ${className}`}
+      {...props}
+    >
+      <span
+        key="content"
+        className="text-type__content"
+        style={{ color: getCurrentTextColor() || 'inherit' }}
+      >
+        {displayedText}
+      </span>
+      {showCursor && (
+        <span
+          key="cursor"
+          ref={cursorRef}
+          className={`text-type__cursor ${cursorClassName} ${shouldHideCursor ? 'text-type__cursor--hidden' : ''}`}
+        >
+          {cursorCharacter}
+        </span>
+      )}
+    </Component>
   );
 };
 

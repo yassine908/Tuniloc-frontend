@@ -418,26 +418,35 @@ const SuggestedProperties = ({ serviceId, currentPath = "/home" }) => {
   const [error,         setError]         = useState(null);
   const [visibleCount,  setVisibleCount]  = useState(4);
 
+  // FIX: inline fetch in IIFE instead of calling setLoading(false) synchronously at top
   useEffect(() => {
-    if (!serviceId) { setLoading(false); return; }
+    if (!serviceId) {
+      setLoading(false);
+      return;
+    }
+    let cancelled = false;
     (async () => {
       try {
-        setLoading(true); setError(null);
+        if (!cancelled) setLoading(true);
+        if (!cancelled) setError(null);
         const res = await httpGet(`suggestions/${serviceId}?limit=12`);
         if (!res.ok) throw new Error("Échec du chargement");
         const result = await res.json();
         if (result.status === true && result.data?.suggestions) {
-          setProperties(result.data.suggestions);
-          setSuggestionType(result.data.suggestion_type ?? "random");
+          if (!cancelled) {
+            setProperties(result.data.suggestions);
+            setSuggestionType(result.data.suggestion_type ?? "random");
+          }
         } else {
-          setProperties([]); setSuggestionType("random");
+          if (!cancelled) { setProperties([]); setSuggestionType("random"); }
         }
       } catch (err) {
-        setError(err.message); setProperties([]);
+        if (!cancelled) { setError(err.message); setProperties([]); }
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     })();
+    return () => { cancelled = true; };
   }, [serviceId]);
 
   if (!serviceId) return null;

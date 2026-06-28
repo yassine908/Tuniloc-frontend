@@ -174,7 +174,9 @@ const useReviews = (serviceId) => {
     [serviceId, fetchReviews],
   );
 
-  const [isPending, startTransition] = useTransition();
+  // FIX no-unused-vars: useTransition retourne [isPending, startTransition].
+  // isPending n'était jamais lu ; on le retire et ne garde que startTransition.
+  const [, startTransition] = useTransition();
 
   useEffect(() => {
     if (serviceId) {

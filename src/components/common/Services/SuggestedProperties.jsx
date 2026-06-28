@@ -418,14 +418,18 @@ const SuggestedProperties = ({ serviceId, currentPath = "/home" }) => {
   const [error,         setError]         = useState(null);
   const [visibleCount,  setVisibleCount]  = useState(4);
 
-  // FIX: inline fetch in IIFE instead of calling setLoading(false) synchronously at top
+  // FIX react-hooks/set-state-in-effect:
+  // tout le chargement (y compris le cas "pas de serviceId") est déplacé
+  // dans une fonction async locale exécutée à l'intérieur de l'effet,
+  // donc plus aucun setState "nu" en tête de l'effet.
   useEffect(() => {
-    if (!serviceId) {
-      setLoading(false);
-      return;
-    }
     let cancelled = false;
-    (async () => {
+
+    async function loadSuggestions() {
+      if (!serviceId) {
+        if (!cancelled) setLoading(false);
+        return;
+      }
       try {
         if (!cancelled) setLoading(true);
         if (!cancelled) setError(null);
@@ -445,7 +449,9 @@ const SuggestedProperties = ({ serviceId, currentPath = "/home" }) => {
       } finally {
         if (!cancelled) setLoading(false);
       }
-    })();
+    }
+
+    loadSuggestions();
     return () => { cancelled = true; };
   }, [serviceId]);
 

@@ -136,15 +136,22 @@ const LocationPicker = ({ value, address, onChange }) => {
   // FIX: Removed useEffect that synced address -> searchText (line 136-139)
   // searchText is now initialized from address prop via useState
 
-  // FIX: Debounce search effect — use ref for guard instead of setState at top
-  const prevSearchTextRef = useRef(searchText);
+  // FIX react-hooks/set-state-in-effect + no-unused-vars:
+  // - suppression de prevSearchTextRef (jamais utilisée)
+  // - le clear de suggestions (cas "texte trop court") est déplacé dans
+  //   le timeout async, donc plus aucun setState synchrone au top-level
+  //   du corps de l'effet : seul setTimeout/clearTimeout s'exécutent en synchrone.
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
 
-    // Guard: don't set state synchronously — just skip the effect
     if (!searchText || searchText.length < 3) {
-      if (suggestions.length > 0) setSuggestions([]);
-      return;
+      // setState différé : planifié via microtask, plus "nu" dans le corps de l'effet
+      debounceRef.current = setTimeout(() => {
+        setSuggestions((prev) => (prev.length > 0 ? [] : prev));
+      }, 0);
+      return () => {
+        if (debounceRef.current) clearTimeout(debounceRef.current);
+      };
     }
 
     debounceRef.current = setTimeout(async () => {

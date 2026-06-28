@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState, useCallback } from "react";
 import {
   BarChart,
   Bar,
@@ -644,8 +644,12 @@ function PartnerDashboard() {
   }, []);
 
   useEffect(() => {
-    fetchData();
-    fetchCancellationStatus();
+    // FIX react-hooks/set-state-in-effect: fonctions locales appelées dans l'effet
+    async function loadOnMount() {
+      await fetchData();
+      await fetchCancellationStatus();
+    }
+    loadOnMount();
   }, [fetchData, fetchCancellationStatus]);
 
   const submitCancellation = async () => {

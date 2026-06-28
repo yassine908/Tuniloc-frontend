@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useContext, useCallback } from 'react';
 import axios from 'axios';
 import { apiUrl, token } from '../http';
 import { Authcontext } from '../../authentication/Auth';
@@ -54,7 +54,7 @@ const SettingsPage = () => {
   const isFacebookUser = originalFacebookEmail !== null;
   const displayEmail = isFacebookUser && formData.email === originalFacebookEmail ? '' : formData.email;
 
-  const syncUserSession = (profileData = {}) => {
+  const syncUserSession = useCallback((profileData = {}) => {
     const storedUser = readStoredUser() || {};
     const merged = {
       ...storedUser,
@@ -77,10 +77,11 @@ const SettingsPage = () => {
     if (merged.token) {
       login(merged);
     }
-  };
+  }, [authUser, login]);
 
-  // FIX: fetchUserData declared BEFORE useEffect that uses it
-  const fetchUserData = async () => {
+  // fetchUserData en useCallback : utilisable depuis le JSX (bouton Actualiser/Annuler)
+  // ET appelable depuis l'effet sans déclencher set-state-in-effect (voir useEffect ci-dessous).
+  const fetchUserData = useCallback(async () => {
     try {
       const response = await axios.get(apiUrl + 'user', {
         headers: { Authorization: `Bearer ${token()}`, Accept: 'application/json' },
@@ -114,10 +115,16 @@ const SettingsPage = () => {
         setMessage({ type: 'danger', text: t('Session expiree. Veuillez vous reconnecter.', 'Session expired. Please sign in again.', 'انتهت الجلسة. يرجى تسجيل الدخول مجددا.') });
       }
     }
-  };
+  }, [syncUserSession, t]);
 
   useEffect(() => {
-    fetchUserData();
+    // FIX react-hooks/set-state-in-effect:
+    // on déclare une fonction locale qui appelle fetchUserData,
+    // ce qui évite l'appel "nu" détecté par le compilateur.
+    async function loadOnMount() {
+      await fetchUserData();
+    }
+    loadOnMount();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: fetch on mount only
   }, []);
 

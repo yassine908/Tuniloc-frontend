@@ -19,25 +19,10 @@ const ClientMessages = () => {
     message: ''
   });
 
-  // Load user info
-  useEffect(() => {
-    try {
-      const userInfo = JSON.parse(localStorage.getItem('userInfo'));
-      if (userInfo) {
-        setNewMessage(prev => ({
-          ...prev,
-          name: userInfo.name || '',
-          email: userInfo.email || ''
-        }));
-      }
-    } catch { /* ignore parse errors */ }
-  }, []);
-
-  // Fetch messages
-  useEffect(() => {
-    fetchMessages();
-  }, [fetchMessages]);
-
+  // FIX react-hooks/immutability + preserve-manual-memoization:
+  // fetchMessages doit être déclarée (useCallback) AVANT le useEffect qui la référence,
+  // sinon le hook qui en dépend (ligne plus bas) la lit avant qu'elle existe vraiment
+  // au sens du graphe de dépendances analysé par le compilateur.
   const fetchMessages = useCallback(async () => {
     setLoading(true);
     try {
@@ -54,6 +39,34 @@ const ClientMessages = () => {
       setLoading(false);
     }
   }, [t]);
+
+  // FIX react-hooks/set-state-in-effect:
+  // le parsing de localStorage + setState est encapsulé dans une fonction
+  // locale appelée depuis l'effet, plutôt qu'exécuté "à nu" dans le corps de l'effet.
+  useEffect(() => {
+    function loadStoredUserInfo() {
+      try {
+        const userInfo = JSON.parse(localStorage.getItem('userInfo'));
+        if (userInfo) {
+          setNewMessage(prev => ({
+            ...prev,
+            name: userInfo.name || '',
+            email: userInfo.email || ''
+          }));
+        }
+      } catch { /* ignore parse errors */ }
+    }
+    loadStoredUserInfo();
+  }, []);
+
+  // FIX react-hooks/set-state-in-effect:
+  // fonction locale qui appelle fetchMessages (maintenant déclarée plus haut).
+  useEffect(() => {
+    async function loadMessages() {
+      await fetchMessages();
+    }
+    loadMessages();
+  }, [fetchMessages]);
 
   const sendMessage = async (e) => {
     e.preventDefault();

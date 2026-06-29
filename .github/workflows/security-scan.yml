@@ -1,0 +1,174 @@
+name: Security Scan (report-only)
+
+# =====================================================================
+# PHASE 1 — REPORT-ONLY BASELINE RUN
+# Manual trigger only (Actions tab > "Run workflow"). Nothing is
+# blocking yet: every scanner runs in report mode and emits SARIF +
+# artifacts so we can triage the backlog before enabling blocking
+# thresholds in PHASE 2.
+# =====================================================================
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write   # upload SARIF to the Security tab
+  actions: read
+
+jobs:
+  dependency-scan:
+    name: npm audit (report-only)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: npm audit (all severities, non-blocking)
+        # --audit-level=low surfaces everything for the baseline.
+        # `|| true` keeps green so the report is collected.
+        run: npm audit --audit-level=low --json > npm-audit.json 2>&1 || true
+      - name: npm audit (human-readable)
+        run: npm audit --audit-level=low || true
+
+      - name: Upload npm-audit artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-audit-report
+          path: npm-audit.json
+          retention-days: 14
+
+  semgrep-sast:
+    name: Semgrep SAST (report-only)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Semgrep scan (p/security-audit + p/react + p/javascript)
+        uses: semgrep/semgrep-action@v1
+        with:
+          config: >-
+            p/security-audit
+            p/react
+            p/javascript
+          generateSarif: "true"
+          sarifOutput: semgrep-results.sarif
+        # non-blocking by default
+
+      - name: Upload Semgrep SARIF to Security tab
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: semgrep-results.sarif
+          category: semgrep
+      - name: Upload Semgrep artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: semgrep-sarif
+          path: semgrep-results.sarif
+          retention-days: 14
+
+  secret-scan:
+    name: Gitleaks full-history (report-only)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks via official image (full history)
+        # Direct gitleaks image (not gitleaks/gitleaks-action) because that
+        # action requires a GITLEAKS_LICENSE signup for PRIVATE repos.
+        run: >
+          docker run --rm
+          -v "${{ github.workspace }}:/repo" -w /repo
+          zricethezav/gitleaks:v8.30.1
+          detect
+          --source /repo
+          --verbose
+          --log-opts=--all
+          --report-path /repo/gitleaks-report.sarif
+          --report-format sarif
+        continue-on-error: true
+
+      - name: Upload Gitleaks SARIF to Security tab
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: gitleaks-report.sarif
+          category: gitleaks
+      - name: Upload Gitleaks artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gitleaks-sarif
+          path: gitleaks-report.sarif
+          retention-days: 14
+
+  container-scan:
+    name: Trivy image + Dockerfile (report-only)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build throwaway image for scanning
+        run: docker build -t tuniloc-frontend:scan .
+
+      - name: Trivy image scan (OS + library CVEs, SARIF)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: tuniloc-frontend:scan
+          format: sarif
+          output: trivy-image.sarif
+          severity: CRITICAL,HIGH,MEDIUM,LOW
+          exit-code: '0'
+          ignore-unfixed: true
+          vuln-type: os,library
+
+      - name: Trivy image scan (human-readable table)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: tuniloc-frontend:scan
+          format: table
+          severity: CRITICAL,HIGH,MEDIUM
+          exit-code: '0'
+          ignore-unfixed: true
+
+      - name: Trivy Dockerfile misconfig scan (SARIF)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: config
+          scan-ref: Dockerfile
+          format: sarif
+          output: trivy-config.sarif
+          severity: CRITICAL,HIGH,MEDIUM,LOW
+          exit-code: '0'
+
+      - name: Upload Trivy image SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-image.sarif
+          category: trivy-image
+      - name: Upload Trivy config SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-config.sarif
+          category: trivy-config
+      - name: Upload Trivy artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-reports
+          path: |
+            trivy-image.sarif
+            trivy-config.sarif
+          retention-days: 14

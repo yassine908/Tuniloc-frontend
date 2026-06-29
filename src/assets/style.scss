@@ -551,21 +551,17 @@ header {
         min-height: 100vh;
         position: relative;
         overflow: hidden;
-        padding: 30px 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
 
         &::before {
             content: '';
             position: absolute;
             inset: 0;
             background:
-                linear-gradient(to bottom, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.55) 100%),
-                url('./hero_bg.png');
+                linear-gradient(to bottom, rgba(0, 0, 0, 0.40) 0%, rgba(0, 0, 0, 0.68) 100%),
+                url('./brahim-guedich--jEcs6eCJB4-unsplash\ \(4\).jpg');
             background-size: cover;
             background-position: center;
-            transform: scale(1.02);
+            transform: scale(1.05);
             z-index: 0;
         }
 
@@ -574,317 +570,87 @@ header {
             z-index: 1;
         }
 
-        .hero-frame-container {
-            width: 100%;
-            max-width: 1280px;
-            padding: 0 20px;
-            margin: 0 auto;
+        .hero-content {
+            text-align: center;
+            padding: 0 16px;
+            animation: heroEntrance 1s cubic-bezier(0.4, 0, 0.2, 1) both;
         }
 
-        .hero-frame {
-            width: 100%;
-            min-height: 85vh;
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            background: rgba(255, 255, 255, 0.04);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border-radius: 28px;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-            padding: 40px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            animation: heroEntrance 1s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-
-            @media (max-width: 991px) {
-                padding: 24px;
-                min-height: auto;
-                gap: 40px;
-            }
+        h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: $accent_color;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            margin-bottom: 20px;
         }
 
-        /* ── Integrated Navbar ── */
-        .hero-nav {
-            width: 100%;
-            padding-bottom: 20px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        .hero-title {
+            font-size: 3.8rem;
+            font-weight: 800;
+            color: white;
+            line-height: 1.18;
+            margin: 4px 0 0;
+            text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
 
-            .hero-logo {
-                font-size: 1.6rem;
-                font-weight: 800;
-                color: white;
-                text-decoration: none;
-                letter-spacing: -0.5px;
-                transition: transform 0.2s ease;
-                
-                &:hover {
-                    transform: scale(1.05);
-                }
-            }
-
-            .hero-navlink {
-                color: rgba(255, 255, 255, 0.85);
-                font-size: 0.95rem;
-                font-weight: 500;
-                text-decoration: none;
-                margin: 0 15px;
-                padding: 8px 4px;
-                transition: color 0.2s ease, text-shadow 0.2s ease;
-                position: relative;
-
-                &::after {
-                    content: '';
-                    position: absolute;
-                    bottom: 0;
-                    left: 50%;
-                    width: 0;
-                    height: 2px;
-                    background: white;
-                    transition: width 0.2s ease, left 0.2s ease;
-                }
-
-                &:hover {
-                    color: white;
-                    text-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
-
-                    &::after {
-                        width: 100%;
-                        left: 0;
-                    }
-                }
-            }
-
-            .hero-phone {
-                color: rgba(255, 255, 255, 0.85);
-                font-size: 0.95rem;
-                font-weight: 500;
-                margin-right: 10px;
-            }
-
-            .hero-theme-toggle {
-                background: rgba(255, 255, 255, 0.12);
-                border: 1px solid rgba(255, 255, 255, 0.22);
-                color: white;
-                border-radius: 50%;
-                width: 38px;
-                height: 38px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                cursor: pointer;
-                transition: all 0.2s ease;
-
-                &:hover {
-                    background: rgba(255, 255, 255, 0.22);
-                    transform: scale(1.08);
-                }
-            }
-
-            /* Language Dropdown override inside hero nav */
-            .hero-lang-dropdown {
-                .tl-lang-trigger {
-                    background: rgba(255, 255, 255, 0.12) !important;
-                    border: 1px solid rgba(255, 255, 255, 0.22) !important;
-                    color: white !important;
-                    border-radius: 50px !important;
-                    padding: 6px 14px !important;
-                    font-size: 0.9rem !important;
-
-                    &:hover {
-                        background: rgba(255, 255, 255, 0.22) !important;
-                    }
-                    
-                    .tl-lang-code {
-                        color: white !important;
-                    }
-                    
-                    .tl-lang-chevron {
-                        color: rgba(255, 255, 255, 0.7) !important;
-                    }
-                }
-
-                .tl-lang-menu {
-                    background: rgba(20, 20, 20, 0.95) !important;
-                    border: 1px solid rgba(255, 255, 255, 0.15) !important;
-                    backdrop-filter: blur(10px) !important;
-                    border-radius: 12px !important;
-                    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4) !important;
-                    
-                    .tl-lang-option {
-                        color: rgba(255, 255, 255, 0.8) !important;
-                        
-                        &:hover {
-                            background: rgba(255, 255, 255, 0.1) !important;
-                            color: white !important;
-                        }
-                        
-                        &.active {
-                            background: rgba(255, 255, 255, 0.15) !important;
-                            color: white !important;
-                            font-weight: 600 !important;
-                        }
-                    }
-                }
-            }
-
-            .hero-nav-btn {
-                background: white;
-                color: #111;
-                padding: 10px 24px;
-                border-radius: 50px;
-                font-size: 0.93rem;
-                font-weight: 600;
-                text-decoration: none;
-                transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
-                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-                white-space: nowrap;
-
-                &:hover {
-                    background: rgba(255, 255, 255, 0.9);
-                    transform: translateY(-2px);
-                    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.25);
-                }
-
-                &:active {
-                    transform: translateY(0);
-                }
+            @media (max-width: 768px) {
+                font-size: 2.4rem;
             }
         }
 
-        /* ── Hero Content Body ── */
-        .hero-frame-body {
-            padding: 60px 0;
-            max-width: 720px;
-
-            @media (max-width: 991px) {
-                padding: 30px 0;
-            }
-
-            .hero-subtitle-wrap {
-                margin-bottom: 20px;
-                
-                h3 {
-                    font-size: 0.95rem;
-                    font-weight: 600;
-                    color: rgba(255, 255, 255, 0.8);
-                    text-transform: uppercase;
-                    letter-spacing: 4px;
-                    margin-bottom: 0;
-                    display: inline-block;
-                }
-            }
-
-            .hero-title {
-                font-size: clamp(2rem, 5vw, 4rem);
-                font-weight: 800;
-                color: white;
-                line-height: 1.15;
-                margin: 0;
-                letter-spacing: -1px;
-                text-shadow: 0 2px 20px rgba(0, 0, 0, 0.25);
-
-                [dir="rtl"] & {
-                    letter-spacing: 0;
-                }
-            }
-        }
-
-        /* ── Search Filter Footer ── */
-        .hero-frame-footer {
-            width: 100%;
-        }
-
-        .hero-filter-bar {
+        .hero-cta-group {
             display: flex;
             align-items: center;
-            background: rgba(0, 0, 0, 0.35);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 100px;
-            padding: 8px 12px 8px 30px;
-            justify-content: space-between;
-            gap: 10px;
-            backdrop-filter: blur(8px);
+            justify-content: center;
+            gap: 16px;
+            margin-top: 44px;
+            flex-wrap: wrap;
+        }
 
-            @media (max-width: 767px) {
-                flex-direction: column;
-                border-radius: 20px;
-                padding: 20px;
-                align-items: stretch;
-                background: rgba(0, 0, 0, 0.5);
+        .hero-btn-primary {
+            background: $accent_color;
+            color: $prim_color;
+            padding: 15px 40px;
+            border: 2px solid $accent_color;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            letter-spacing: 0.3px;
+
+            &:hover {
+                background: transparent;
+                color: $accent_color;
+                transform: translateY(-4px);
+                box-shadow: 0 14px 40px rgba(130, 204, 221, 0.45);
             }
+        }
 
-            .hero-filter-field {
-                flex: 1;
-                display: flex;
-                flex-direction: column;
+        .hero-btn-secondary {
+            background: transparent;
+            color: white;
+            padding: 15px 40px;
+            border: 2px solid rgba(255, 255, 255, 0.65);
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            letter-spacing: 0.3px;
 
-                .hero-filter-label {
-                    font-size: 0.75rem;
-                    color: rgba(255, 255, 255, 0.6);
-                    font-weight: 600;
-                    text-transform: uppercase;
-                    margin-bottom: 3px;
-                    letter-spacing: 0.5px;
-                    
-                    [dir="rtl"] & {
-                        text-align: right;
-                    }
-                }
-
-                .hero-filter-select {
-                    background: transparent;
-                    border: none;
-                    color: white;
-                    font-size: 0.95rem;
-                    font-weight: 500;
-                    padding: 2px 0;
-                    cursor: pointer;
-                    outline: none;
-                    width: 100%;
-                    
-                    /* Custom option styling */
-                    option {
-                        background: #111;
-                        color: white;
-                    }
-
-                    [dir="rtl"] & {
-                        text-align: right;
-                    }
-                }
-            }
-
-            .hero-filter-divider {
-                width: 1px;
-                height: 38px;
-                background: rgba(255, 255, 255, 0.2);
-                align-self: center;
-            }
-
-            .hero-filter-btn {
-                background: white;
-                color: #111;
-                border: none;
-                padding: 14px 32px;
-                border-radius: 50px;
-                font-size: 0.95rem;
-                font-weight: 700;
-                cursor: pointer;
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                transition: all 0.25s ease;
-                flex-shrink: 0;
-
-                &:hover {
-                    background: rgba(255, 255, 255, 0.9);
-                    transform: scale(1.03);
-                    box-shadow: 0 4px 15px rgba(255, 255, 255, 0.3);
-                }
-
-                &:active {
-                    transform: scale(0.98);
-                }
+            &:hover {
+                background: rgba(255, 255, 255, 0.15);
+                border-color: white;
+                color: white;
+                transform: translateY(-4px);
+                box-shadow: 0 14px 40px rgba(255, 255, 255, 0.12);
             }
         }
     }
@@ -3761,131 +3527,4 @@ select:focus-visible,
 button:focus-visible {
     outline: 2px solid $accent_color;
     outline-offset: 2px;
-}
-
-/* =================================================================
-   TUNILOC HOMEPAGE REDESIGN OVERRIDES
-   ================================================================= */
-
-/* Hero description text */
-.section-1 .hero .hero-description-text {
-    font-size: clamp(1rem, 2.2vw, 1.2rem);
-    font-weight: 500;
-    line-height: 1.7;
-    color: rgba(255, 255, 255, 0.88);
-    max-width: 820px;
-    margin: 0;
-    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.25);
-    
-    [dir="rtl"] & {
-        text-align: right;
-    }
-}
-
-.section-1 .hero .hero-frame-top-spacer {
-    height: 60px;
-    @media (max-width: 991px) {
-        height: 30px;
-    }
-}
-
-/* Dark mode compatibility fixes for homepage sections */
-
-/* 1. Features section */
-body.theme-dark .features-section {
-    background: #080e1a !important;
-    
-    .features-header {
-        h2 {
-            color: #f1f5f9 !important;
-        }
-        .section-subtitle {
-            color: #94a3b8 !important;
-        }
-    }
-    
-    .feature-card {
-        background: #0f1828 !important;
-        border-color: rgba(255, 255, 255, 0.08) !important;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25) !important;
-        
-        .feature-icon {
-            color: #38bdf8 !important;
-        }
-        h4 {
-            color: #f1f5f9 !important;
-        }
-        p {
-            color: #94a3b8 !important;
-        }
-        
-        &:hover {
-            border-color: #38bdf8 !important;
-            box-shadow: 0 24px 55px rgba(0, 0, 0, 0.4) !important;
-        }
-    }
-}
-
-/* 2. Testimonials section */
-body.theme-dark .section-4 {
-    background: #080e1a !important;
-    
-    .section-title {
-        color: #f1f5f9 !important;
-    }
-    .section-description {
-        color: #94a3b8 !important;
-    }
-    
-    .testimonial-card {
-        background: #0f1828 !important;
-        border-color: rgba(255, 255, 255, 0.08) !important;
-        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25) !important;
-        
-        .testimonial-text {
-            color: #e2eaf5 !important;
-        }
-        
-        .testimonial-author {
-            border-top-color: rgba(255, 255, 255, 0.08) !important;
-            
-            .author-info {
-                .author-name {
-                    color: #f1f5f9 !important;
-                }
-                .author-role {
-                    color: #94a3b8 !important;
-                }
-            }
-        }
-        
-        &:hover {
-            border-color: #38bdf8 !important;
-            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.4) !important;
-        }
-    }
-}
-
-/* 3. Sponsors bar */
-body.theme-dark .sponsors-bar {
-    background: #080e1a !important;
-    
-    .sponsors-bar-label {
-        color: rgba(255, 255, 255, 0.4) !important;
-    }
-    
-    .sponsor-item {
-        background: #0f1828 !important;
-        border-color: rgba(255, 255, 255, 0.08) !important;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25) !important;
-        
-        span {
-            color: #f1f5f9 !important;
-        }
-        
-        &:hover {
-            border-color: #38bdf8 !important;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
-        }
-    }
 }

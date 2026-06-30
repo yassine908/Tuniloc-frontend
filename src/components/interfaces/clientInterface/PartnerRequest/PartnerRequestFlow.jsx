@@ -5,7 +5,6 @@ import {
   httpGet,
   httpPost,
   httpDelete,
-  httpPostFormData,
 } from "../../../common/http";
 import { useLanguage } from "../../../common/Language/LanguageContext";
 import "./PartnerRequestFlow.css";
@@ -304,12 +303,14 @@ const PartnerRequestFlow = () => {
             ),
         );
 
-      // 2 — Uploader documents
+      // 2 — Uploader documents (Cloudinary signed direct upload, then register)
+      const { signedUpload } = await import("../../../common/cloudinary");
       const uploadDoc = async (file, type) => {
-        const fd = new FormData();
-        fd.append("document", file);
-        fd.append("type", type);
-        await httpPostFormData(`client/partner-request/documents`, fd);
+        const asset = await signedUpload(file, "document");
+        await httpPost(`client/partner-request/documents`, {
+          public_id: asset.public_id,
+          type,
+        });
       };
 
       if (cinFile) await uploadDoc(cinFile, "cin");

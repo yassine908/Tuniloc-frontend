@@ -205,8 +205,8 @@ const Edit = ({ placeholder }) => {
         e.target.value = "";
         return;
       }
-      if (file.size > 5 * 1024 * 1024) {
-        toast.error(`"${file.name}" dépasse 5 MB`);
+      if (file.size > 10 * 1024 * 1024) {
+        toast.error(`"${file.name}" dépasse 10 MB`);
         e.target.value = "";
         return;
       }
@@ -216,30 +216,24 @@ const Edit = ({ placeholder }) => {
     setIsDisable(true);
 
     try {
-      const formData = new FormData();
-      filesToUpload.forEach((file, i) => formData.append(`image[${i}]`, file));
-
-      const res = await httpPostFormData("temp-images", formData);
-
-      if (!res.ok) {
-        const errBody = await res.json().catch(() => ({}));
-        toast.error(errBody?.message || `Erreur serveur (${res.status})`);
-      } else {
-        const result = await res.json();
-        if (result.status === false) {
-          toast.error(Object.values(result.errors || {})?.[0]?.[0] || "Erreur");
-        } else {
-          const savedList = Array.isArray(result.data) ? result.data : [result.data];
-          const newImgs = filesToUpload
-            .map((file, i) => {
-              const saved = savedList[i];
-              if (!saved?.id) return null;
-              return { tempId: saved.id, previewUrl: URL.createObjectURL(file), name: file.name };
-            })
-            .filter(Boolean);
-          setUploadedImages((prev) => [...prev, ...newImgs]);
-          toast.success(`${newImgs.length} image(s) uploadée(s)`);
+      const { signedUpload } = await import("../../../common/cloudinary");
+      const newImgs = [];
+      for (const file of filesToUpload) {
+        try {
+          const asset = await signedUpload(file, "service_photo");
+          newImgs.push({
+            tempId: asset.tempId,
+            previewUrl: asset.secure_url,
+            name: file.name,
+            public_id: asset.public_id,
+          });
+        } catch (err) {
+          toast.error(`"${file.name}": ${err.message}`);
         }
+      }
+      if (newImgs.length) {
+        setUploadedImages((prev) => [...prev, ...newImgs]);
+        toast.success(`${newImgs.length} image(s) uploadée(s)`);
       }
     } catch (err) {
       console.error("Upload error:", err);

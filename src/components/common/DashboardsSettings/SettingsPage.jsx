@@ -134,6 +134,22 @@ const SettingsPage = () => {
   };
 
   const uploadAvatar = async (file) => {
+    // Preferred flow: signed direct upload to Cloudinary, then register with Laravel.
+    try {
+      const { signedUpload } = await import("../cloudinary");
+      const asset = await signedUpload(file, "avatar");
+      const res = await axios.post(
+        apiUrl + "profile-image",
+        { public_id: asset.public_id },
+        { headers: { Authorization: `Bearer ${token()}`, Accept: "application/json", "Content-Type": "application/json" } }
+      );
+      return res;
+    } catch (signedErr) {
+      // Fall back to legacy multipart upload if the signed flow is unavailable
+      // (e.g. Cloudinary not configured). Keeps backward compatibility.
+      console.warn("Cloudinary signed avatar upload failed, falling back:", signedErr?.message);
+    }
+
     const headers = {
       Authorization: `Bearer ${token()}`,
       Accept: 'application/json',
@@ -188,8 +204,8 @@ const SettingsPage = () => {
       return;
     }
 
-    if (file.size > 4 * 1024 * 1024) {
-      setMessage({ type: 'danger', text: t('La taille maximale autorisee est 4 Mo.', 'Maximum allowed size is 4 MB.', 'الحد الاقصى المسموح هو 4 ميغابايت.') });
+    if (file.size > 5 * 1024 * 1024) {
+      setMessage({ type: 'danger', text: t('La taille maximale autorisee est 5 Mo.', 'Maximum allowed size is 5 MB.', 'الحد الاقصى المسموح هو 5 ميغابايت.') });
       return;
     }
 

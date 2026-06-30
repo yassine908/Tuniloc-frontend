@@ -4,6 +4,7 @@ import { httpPost, httpPostFormData } from "../../../common/http";
 import { useNavigate, Link } from "react-router-dom";
 import { toast } from "@toast";
 import JoditEditor from "jodit-react";
+import CloudinaryUpload from "../../../common/CloudinaryUpload";
 import {
   ArrowLeft,
   Home,
@@ -23,6 +24,7 @@ import {
   DollarSign,
   Sparkles,
   Star,
+  Video,
 } from "lucide-react";
 import "./create.css";
 import AmenitiesSelector from "../../../common/Amenities/AmenitiesSelector";
@@ -62,6 +64,10 @@ const Create = ({ placeholder }) => {
   const [uploadedImages, setUploadedImages] = useState([]);
   const [imagesError, setImagesError] = useState("");
   const [isUploading, setIsUploading] = useState(false);
+
+  // Vidéos (visite/présentation) — upload signé direct vers Cloudinary
+  const [uploadedVideos, setUploadedVideos] = useState([]);
+  const MAX_VIDEOS = 3;
 
   const config = useMemo(
     () => ({
@@ -140,7 +146,7 @@ const Create = ({ placeholder }) => {
     setMainImagePreview(null);
   };
 
-  // ─── Upload galerie ───────────────────────────────────────────────────────
+  // ─── Upload galerie (Cloudinary signé) ────────────────────────────────────
   const handleFiles = async (e) => {
     const files = Array.from(e.target.files || []);
     if (!files.length) return;
@@ -157,8 +163,8 @@ const Create = ({ placeholder }) => {
         e.target.value = "";
         return;
       }
-      if (file.size > 5 * 1024 * 1024) {
-        toast.error(`"${file.name}" dépasse 5 MB`);
+      if (file.size > 10 * 1024 * 1024) {
+        toast.error(`"${file.name}" dépasse 10 MB`);
         e.target.value = "";
         return;
       }
@@ -168,45 +174,28 @@ const Create = ({ placeholder }) => {
     setIsDisable(true);
 
     try {
-      const formData = new FormData();
-      filesToUpload.forEach((file, i) => formData.append(`image[${i}]`, file));
-
-      const res = await httpPostFormData("temp-images", formData);
-
-      if (!res.ok) {
-        const errBody = await res.json();
-
-        console.log("STATUS:", res.status);
-        console.log("BODY:", errBody);
-
-        toast.error(JSON.stringify(errBody));
-        return;
-      } else {
-        const result = await res.json();
-        if (result.status === false) {
-          toast.error(Object.values(result.errors || {})?.[0]?.[0] || "Erreur");
-        } else {
-          const savedList = Array.isArray(result.data)
-            ? result.data
-            : [result.data];
-          const newImages = filesToUpload
-            .map((file, i) => {
-              const saved = savedList[i];
-              if (!saved?.id) return null;
-              return {
-                tempId: saved.id,
-                previewUrl: URL.createObjectURL(file),
-                name: file.name,
-              };
-            })
-            .filter(Boolean);
-          setUploadedImages((prev) => {
-            const next = [...prev, ...newImages];
-            if (next.length >= MIN_IMAGES) setImagesError("");
-            return next;
+      const { signedUpload } = await import("../../../common/cloudinary");
+      const newImages = [];
+      for (const file of filesToUpload) {
+        try {
+          const asset = await signedUpload(file, "service_photo");
+          newImages.push({
+            tempId: asset.tempId,
+            previewUrl: asset.secure_url,
+            name: file.name,
+            public_id: asset.public_id,
           });
-          toast.success(`${newImages.length} image(s) uploadée(s)`);
+        } catch (err) {
+          toast.error(`"${file.name}": ${err.message}`);
         }
+      }
+      if (newImages.length) {
+        setUploadedImages((prev) => {
+          const next = [...prev, ...newImages];
+          if (next.length >= MIN_IMAGES) setImagesError("");
+          return next;
+        });
+        toast.success(`${newImages.length} image(s) uploadée(s)`);
       }
     } catch (err) {
       console.error("Upload error:", err);
@@ -216,6 +205,21 @@ const Create = ({ placeholder }) => {
     setIsUploading(false);
     setIsDisable(false);
     e.target.value = "";
+  };
+
+  const handleVideoUploaded = (asset) => {
+    setUploadedVideos((prev) => {
+      if (prev.length >= MAX_VIDEOS) return prev;
+      return [...prev, { tempId: asset.tempId, public_id: asset.public_id, secure_url: asset.secure_url }];
+    });
+  };
+
+  const removeVideo = (index) => {
+    setUploadedVideos((prev) => {
+      const updated = [...prev];
+      updated.splice(index, 1);
+      return updated;
+    });
   };
 
   const removeImage = (index) => {
@@ -270,6 +274,7 @@ const Create = ({ placeholder }) => {
       const payload = {
         ...data,
         temp_image_ids: uploadedImages.map((img) => img.tempId),
+        temp_video_ids: uploadedVideos.map((v) => v.tempId),
         full_description: content,
         rental_type: rental_type,
         price_per_day: allowDaily ? data.price_per_day : null,
@@ -770,7 +775,7 @@ const Create = ({ placeholder }) => {
                   </span>
                 </div>
                 <p className="image-help-text">
-                  Formats JPG, PNG, GIF - Max 5 MB par image
+                  Formats JPG, PNG, WebP — Max 10 MB par image (optimisé automatiquement par Cloudinary)
                 </p>
 
                 {imagesError && (
@@ -828,6 +833,45 @@ const Create = ({ placeholder }) => {
                     />
                     Nombre maximum d'images atteint
                   </p>
+                )}
+              </div>
+
+              {/* Vidéos de visite (Cloudinary) */}
+              <div className="image-section">
+                <div className="image-section-header">
+                  <label>
+                    <Video size={16} style={{ marginRight: "6px", verticalAlign: "middle" }} />
+                    Vidéos de visite <span style={{ color: "var(--text-muted)", fontWeight: 400 }}>(optionnel)</span>
+                  </label>
+                  <span className={`image-count ${uploadedVideos.length > 0 ? "success" : "warning"}`}>
+                    {uploadedVideos.length}/{MAX_VIDEOS}
+                  </span>
+                </div>
+                <p className="image-help-text">
+                  MP4 / WebM — Max 100 MB, 2 min par vidéo. Miniature extraite automatiquement.
+                </p>
+
+                {uploadedVideos.map((v, index) => (
+                  <div key={v.tempId} className="gallery-item" style={{ width: "100%" }}>
+                    <video src={v.secure_url} controls style={{ width: "100%", borderRadius: "8px" }} />
+                    <button
+                      type="button"
+                      className="remove-image-btn"
+                      onClick={() => removeVideo(index)}
+                    >
+                      <X size={12} />
+                    </button>
+                    <div className="gallery-item-name">{v.public_id}</div>
+                  </div>
+                ))}
+
+                {uploadedVideos.length < MAX_VIDEOS && (
+                  <CloudinaryUpload
+                    type="service_video"
+                    multiple
+                    onUploaded={handleVideoUploaded}
+                    label="Ajouter une vidéo"
+                  />
                 )}
               </div>
             </div>

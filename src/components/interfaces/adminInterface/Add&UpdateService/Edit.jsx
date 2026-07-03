@@ -1,6 +1,7 @@
 import React, { useState, useRef, useMemo, useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { fileUrl, httpGet, httpPut, httpPostFormData } from "../../../common/http";
+import { httpGet, httpPut, httpPostFormData } from "../../../common/http";
+import { serviceImageUrl } from "../../../common/cloudinaryUrl";
 import { useNavigate, Link, useParams } from "react-router-dom";
 import { toast } from "@toast";
 import JoditEditor from "jodit-react";
@@ -122,7 +123,14 @@ const Edit = ({ placeholder }) => {
           setService(result.data);
           setContent(result.data.full_description || "");
           setExistingImages(result.data.images ?? []);
-          setMainImage(result.data.main_image ?? null);
+          // backend exposes `image` (legacy column = Cloudinary secure_url or
+          // local path). Some responses may also include `main_image`. Fall
+          // back to the first gallery image when neither is set.
+          setMainImage(
+            result.data.main_image
+              ?? result.data.image
+              ?? (result.data.images?.[0] ?? null)
+          );
 
           const rentalType = result.data.rental_type || "daily";
           setAllowDaily(rentalType === "daily"   || rentalType === "both");
@@ -657,7 +665,15 @@ const Edit = ({ placeholder }) => {
                 {/* Image existante */}
                 {mainImage && !mainImagePreview && (
                   <div className="main-image-preview">
-                    <img src={fileUrl + "uploads/services/small/" + mainImage.name} alt="Image actuelle" />
+                    <img
+                      src={serviceImageUrl(mainImage, "small")
+                        || "https://placehold.co/400x300/0A3D62/ffffff?text=Image"}
+                      alt="Image actuelle"
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = "https://placehold.co/400x300/0A3D62/ffffff?text=Image";
+                      }}
+                    />
                     <span className="image-badge">Actuelle</span>
                   </div>
                 )}
@@ -699,7 +715,16 @@ const Edit = ({ placeholder }) => {
                     <div className="gallery-grid">
                       {existingImages.map((img) => (
                         <div key={img.id} className="gallery-item">
-                          <img src={fileUrl + "uploads/services/small/" + img.name} alt={img.name} />
+                          <img
+                            src={serviceImageUrl(img, "thumb")
+                              || "https://placehold.co/120x90/0A3D62/ffffff?text=Photo"}
+                            alt={img.name || img.public_id || "Image galerie"}
+                            loading="lazy"
+                            onError={(e) => {
+                              e.target.onerror = null;
+                              e.target.src = "https://placehold.co/120x90/0A3D62/ffffff?text=Photo";
+                            }}
+                          />
                           <button type="button" className="remove-image-btn" onClick={() => removeExistingImage(img.id)}>
                             <X size={12} />
                           </button>

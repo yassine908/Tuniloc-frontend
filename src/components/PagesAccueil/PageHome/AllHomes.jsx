@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { fileUrl, httpGet } from "../../common/http";
+import { httpGet } from "../../common/http";
+import { serviceImageUrl } from "../../common/cloudinaryUrl";
 import Header from "../../common/Header/Header.jsx";
 import Footer from "../../common/Footer/footer.jsx";
 import MapView from "../../common/Services/MapView";
@@ -18,27 +19,46 @@ const ImageCarousel = ({ images, title }) => {
     );
   }
 
-  const prev = (e) => { e.stopPropagation(); setIdx((i) => (i - 1 + images.length) % images.length); };
-  const next = (e) => { e.stopPropagation(); setIdx((i) => (i + 1) % images.length); };
+  // Resolve optimised Cloudinary URLs once per render so each image
+  // points to the correct asset (no shared static fallback anymore).
+  const urls = images
+    .map((img) => serviceImageUrl(img, "small"))
+    .filter(Boolean);
+
+  if (urls.length === 0) {
+    return (
+      <div className="lh-car lh-car--empty">
+        <i className="bi bi-image lh-car__icon" />
+      </div>
+    );
+  }
+
+  const safeIdx = Math.min(idx, urls.length - 1);
+  const prev = (e) => { e.stopPropagation(); setIdx((i) => (i - 1 + urls.length) % urls.length); };
+  const next = (e) => { e.stopPropagation(); setIdx((i) => (i + 1) % urls.length); };
 
   return (
     <div className="lh-car">
       <img
         className="lh-car__img"
-        src={`${fileUrl}uploads/services/small/${images[idx].name}`}
+        src={urls[safeIdx]}
         alt={title}
-        onError={(e) => { e.target.style.display = "none"; }}
+        onError={(e) => {
+          e.target.onerror = null;
+          e.target.style.visibility = "hidden";
+        }}
         loading="lazy"
+        decoding="async"
       />
-      {images.length > 1 && (
+      {urls.length > 1 && (
         <>
           <button className="lh-car__btn lh-car__btn--l" onClick={prev} aria-label="Précédent">‹</button>
           <button className="lh-car__btn lh-car__btn--r" onClick={next} aria-label="Suivant">›</button>
           <div className="lh-car__dots">
-            {images.map((_, i) => (
+            {urls.map((_, i) => (
               <span
                 key={i}
-                className={`lh-car__dot${i === idx ? " active" : ""}`}
+                className={`lh-car__dot${i === safeIdx ? " active" : ""}`}
                 onClick={(e) => { e.stopPropagation(); setIdx(i); }}
               />
             ))}
@@ -269,7 +289,14 @@ const ListeHomes = () => {
                   >
                     {/* Zone image */}
                     <div className="lh-card__img">
-                      <ImageCarousel images={s.images || []} title={s.title} />
+                      <ImageCarousel
+                        images={
+                          (s.images && s.images.length)
+                            ? s.images
+                            : (s.image ? [{ secure_url: s.image }] : [])
+                        }
+                        title={s.title}
+                      />
                       {s.type && <span className="lh-card__badge-type">{s.type}</span>}
                       <span className={`lh-card__badge-avail ${isAvailable ? "avail" : "reserved"}`}>
                         {isAvailable ? "✓ Disponible" : "🔒 Réservé"}

@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useContext } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { fileUrl, httpGet } from "../../../common/http";
+import { httpGet } from "../../../common/http";
+import { serviceImageUrl } from "../../../common/cloudinaryUrl";
 import { Authcontext } from "../../../authentication/Auth";
 import SuggestedProperties from "../../../common/Services/SuggestedProperties";
 import BookingForm from "../../../reservations/BookingForm";
@@ -38,9 +39,12 @@ const Badges = ({ service, isAvail, fromStr }) => (
   </div>
 );
 
+const PLACEHOLDER =
+  "https://placehold.co/800x600/0A3D62/ffffff?text=Photo";
+
 const Gallery = ({ imgs, title, service, onOpen }) => {
-  const imgSrc = (name) => `${fileUrl}uploads/services/large/${name}`;
-  const fallback = (e) => { e.target.src = "https://placehold.co/800x600/0A3D62/ffffff?text=Photo"; };
+  const imgSrc = (img, size = "large") => serviceImageUrl(img, size);
+  const fallback = (e) => { e.target.onerror = null; e.target.src = PLACEHOLDER; };
   const isAvail = service?.availability === "available";
   const from = service?.end_date || service?.reserved_until || null;
   const fromStr = from
@@ -57,8 +61,9 @@ const Gallery = ({ imgs, title, service, onOpen }) => {
   );
   if (count === 1) return (
     <div className="hdp-hero-image">
-      <img className="hdp-hero-img" src={imgSrc(imgs[0].name)} alt={title}
-        onClick={() => onOpen(0)} style={{ cursor: "pointer" }} onError={fallback} />
+      <img className="hdp-hero-img" src={imgSrc(imgs[0], "full")} alt={title}
+        onClick={() => onOpen(0)} style={{ cursor: "pointer" }} loading="eager"
+        fetchpriority="high" onError={fallback} />
       <Badges service={service} isAvail={isAvail} fromStr={fromStr} />
     </div>
   );
@@ -66,7 +71,8 @@ const Gallery = ({ imgs, title, service, onOpen }) => {
     <div className={`hdp-gallery-row hdp-gallery-${count}`}>
       {imgs.map((img, i) => (
         <div key={img.id} className="hdp-gallery-cell" onClick={() => onOpen(i)}>
-          <img src={imgSrc(img.name)} alt={`Photo ${i + 1}`} onError={fallback} />
+          <img src={imgSrc(img)} alt={`Photo ${i + 1}`} loading="lazy"
+            decoding="async" onError={fallback} />
         </div>
       ))}
       <Badges service={service} isAvail={isAvail} fromStr={fromStr} />
@@ -75,12 +81,14 @@ const Gallery = ({ imgs, title, service, onOpen }) => {
   return (
     <div className="hdp-gallery-airbnb">
       <div className="hdp-gallery-main" onClick={() => onOpen(0)}>
-        <img src={imgSrc(imgs[0].name)} alt="Photo principale" onError={fallback} />
+        <img src={imgSrc(imgs[0], "large")} alt="Photo principale" loading="eager"
+          fetchpriority="high" decoding="async" onError={fallback} />
       </div>
       <div className="hdp-gallery-grid">
         {imgs.slice(1, 5).map((img, i) => (
           <div key={img.id} className="hdp-gallery-cell" onClick={() => onOpen(i + 1)}>
-            <img src={imgSrc(img.name)} alt={`Photo ${i + 2}`} onError={fallback} />
+            <img src={imgSrc(img, "small")} alt={`Photo ${i + 2}`} loading="lazy"
+              decoding="async" onError={fallback} />
             {i === 3 && count > 5 && (
               <div className="hdp-gallery-more">+{count - 5} photos</div>
             )}
@@ -103,9 +111,10 @@ const Lightbox = ({ imgs, index, onClose, onPrev, onNext, onThumb }) => (
     </button>
     <div className="hdp-lb-img-wrap" onClick={(e) => e.stopPropagation()}>
       <img
-        src={`${fileUrl}uploads/services/large/${imgs[index].name}`}
+        src={serviceImageUrl(imgs[index], "full") || "https://placehold.co/1200x800/0A3D62/ffffff?text=Photo"}
         alt={`Photo ${index + 1}`}
-        onError={(e) => { e.target.src = "https://placehold.co/1200x800/0A3D62/ffffff?text=Photo"; }}
+        loading="eager" decoding="async"
+        onError={(e) => { e.target.onerror = null; e.target.src = "https://placehold.co/1200x800/0A3D62/ffffff?text=Photo"; }}
       />
       <div className="hdp-lb-counter">{index + 1} / {imgs.length}</div>
     </div>
@@ -119,9 +128,10 @@ const Lightbox = ({ imgs, index, onClose, onPrev, onNext, onThumb }) => (
             className={`hdp-lb-thumb${i === index ? " hdp-lb-thumb--active" : ""}`}
             onClick={() => onThumb(i)}
           >
-            <img src={`${fileUrl}uploads/services/small/${img.name}`}
+            <img src={serviceImageUrl(img, "small") || "https://placehold.co/100x70/0A3D62/ffffff?text=P"}
               alt={`Miniature ${i + 1}`}
-              onError={(e) => { e.target.src = "https://placehold.co/100x70/0A3D62/ffffff?text=P"; }} />
+              loading="lazy" decoding="async"
+              onError={(e) => { e.target.onerror = null; e.target.src = "https://placehold.co/100x70/0A3D62/ffffff?text=P"; }} />
           </div>
         ))}
       </div>
@@ -530,7 +540,7 @@ const ClientDetailsPage = () => {
                 shareUrl={shareUrl}
                 title={service.title}
                 serviceId={id}
-                previewImage={imgs?.[0]?.name ? `${fileUrl}uploads/services/large/${imgs[0].name}` : ""}
+                previewImage={imgs?.[0] ? (serviceImageUrl(imgs[0], "large") || "") : ""}
                 serviceType={service.type}
                 location={service.localisation}
               />

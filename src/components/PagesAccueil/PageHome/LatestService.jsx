@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useRef } from "react";
-import { fileUrl, httpGet } from "../../common/http";
+import { httpGet } from "../../common/http";
+import { coverImageUrl } from "../../common/cloudinaryUrl";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../../common/Language/LanguageContext";
 import "./LatestServices.css";
@@ -24,10 +25,9 @@ const PropertyCard = ({ service, index, isVisible }) => {
   const [imgLoaded, setImgLoaded] = useState(false);
   const [saved, setSaved] = useState(false);
 
-  const imgSrc = service.images?.[0]?.name
-    ? `${fileUrl}uploads/services/small/${service.images[0].name}`
-    : null;
-  const fallback = "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=800&q=80";
+  // Resolve the cover image from Cloudinary (public_id/secure_url) — falls
+  // back to legacy storage. Returns null when the service truly has no image.
+  const imgSrc = coverImageUrl(service, "small");
 
   const desc =
     service.short_description && service.short_description !== "NULL"
@@ -48,13 +48,29 @@ const PropertyCard = ({ service, index, isVisible }) => {
     >
       {/* Image */}
       <div className="ls2-card__img-wrap">
-        <img
-          src={imgSrc || fallback}
-          alt={service.title}
-          className={`ls2-card__img ${imgLoaded ? "ls2-card__img--loaded" : ""}`}
-          onLoad={() => setImgLoaded(true)}
-          onError={(e) => { e.target.src = fallback; setImgLoaded(true); }}
-        />
+        {imgSrc ? (
+          <img
+            src={imgSrc}
+            alt={service.title || "Image du bien"}
+            className={`ls2-card__img ${imgLoaded ? "ls2-card__img--loaded" : ""}`}
+            onLoad={() => setImgLoaded(true)}
+            onError={(e) => {
+              e.target.onerror = null;
+              e.target.style.visibility = "hidden";
+              setImgLoaded(true);
+            }}
+            loading="lazy"
+            decoding="async"
+          />
+        ) : (
+          <div className="ls2-card__img ls2-card__img--placeholder">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <path d="M21 15l-5-5L5 21" />
+            </svg>
+          </div>
+        )}
 
         {/* Overlay gradient */}
         <div className="ls2-card__overlay" />

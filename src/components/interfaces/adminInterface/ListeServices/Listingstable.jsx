@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback, useMemo } from "react";
 import { useOutletContext } from "react-router-dom";
-import { fileUrl, httpGet, httpDelete } from "../../../common/http";
+import { httpGet, httpDelete } from "../../../common/http";
+import { coverImageUrl } from "../../../common/cloudinaryUrl";
 import { Link } from "react-router-dom";
 import { toast } from "@toast";
 import {
@@ -789,17 +790,27 @@ const ListingsTable = () => {
                         {/* Propriété */}
                         <td style={S.td}>
                           <div style={S.propCell}>
-                            {service.images?.[0]?.name ? (
-                              <img
-                                src={`${fileUrl}uploads/services/small/${service.images[0].name}`}
-                                alt={service.title}
-                                style={S.thumb}
-                              />
-                            ) : (
-                              <div style={S.thumbPlaceholder}>
-                                <Home size={17} />
-                              </div>
-                            )}
+                            {(() => {
+                              const url = coverImageUrl(service, "thumb");
+                              return url
+                                ? (
+                                  <img
+                                    src={url}
+                                    alt={service.title || "Image du service"}
+                                    style={S.thumb}
+                                    loading="lazy"
+                                    onError={(e) => {
+                                      e.target.onerror = null;
+                                      e.target.style.visibility = "hidden";
+                                    }}
+                                  />
+                                )
+                                : (
+                                  <div style={S.thumbPlaceholder}>
+                                    <Home size={17} />
+                                  </div>
+                                );
+                            })()}
                             <span style={S.propTitle}>
                               {service.title || "—"}
                             </span>

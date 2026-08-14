@@ -5,14 +5,6 @@ import { Navigate } from "react-router-dom";
 const RequireAuth = ({ children, role }) => {
     const { user, loading } = useContext(Authcontext);
 
-    console.log("==========================================");
-    console.log("🔒 RequireAuth Check");
-    console.log("Loading:", loading);
-    console.log("User object:", user);
-    console.log("Required role:", role);
-    console.log("User role:", user?.role);
-    console.log("==========================================");
-
     if (loading) {
         return (
             <div style={{
@@ -42,31 +34,25 @@ const RequireAuth = ({ children, role }) => {
         );
     }
 
-    // Si pas connecté, rediriger vers la page de connexion
     if (!user) {
-        console.log("❌ NO USER - Redirecting to /auth/signin");
         return <Navigate to="/auth/signin" replace />;
     }
 
-    // Si un rôle est requis et que l'utilisateur n'a pas ce rôle
-    if (role && user.role !== role) {
-        console.log(`❌ WRONG ROLE - Need "${role}", got "${user.role}"`);
-        
-        // Rediriger vers la page d'accueil appropriée selon le rôle
+    const userRole = typeof user.role === "string"
+        ? user.role
+        : user.role?.value ?? user.role;
+
+    if (role && userRole !== role) {
         const roleRedirects = {
             admin: "/admin/adminhomepage",
             client: "/client/clienthomepage",
             partner: "/partner/partnerhomepage",
         };
-        
-        const redirectPath = roleRedirects[user.role] || "/";
-        console.log(`🔄 Redirecting to: ${redirectPath}`);
-        
+
+        const redirectPath = roleRedirects[userRole] || "/";
         return <Navigate to={redirectPath} replace />;
     }
 
-    // Tout est OK, afficher le contenu protégé
-    console.log("✅ AUTH SUCCESS - Rendering protected content");
     return children;
 };
 

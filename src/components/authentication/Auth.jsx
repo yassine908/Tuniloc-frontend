@@ -72,17 +72,23 @@ export const AuthProvider = ({ children }) => {
               // Erreur réseau - garder la session locale (pour mode hors-ligne)
               console.warn("Impossible de valider le token (erreur réseau) - session locale conservée");
               setUser(parsedUser);
-            } else if (validatedUser) {
-              // Token valide - mettre à jour les infos utilisateur avec les données fraîches
+            } else if (validatedUser?.data) {
+              const freshUser = validatedUser.data;
               const updatedUser = {
                 ...parsedUser,
-                ...validatedUser,
-                token: parsedUser.token, // Garder le token original
-                expires_at: parsedUser.expires_at // Garder la date d'expiration
+                id: freshUser.id ?? parsedUser.id,
+                name: freshUser.name ?? parsedUser.name,
+                email: freshUser.email ?? parsedUser.email,
+                role: freshUser.role ?? parsedUser.role,
+                avatar: freshUser.avatar ?? parsedUser.avatar,
+                profileImage: freshUser.profileImage ?? parsedUser.profileImage,
+                profileImageUrl: freshUser.profileImageUrl ?? parsedUser.profileImageUrl,
+                token: parsedUser.token,
+                expires_at: parsedUser.expires_at,
               };
               localStorage.setItem("userInfo", JSON.stringify(updatedUser));
               setUser(updatedUser);
-            } else {
+            } else if (validatedUser && !validatedUser.networkError) {
               // Cas inattendu - nettoyer par sécurité
               localStorage.removeItem("userInfo");
               setUser(null);

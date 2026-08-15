@@ -68,6 +68,12 @@ describe("BookingForm — intégration", () => {
   it("ouvre le ticket de confirmation puis l'écran de succès (utilisateur connecté)", async () => {
     const user = userEvent.setup();
     renderForm(availableService, { token: "valid-token", role: "client", id: 7, name: "Test", email: "t@e.com" });
+    
+    // Attendre que l'auth soit hydratée et que le bloc user apparaisse
+    await waitFor(() => {
+      expect(screen.getByText("Test")).toBeInTheDocument();
+    });
+    
     await user.click(screen.getByRole("button", { name: /Réserver maintenant/i }));
     const confirmBtn = await screen.findByText("Confirmer");
     await user.click(confirmBtn);

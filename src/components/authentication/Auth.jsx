@@ -1,14 +1,14 @@
 import { createContext, useState, useEffect } from "react";
 import { httpGet } from "../common/http";
 
-// eslint-disable-next-line react-refresh/only-export-components -- Context file: exports the context object alongside its Provider.
+// eslint-disable-next-line react-refresh/only-export-components
 export const Authcontext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true); // 🔑 État de chargement
+  const [loading, setLoading] = useState(true);
+  const [isReady, setIsReady] = useState(false);
 
-  // Valider le token avec le backend
   const validateToken = async (token) => {
     try {
       const response = await httpGet("user", {
@@ -16,25 +16,21 @@ export const AuthProvider = ({ children }) => {
       });
 
       if (response.status === 401 || response.status === 403) {
-        // Token explicitement rejeté par le backend
         return { invalid: true };
       }
 
       if (!response.ok) {
-        // Autre erreur (500, etc.) - ne pas invalider la session
         return { networkError: true };
       }
 
       const data = await response.json();
-      return data; // Retourne les données utilisateur du backend
+      return data;
     } catch (error) {
-      // Erreur réseau - ne pas invalider la session
       console.error("Erreur validation token (réseau):", error);
       return { networkError: true };
     }
   };
 
-  // Charger et valider les infos utilisateur depuis localStorage au montage
   useEffect(() => {
     const initAuth = async () => {
       try {
@@ -43,52 +39,50 @@ export const AuthProvider = ({ children }) => {
         if (storedUser) {
           const parsedUser = JSON.parse(storedUser);
 
-          // Vérifier si le token existe
           if (parsedUser?.token) {
-            // Vérifier d'abord l'expiration côté frontend
             if (parsedUser?.expires_at) {
               const expirationDate = new Date(parsedUser.expires_at);
-              const now = Date.now();
-
-              if (now > expirationDate.getTime()) {
-                // Token expiré - nettoyer la session
+              if (Date.now() > expirationDate.getTime()) {
                 console.warn("Token expiré - déconnexion automatique");
                 localStorage.removeItem("userInfo");
                 setUser(null);
                 setLoading(false);
+                setIsReady(true);
                 return;
               }
             }
 
-            // Valider le token avec le backend
             const validatedUser = await validateToken(parsedUser.token);
 
             if (validatedUser?.invalid) {
-              // Token explicitement rejeté - nettoyer la session
               console.warn("Session expirée ou invalide - déconnexion automatique");
               localStorage.removeItem("userInfo");
               setUser(null);
             } else if (validatedUser?.networkError) {
-              // Erreur réseau - garder la session locale (pour mode hors-ligne)
               console.warn("Impossible de valider le token (erreur réseau) - session locale conservée");
               setUser(parsedUser);
-            } else if (validatedUser) {
-              // Token valide - mettre à jour les infos utilisateur avec les données fraîches
+            } else if (validatedUser?.data) {
+              const freshUser = validatedUser.data;
               const updatedUser = {
                 ...parsedUser,
-                ...validatedUser,
-                token: parsedUser.token, // Garder le token original
-                expires_at: parsedUser.expires_at // Garder la date d'expiration
+                id: freshUser.id ?? parsedUser.id,
+                name: freshUser.name ?? parsedUser.name,
+                email: freshUser.email ?? parsedUser.email,
+                role: freshUser.role ?? parsedUser.role,
+                avatar: freshUser.avatar ?? parsedUser.avatar,
+                profileImage: freshUser.profileImage ?? parsedUser.profileImage,
+                profileImageUrl: freshUser.profileImageUrl ?? parsedUser.profileImageUrl,
+                token: parsedUser.token,
+                expires_at: parsedUser.expires_at,
               };
               localStorage.setItem("userInfo", JSON.stringify(updatedUser));
               setUser(updatedUser);
             } else {
-              // Cas inattendu - nettoyer par sécurité
-              localStorage.removeItem("userInfo");
-              setUser(null);
+              // ⬅️ CORRECTION : réponse inattendue/vide → on garde la session locale
+              console.warn("Réponse validation inattendue - session locale conservée");
+              setUser(parsedUser);
             }
           } else {
-            // Pas de token - nettoyer
             localStorage.removeItem("userInfo");
             setUser(null);
           }
@@ -97,10 +91,11 @@ export const AuthProvider = ({ children }) => {
         }
       } catch (error) {
         console.error("Erreur initialisation auth:", error);
-        localStorage.removeItem("userInfo"); // Nettoyer si corrompu
+        localStorage.removeItem("userInfo");
         setUser(null);
       } finally {
-        setLoading(false); // Toujours mettre loading à false
+        setLoading(false);
+        setIsReady(true);
       }
     };
 
@@ -118,7 +113,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <Authcontext.Provider value={{ user, login, logout, loading }}>
+    <Authcontext.Provider value={{ user, login, logout, loading, isReady }}>
       {children}
     </Authcontext.Provider>
   );

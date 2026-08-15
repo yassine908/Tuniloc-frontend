@@ -30,23 +30,23 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">90% </span>
+                <span class="strong">75% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>9/10</span>
+                <span class='fraction'>21/28</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>1/1</span>
+                <span class='fraction'>2/2</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>22/22</span>
+                <span class='fraction'>19/19</span>
             </div>
         
             
@@ -140,15 +140,32 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">8x</span>
 <span class="cline-any cline-yes">8x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">8x</span>
 <span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">8x</span>
-<span class="cline-any cline-yes">8x</span>
-<span class="cline-any cline-yes">8x</span>
-<span class="cline-any cline-yes">8x</span>
-<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">8x</span>
 <span class="cline-any cline-yes">4x</span>
@@ -179,104 +196,87 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">2x</span>
-<span class="cline-any cline-yes">2x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">8x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import React, { useContext } from "react";
-import { Authcontext } from "../authentication/Auth";
-import { Navigate } from "react-router-dom";
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import React, { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../authentication/useAuth";
+&nbsp;
+const ROLE_HOME = {
+  admin: "/admin/adminhomepage",
+  client: "/client/clienthomepage",
+  partner: "/partner/partnerhomepage",
+};
 &nbsp;
 const RequireAuth = ({ children, role }) =&gt; {
-    const { user, loading } = useContext(Authcontext);
+  const { user, loading, isReady } = useAuth();
+  const navigate = useNavigate();
 &nbsp;
-    console.log("==========================================");
-    console.log("🔒 RequireAuth Check");
-    console.log("Loading:", loading);
-    console.log("User object:", user);
-    console.log("Required role:", role);
-    console.log("User role:", user?.role);
-    console.log("==========================================");
+  useEffect(() =&gt; {
+    if (!isReady) return;
 &nbsp;
-    if (loading) {
-        return (
-            &lt;div style={{
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                minHeight: "100vh",
-                flexDirection: "column",
-                gap: "1rem"
-            }}&gt;
-                &lt;div style={{
-                    width: "50px",
-                    height: "50px",
-                    border: "5px solid #f3f3f3",
-                    borderTop: "5px solid #667eea",
-                    borderRadius: "50%",
-                    animation: "spin 1s linear infinite"
-                }}&gt;&lt;/div&gt;
-                &lt;p style={{ color: "#666", fontSize: "1.1rem" }}&gt;Chargement...&lt;/p&gt;
-                &lt;style&gt;{`
-                    @keyframes spin {
-                        0% { transform: rotate(0deg); }
-                        100% { transform: rotate(360deg); }
-                    }
-                `}&lt;/style&gt;
-            &lt;/div&gt;
-        );
-    }
-&nbsp;
-    // Si pas connecté, rediriger vers la page de connexion
     if (!user) {
-        console.log("❌ NO USER - Redirecting to /auth/signin");
-        return &lt;Navigate to="/auth/signin" replace /&gt;;
+      navigate("/auth/signin", { replace: true });
+      return;
     }
 &nbsp;
-    // Si un rôle est requis et que l'utilisateur n'a pas ce rôle
-    if (role &amp;&amp; user.role !== role) {
-        console.log(`❌ WRONG ROLE - Need "${role}", got "${user.role}"`);
-        
-        // Rediriger vers la page d'accueil appropriée selon le rôle
-        const roleRedirects = {
-            admin: "/admin/adminhomepage",
-            client: "/client/clienthomepage",
-            partner: "/partner/partnerhomepage",
-        };
-        
-        const redirectPath = roleRedirects[user.role] || <span class="branch-1 cbranch-no" title="branch not covered" >"/";</span>
-        console.log(`🔄 Redirecting to: ${redirectPath}`);
-        
-        return &lt;Navigate to={redirectPath} replace /&gt;;
-    }
+    const userRole = typeof user.role === "string"
+      ? user.role
+      : <span class="branch-1 cbranch-no" title="branch not covered" >user.role?.value ?? user.role;</span>
 &nbsp;
-    // Tout est OK, afficher le contenu protégé
-    console.log("✅ AUTH SUCCESS - Rendering protected content");
-    return children;
+    if (role &amp;&amp; userRole !== role) {
+      const redirectPath = ROLE_HOME[userRole] || <span class="branch-1 cbranch-no" title="branch not covered" >"/";</span>
+      navigate(redirectPath, { replace: true });
+    }
+  }, [isReady, user, role, navigate]);
+&nbsp;
+  if (!isReady || loading) {
+    return (
+      &lt;div style={{
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        minHeight: "100vh",
+        flexDirection: "column",
+        gap: "1rem"
+      }}&gt;
+        &lt;div style={{
+          width: "50px",
+          height: "50px",
+          border: "5px solid #f3f3f3",
+          borderTop: "5px solid #667eea",
+          borderRadius: "50%",
+          animation: "spin 1s linear infinite"
+        }}&gt;&lt;/div&gt;
+        &lt;p style={{ color: "#666", fontSize: "1.1rem" }}&gt;Chargement...&lt;/p&gt;
+        &lt;style&gt;{`
+          @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+          }
+        `}&lt;/style&gt;
+      &lt;/div&gt;
+    );
+  }
+&nbsp;
+  if (!user) return null;
+&nbsp;
+  const userRole = typeof user.role === "string"
+    ? user.role
+    : <span class="branch-1 cbranch-no" title="branch not covered" >user.role?.value ?? user.role;</span>
+&nbsp;
+  if (role &amp;&amp; userRole !== role) return null;
+&nbsp;
+  return children;
 };
 &nbsp;
 export default RequireAuth;</pre></td></tr></table></pre>
@@ -286,7 +286,7 @@ export default RequireAuth;</pre></td></tr></table></pre>
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-06-28T19:54:00.276Z
+                at 2026-08-15T00:22:55.330Z
             </div>
         <script src="../prettify.js"></script>
         <script>

@@ -1,15 +1,13 @@
-import { createContext, useState, useEffect, useContext } from "react";
+import { createContext, useState, useEffect } from "react";
 import { httpGet } from "../common/http";
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const Authcontext = createContext(null);
 
-export const useAuth = () => useContext(Authcontext);
-
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [isReady, setIsReady] = useState(false); // ← nouveau flag
+  const [isReady, setIsReady] = useState(false);
 
   const validateToken = async (token) => {
     try {
@@ -79,9 +77,10 @@ export const AuthProvider = ({ children }) => {
               };
               localStorage.setItem("userInfo", JSON.stringify(updatedUser));
               setUser(updatedUser);
-            } else if (validatedUser && !validatedUser.networkError) {
-              localStorage.removeItem("userInfo");
-              setUser(null);
+            } else {
+              // ⬅️ CORRECTION : réponse inattendue/vide → on garde la session locale
+              console.warn("Réponse validation inattendue - session locale conservée");
+              setUser(parsedUser);
             }
           } else {
             localStorage.removeItem("userInfo");
@@ -96,7 +95,7 @@ export const AuthProvider = ({ children }) => {
         setUser(null);
       } finally {
         setLoading(false);
-        setIsReady(true); // ← init terminée, même en cas d'erreur
+        setIsReady(true);
       }
     };
 

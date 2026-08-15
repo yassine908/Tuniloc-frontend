@@ -1,6 +1,6 @@
-import React, { useState, useContext, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Authcontext } from '../authentication/Auth';
+import { useAuth } from '../authentication/useAuth';
 import { useReservations } from './useReservations';
 import { getMinStartDate } from './reservationHelpers';
 import { isAuthenticated as checkAuth, getUser } from '../common/http';
@@ -10,7 +10,7 @@ import ReservationSuccess from './ReservationSuccess';
 import './BookingForm.css';
 
 const BookingForm = ({ service }) => {
-  const { user } = useContext(Authcontext);
+  const { user } = useAuth();
   const { createReservation, loading } = useReservations();
 
   // ══════════════════════════════════════════════════════════════

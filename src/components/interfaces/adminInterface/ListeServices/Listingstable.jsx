@@ -1,16 +1,13 @@
 import React, { useEffect, useState, useCallback, useMemo } from "react";
 import { useOutletContext } from "react-router-dom";
-import { httpGet, httpDelete } from "../../../common/http";
+import { httpGet } from "../../../common/http";
 import { coverImageUrl } from "../../../common/cloudinaryUrl";
-import { Link } from "react-router-dom";
 import { toast } from "@toast";
 import {
   Home,
   MapPin,
   RefreshCw,
-  Edit2,
-  Trash2,
-  Plus,
+  Eye,
   Search,
   Calendar,
   User,
@@ -100,20 +97,34 @@ const S = {
     transition: "all .2s",
     fontFamily: "inherit",
   },
-  btnCreate: {
+  btnView: {
     display: "inline-flex",
     alignItems: "center",
-    gap: ".5rem",
-    padding: ".6rem 1.2rem",
-    background: "linear-gradient(135deg,#1a3fc4,#4f7dff)",
-    color: "#fff",
-    textDecoration: "none",
-    borderRadius: 12,
+    gap: ".35rem",
+    padding: ".42rem .85rem",
+    border: "1.5px solid #c7d2fe",
+    borderRadius: 10,
+    background: "#eef2ff",
+    color: "#1a3fc4",
+    fontSize: ".76rem",
     fontWeight: 700,
-    fontSize: ".82rem",
-    boxShadow: "0 4px 14px rgba(79,125,255,.30)",
-    transition: "all .2s",
+    cursor: "pointer",
+    textDecoration: "none",
+    transition: "all .18s",
+    fontFamily: "inherit",
     whiteSpace: "nowrap",
+  },
+  readOnlyBadge: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: ".4rem",
+    padding: ".4rem .9rem",
+    background: "#f1f5f9",
+    color: "#64748b",
+    border: "1.5px solid #e2e8f0",
+    borderRadius: 10,
+    fontSize: ".76rem",
+    fontWeight: 600,
   },
 
   /* Search banner */
@@ -556,22 +567,7 @@ const ListingsTable = () => {
     }
   }, []);
 
-  /* ── delete ── */
-  const deleteService = async (id) => {
-    if (!window.confirm("Êtes-vous sûr de vouloir supprimer cette annonce ?"))
-      return;
-    try {
-      const res = await httpDelete("services/" + id);
-      const result = await res.json();
-      if (result.status === true) {
-        const next = services.filter((s) => s.id !== id);
-        setServices(next);
-        toast.success("Annonce supprimée !");
-      } else toast.error("Erreur lors de la suppression.");
-    } catch {
-      toast.error("Erreur lors de la suppression.");
-    }
-  };
+  /* Admin = read-only, no delete */
 
   /* ── filter (dérivé pendant le render, pas de setState) ── */
   const filterServices = useCallback((query, list) => {
@@ -678,6 +674,9 @@ const ListingsTable = () => {
             </span>
           </div>
           <div style={S.headerRight}>
+            <span style={S.readOnlyBadge}>
+              <Eye size={13} /> Mode lecture seule
+            </span>
             <button
               className="btn-refresh-h"
               style={S.btnRefresh}
@@ -685,13 +684,6 @@ const ListingsTable = () => {
             >
               <RefreshCw size={14} /> Actualiser
             </button>
-            <Link
-              to="/admin/listings/create"
-              className="btn-create-h"
-              style={S.btnCreate}
-            >
-              <Plus size={15} /> Créer
-            </Link>
           </div>
         </div>
 
@@ -911,26 +903,11 @@ const ListingsTable = () => {
                           )}
                         </td>
 
-                        {/* Actions */}
+                        {/* Actions — Admin: lecture seule */}
                         <td style={{ ...S.td, textAlign: "right" }}>
-                          <div
-                            style={{ ...S.actions, justifyContent: "flex-end" }}
-                          >
-                            <Link
-                              to={`/admin/listings/edit/${service.id}`}
-                              className="btn-edit-h"
-                              style={S.btnEdit}
-                            >
-                              <Edit2 size={12} /> Modifier
-                            </Link>
-                            <button
-                              className="btn-del-h"
-                              style={S.btnDel}
-                              onClick={() => deleteService(service.id)}
-                            >
-                              <Trash2 size={12} /> Supprimer
-                            </button>
-                          </div>
+                          <span style={S.readOnlyBadge}>
+                            <Eye size={12} /> Lecture seule
+                          </span>
                         </td>
                       </tr>
                     );
@@ -950,24 +927,11 @@ const ListingsTable = () => {
             <h3
               style={{ fontWeight: 800, color: "#0d1b6e", margin: "0 0 .5rem" }}
             >
-              Aucune annonce pour le moment
+              Aucun logement pour le moment
             </h3>
-            <p
-              style={{
-                color: "#7b8ab8",
-                fontSize: ".875rem",
-                margin: "0 0 1.25rem",
-              }}
-            >
-              Commencez par créer votre première annonce.
+            <p style={{ color: "#7b8ab8", fontSize: ".875rem", margin: 0 }}>
+              Les logements créés par les partenaires apparaîtront ici.
             </p>
-            <Link
-              to="/admin/listings/create"
-              className="btn-create-h"
-              style={S.btnCreate}
-            >
-              <Plus size={15} /> Créer une annonce
-            </Link>
           </div>
         )}
 

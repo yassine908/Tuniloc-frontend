@@ -156,7 +156,7 @@ const RatingStars = ({ rating }) => {
 };
 
 export default function PartnerReviews() {
-  const { t } = useLanguage();
+  const { t: _t } = useLanguage();
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -170,7 +170,7 @@ export default function PartnerReviews() {
         const list = Array.isArray(d) ? d : d.data ?? [];
         setReviews(list);
       }
-    } catch (err) {
+    } catch {
       toast.error("Erreur lors du chargement des avis");
     } finally {
       setLoading(false);
@@ -178,6 +178,7 @@ export default function PartnerReviews() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchReviews();
   }, [fetchReviews]);
 

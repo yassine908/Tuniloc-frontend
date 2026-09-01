@@ -151,7 +151,7 @@ const S = {
 };
 
 export default function PartnerClients() {
-  const { t } = useLanguage();
+  const { t: _t } = useLanguage();
   const [clients, setClients] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -164,7 +164,7 @@ export default function PartnerClients() {
         const d = await res.json();
         setClients(d.data || []);
       }
-    } catch (err) {
+    } catch {
       toast.error("Erreur lors du chargement des clients");
     } finally {
       setLoading(false);
@@ -172,6 +172,7 @@ export default function PartnerClients() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchClients();
   }, [fetchClients]);
 

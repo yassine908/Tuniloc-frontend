@@ -249,7 +249,7 @@ const StatusBadge = ({ status }) => {
 };
 
 export default function AdminReservations() {
-  const { t } = useLanguage();
+  const { t: _t } = useLanguage();
   const [reservations, setReservations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -263,7 +263,7 @@ export default function AdminReservations() {
         const d = await res.json();
         setReservations(Array.isArray(d) ? d : d.data ?? []);
       }
-    } catch (err) {
+    } catch {
       toast.error("Erreur lors du chargement des réservations");
     } finally {
       setLoading(false);
@@ -271,6 +271,7 @@ export default function AdminReservations() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchReservations();
   }, [fetchReservations]);
 

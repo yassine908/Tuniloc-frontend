@@ -15,6 +15,7 @@ import {
   Mail,
   Star,
   MessageCircle,
+  Calendar,
 } from "lucide-react";
 import { useLanguage } from "../../../common/Language/LanguageContext";
 import { getInitials, readStoredUser, resolveAvatarUrl } from "../../../common/Avatar/profileUtils";
@@ -40,13 +41,13 @@ const AdminSidebar = ({ currentPath }) => {
       icon: LayoutDashboard,
       path: "/admin/adminhomepage",
     },
+    { id: "listings", label: t("Logements", "Listings", "العقارات"), icon: Home, path: "/admin/listings" },
     {
-      id: "schedules",
-      label: t("Planning", "Schedules", "الجداول"),
-      icon: Activity,
-      path: "/admin/schedules",
+      id: "reservations",
+      label: t("Réservations", "Reservations", "الحجوزات"),
+      icon: Calendar,
+      path: "/admin/reservations",
     },
-    { id: "listings", label: t("Annonces", "Listings", "الاعلانات"), icon: Home, path: "/admin/listings" },
     {
       id: "amenities",
       label: t("Équipements", "Amenities", "المرافق"),
@@ -59,7 +60,6 @@ const AdminSidebar = ({ currentPath }) => {
       icon: MessageCircle,
       path: "/admin/reviews",
     },
-  
     { id: "clients", label: t("Clients", "Clients", "العملاء"), icon: Users, path: "/admin/clients" },
     {
       id: "partners",

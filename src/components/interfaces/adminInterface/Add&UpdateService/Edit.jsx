@@ -694,7 +694,7 @@ const Edit = ({ placeholder }) => {
                   <label className="upload-zone" style={{ marginTop: mainImage ? "1rem" : 0 }}>
                     <RefreshCw />
                     <span>{mainImage ? "Changer l'image" : "Ajouter une image"}</span>
-                    <input type="file" accept="image/jpeg,image/png,image/jpg,image/gif" onChange={handleMainImage} />
+                    <input type="file" accept="image/jpeg,image/png,image/jpg" onChange={handleMainImage} />
                   </label>
                 )}
               </div>
@@ -760,7 +760,7 @@ const Edit = ({ placeholder }) => {
                     <span>{isUploading ? "..." : "Ajouter"}</span>
                     <input
                       type="file"
-                      accept="image/jpeg,image/png,image/jpg,image/gif"
+                      accept="image/jpeg,image/png,image/jpg"
                       multiple
                       onChange={handleFiles}
                       disabled={isUploading}

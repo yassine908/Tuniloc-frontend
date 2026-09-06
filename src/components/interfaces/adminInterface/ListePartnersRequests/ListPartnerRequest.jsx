@@ -12,6 +12,9 @@ import {
   Search,
   Inbox,
   X,
+  Eye,
+  Download,
+  ExternalLink,
 } from "lucide-react";
 import "./ListePartnerRequest.scss";
 import { httpGet, httpPost, httpDelete } from "../../../common/http";
@@ -57,6 +60,52 @@ const ListePartnerRequest = () => {
   const [selectedRequest, setSelectedRequest] = useState(null);
   const [rejectionReason, setRejectionReason] = useState("");
   const [revokeReason, setRevokeReason] = useState("");
+  const [previewDoc, setPreviewDoc] = useState(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
+
+  const openPreview = async (requestId, doc, user) => {
+    const displayName = doc.original_name || doc.file_name || "document";
+    setPreviewDoc({
+      requestId,
+      docId: doc.id,
+      docType: doc.type,
+      typeLabel: doc.type_label || (doc.type === "cin" ? t("Photo CIN", "CIN photo", "صورة بطاقة الهوية") : doc.type === "contract" ? t("Contrat de propriete", "Property contract", "عقد الملكية") : t("Document", "Document", "مستند")),
+      fileName: displayName,
+      userName: user?.name || user?.email || "",
+      url: null,
+      isImage: false,
+      isPdf: false,
+    });
+    setPreviewLoading(true);
+    try {
+      const res = await httpGet(`admin/partner-requests/${requestId}/documents/${doc.id}/download`);
+      const data = await res.json();
+      if (!res.ok || !data.signed_url) {
+        throw new Error(data.message || t("Impossible d'afficher le document", "Unable to display document", "تعذر عرض المستند"));
+      }
+      const fname = data.file_name || displayName;
+      const isImg = data.is_image ?? /\.(jpe?g|png|webp|gif|bmp|svg)$/i.test(fname);
+      const isPdfDoc = data.is_pdf ?? /\.pdf$/i.test(fname);
+      setPreviewDoc((prev) => ({
+        ...prev,
+        url: data.signed_url,
+        fileName: fname,
+        isImage: isImg,
+        isPdf: isPdfDoc,
+      }));
+    } catch (err) {
+      console.error("Preview error:", err);
+      toast.error(err.message || t("Erreur lors de l'ouverture du document", "Error opening document", "حدث خطأ أثناء فتح المستند"));
+      setPreviewDoc(null);
+    } finally {
+      setPreviewLoading(false);
+    }
+  };
+
+  const closePreview = () => {
+    setPreviewDoc(null);
+    setPreviewLoading(false);
+  };
 
   /* ── Filtre dérivé via useMemo ── */
   const filteredRequests = useMemo(() => {
@@ -345,15 +394,19 @@ const ListePartnerRequest = () => {
         );
         return;
       }
-      const blob = await response.blob();
-      const downloadUrl = window.URL.createObjectURL(blob);
+      const payload = await response.json();
+      if (!payload.signed_url) {
+        throw new Error("URL sécurisée du document indisponible");
+      }
+      const downloadUrl = payload.signed_url;
       const link = document.createElement("a");
       link.href = downloadUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
       link.download = fileName;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      window.URL.revokeObjectURL(downloadUrl);
       toast.success(
         t(
           "Telechargement reussi !",
@@ -571,26 +624,50 @@ const ListePartnerRequest = () => {
                     <td className="td-documents">
                       {request.documents && request.documents.length > 0 ? (
                         <div className="documents-list">
-                          {request.documents.map((doc) => (
-                            <button
-                              key={doc.id}
-                              className="btn-download"
-                              onClick={() =>
-                                downloadDocument(
-                                  request.id,
-                                  doc.id,
-                                  doc.file_name,
-                                )
-                              }
-                              title={`${t("Telecharger", "Download", "تنزيل")}: ${doc.file_name}`}
-                            >
-                              <FileText size={13} />
-                              <span className="doc-name">
-                                {doc.file_name?.substring(0, 18)}
-                                {doc.file_name?.length > 18 ? "…" : ""}
-                              </span>
-                            </button>
-                          ))}
+                          {request.documents.map((doc) => {
+                            const displayName = doc.original_name || doc.file_name || "Document";
+                            const typeLabel = doc.type_label || (doc.type === "cin" ? "Photo CIN" : doc.type === "contract" ? "Contrat" : "Document");
+                            return (
+                              <div key={doc.id} className="doc-card-badge">
+                                <div className="doc-badge-info">
+                                  <span
+                                    className={`doc-type-pill doc-type--${doc.type || 'other'}`}
+                                    title={typeLabel}
+                                  >
+                                    {doc.type === "cin" ? "📇 CIN" : doc.type === "contract" ? "📄 Contrat" : "📎 Doc"}
+                                  </span>
+                                  <span className="doc-name-text" title={displayName}>
+                                    {displayName.length > 20 ? `${displayName.substring(0, 20)}…` : displayName}
+                                  </span>
+                                </div>
+                                <div className="doc-badge-actions">
+                                  <button
+                                    type="button"
+                                    className="btn-preview-doc"
+                                    onClick={() => openPreview(request.id, doc, request.user)}
+                                    title={t("Voir le document", "View document", "معاينة المستند")}
+                                  >
+                                    <Eye size={12} />
+                                    <span>{t("Voir", "View", "عرض")}</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="btn-download-doc"
+                                    onClick={() =>
+                                      downloadDocument(
+                                        request.id,
+                                        doc.id,
+                                        displayName,
+                                      )
+                                    }
+                                    title={`${t("Telecharger", "Download", "تنزيل")}: ${displayName}`}
+                                  >
+                                    <Download size={12} />
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
                         </div>
                       ) : (
                         <span className="no-documents">
@@ -887,6 +964,105 @@ const ListePartnerRequest = () => {
                   "تاكيد الإلغاء",
                 )}
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Modal de Prévisualisation des Documents ── */}
+      {previewDoc && (
+        <div className="modal-overlay preview-modal-overlay" onClick={closePreview}>
+          <div className="modal-content modal-content--preview" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header preview-header">
+              <div className="preview-header-info">
+                <h3>
+                  {previewDoc.typeLabel}
+                </h3>
+                <span className="preview-subtitle">
+                  {previewDoc.userName} • {previewDoc.fileName}
+                </span>
+              </div>
+              <button className="modal-close" onClick={closePreview}>
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="modal-body modal-body--preview">
+              {previewLoading && (
+                <div className="preview-loading-state">
+                  <div className="spinner"></div>
+                  <span>{t("Chargement du document...", "Loading document...", "جار تحميل المستند...")}</span>
+                </div>
+              )}
+
+              {!previewLoading && previewDoc.url && (
+                <div className="preview-viewport">
+                  {previewDoc.isImage ? (
+                    <div className="preview-image-container">
+                      <img
+                        src={previewDoc.url}
+                        alt={previewDoc.fileName}
+                        className="preview-image-element"
+                      />
+                    </div>
+                  ) : previewDoc.isPdf ? (
+                    <iframe
+                      src={previewDoc.url}
+                      className="preview-iframe-element"
+                      title={previewDoc.fileName}
+                    />
+                  ) : (
+                    <div className="preview-unsupported">
+                      <FileText size={48} className="preview-icon-generic" />
+                      <p>{previewDoc.fileName}</p>
+                      <span className="preview-note">
+                        {t(
+                          "Apercu direct non disponible pour ce type de fichier.",
+                          "Direct preview not available for this file type.",
+                          "المعاينة المباشرة غير متوفرة لهذا النوع من الملفات.",
+                        )}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="modal-footer preview-modal-footer">
+              <div className="preview-footer-left">
+                {previewDoc.url && (
+                  <a
+                    href={previewDoc.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-action-open"
+                  >
+                    <ExternalLink size={14} />
+                    <span>{t("Ouvrir dans un onglet", "Open in new tab", "فتح في تبويب")}</span>
+                  </a>
+                )}
+              </div>
+              <div className="preview-footer-right">
+                {previewDoc.url && (
+                  <button
+                    type="button"
+                    className="btn-action-download"
+                    onClick={() =>
+                      downloadDocument(
+                        previewDoc.requestId,
+                        previewDoc.docId,
+                        previewDoc.fileName,
+                      )
+                    }
+                  >
+                    <Download size={14} />
+                    <span>{t("Telecharger", "Download", "تنزيل")}</span>
+                  </button>
+                )}
+                <button type="button" className="btn-cancel" onClick={closePreview}>
+                  {t("Fermer", "Close", "إغلاق")}
+                </button>
+              </div>
             </div>
           </div>
         </div>

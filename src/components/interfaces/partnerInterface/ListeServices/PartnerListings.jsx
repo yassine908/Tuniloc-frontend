@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback, useMemo } from "react";
 import { useOutletContext } from "react-router-dom";
-import { fileUrl, httpGet, httpDelete } from "../../../common/http";
+import { httpGet, httpDelete } from "../../../common/http";
+import { coverImageUrl } from "../../../common/cloudinaryUrl";
 import { Link } from "react-router-dom";
 import { toast } from "@toast";
 import {
@@ -729,9 +730,9 @@ const PartnerListings = () => {
                       {/* Propriété */}
                       <td style={S.td}>
                         <div style={S.propCell}>
-                          {service.images?.[0]?.name ? (
+                          {coverImageUrl(service, "small") ? (
                             <img
-                              src={`${fileUrl}uploads/services/small/${service.images[0].name}`}
+                              src={coverImageUrl(service, "small")}
                               alt={service.title}
                               style={S.thumb}
                             />

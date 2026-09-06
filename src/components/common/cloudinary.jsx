@@ -1,4 +1,4 @@
-import { apiUrl, authHeaders, httpPost } from "./http";
+import { apiUrl, authHeaders } from "./http";
 
 /**
  * Cloudinary signed direct-upload helpers.
@@ -17,7 +17,7 @@ import { apiUrl, authHeaders, httpPost } from "./http";
 const MEDIA_TYPES = {
   service_photo: {
     label: "photo d'annonce",
-    accept: "image/jpeg,image/png,image/webp,image/heic",
+    accept: "image/jpeg,image/png,image/webp",
     maxSize: 10 * 1024 * 1024,
   },
   service_video: {
@@ -129,13 +129,36 @@ export const signedUpload = async (file, type, onProgress) => {
   const err = validateClientSide(file, type);
   if (err) throw new Error(err);
 
-  const signature = await fetchSignature(type);
-  const cloudinaryRes = await uploadToCloudinary(file, signature, onProgress);
-  const temp = await registerTempMedia(cloudinaryRes.public_id, type);
+  const formData = new FormData();
+  formData.append("file", file);
+  const response = await fetch(`${apiUrl}uploads/${type}`, {
+    method: "POST",
+    headers: { Accept: "application/json", ...(authHeaders().Authorization ? { Authorization: authHeaders().Authorization } : {}) },
+    body: formData,
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok || body.status === false) {
+    throw new Error(body.message || body.errors?.file?.[0] || "Échec de l'upload");
+  }
+  const uploadId = body.data.id;
+  onProgress?.(25);
+
+  let result = body.data;
+  for (let attempt = 0; attempt < 60; attempt += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    const statusResponse = await fetch(`${apiUrl}uploads/${uploadId}`, { headers: authHeaders() });
+    const statusBody = await statusResponse.json().catch(() => ({}));
+    result = statusBody.data || result;
+    if (result.scan_status === "rejected") throw new Error(result.error_message || "Fichier rejeté après vérification");
+    onProgress?.(Math.min(95, 25 + attempt));
+    if (result.scan_status === "clean") break;
+  }
+  if (result.scan_status !== "clean") throw new Error("La vérification du fichier a expiré");
+  onProgress?.(100);
 
   return {
-    public_id: cloudinaryRes.public_id,
-    secure_url: cloudinaryRes.secure_url,
-    tempId: temp.id,
+    public_id: result.public_id,
+    secure_url: result.secure_url,
+    tempId: result.temp_image_id,
   };
 };

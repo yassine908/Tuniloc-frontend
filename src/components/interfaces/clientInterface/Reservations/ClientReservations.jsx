@@ -4,7 +4,7 @@ import { toast } from "@toast";
 import { useReservations } from "../../../reservations/useReservations";
 import { STATUS_LABELS, formatDateDisplay } from "../../../reservations/reservationHelpers";
 import { Authcontext } from "../../../authentication/Auth";
-import { fileUrl } from "../../../common/http";
+import { serviceImageUrl } from "../../../common/cloudinaryUrl";
 import "./ClientReservations.css";
 
 // Traductions
@@ -115,9 +115,9 @@ const ClientReservations = () => {
     // Helper functions
     const getImageUrl = (reservation) => {
         if (reservation.service?.images?.length > 0) {
-            return `${fileUrl}uploads/services/large/${reservation.service.images[0].name}`;
+            return serviceImageUrl(reservation.service.images[0], "large");
         }
-        return null;
+        return serviceImageUrl(reservation.service?.image, "large");
     };
 
     const getInitial = (title) => {

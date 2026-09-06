@@ -755,7 +755,7 @@ const Create = ({ placeholder }) => {
                     <span>Ajouter une image</span>
                     <input
                       type="file"
-                      accept="image/jpeg,image/png,image/jpg,image/gif"
+                      accept="image/jpeg,image/png,image/jpg"
                       onChange={handleMainImage}
                     />
                   </label>
@@ -812,7 +812,7 @@ const Create = ({ placeholder }) => {
                       <span>{isUploading ? "..." : "Ajouter"}</span>
                       <input
                         type="file"
-                        accept="image/jpeg,image/png,image/jpg,image/gif"
+                        accept="image/jpeg,image/png,image/jpg"
                         multiple
                         onChange={handleFiles}
                         disabled={isUploading}

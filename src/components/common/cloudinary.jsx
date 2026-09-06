@@ -1,4 +1,4 @@
-import { apiUrl, authHeaders } from "./http";
+import { apiUrl, authHeaders, httpPost } from "./http";
 
 /**
  * Cloudinary signed direct-upload helpers.

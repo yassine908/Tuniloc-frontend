@@ -630,7 +630,10 @@ const ListePartnerRequest = () => {
                             return (
                               <div key={doc.id} className="doc-card-badge">
                                 <div className="doc-badge-info">
-                                  <span className={`doc-type-pill doc-type--${doc.type || 'other'}`}>
+                                  <span
+                                    className={`doc-type-pill doc-type--${doc.type || 'other'}`}
+                                    title={typeLabel}
+                                  >
                                     {doc.type === "cin" ? "📇 CIN" : doc.type === "contract" ? "📄 Contrat" : "📎 Doc"}
                                   </span>
                                   <span className="doc-name-text" title={displayName}>

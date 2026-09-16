@@ -2,10 +2,10 @@ import React, { useRef, useState, useEffect, useContext } from "react";
 import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { Authcontext } from "../../../authentication/Auth";
 import LanguageDropdown from "../../../common/Language/LanguageDropdown";
-import { useTheme } from "../../../common/DarkMode/ThemeContext";
 import { useLanguage } from "../../../common/Language/LanguageContext";
 import { getInitials, readStoredUser, resolveAvatarUrl } from "../../../common/Avatar/profileUtils";
 import NotificationBell from "../../../common/notifications/NotificationBell";
+import logo from "../../../../assets/logo.png";
 import "./ClientNavbar.css";
 
 const SearchBar = ({ mobile, t, searchQuery, handleSearchChange, navigate }) => (
@@ -24,11 +24,8 @@ const SearchBar = ({ mobile, t, searchQuery, handleSearchChange, navigate }) => 
   </div>
 );
 
-const ClientNavbar = ({ darkMode, toggleDarkMode }) => {
-  const theme = useTheme();
+const ClientNavbar = () => {
   const { t } = useLanguage();
-  const isDarkMode = typeof darkMode === "boolean" ? darkMode : theme.darkMode;
-  const handleToggleDarkMode = typeof toggleDarkMode === "function" ? toggleDarkMode : theme.toggleDarkMode;
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -93,8 +90,7 @@ const ClientNavbar = ({ darkMode, toggleDarkMode }) => {
 
           {/* Logo */}
           <div className="tl-navbar__logo" onClick={() => navigate("/client/clienthomepage")}>
-            <div className="tl-logo-icon">T</div>
-            <span className="tl-logo-text">TuniLoc</span>
+            <img src={logo} alt="TuniLoc" className="tl-logo-img" />
           </div>
 
           {/* Barre de recherche desktop */}
@@ -104,7 +100,7 @@ const ClientNavbar = ({ darkMode, toggleDarkMode }) => {
 
           {/* Actions droite */}
           <div className="tl-navbar__actions">
-            <LanguageDropdown onDark className="dashboard-lang-dropdown" />
+            <LanguageDropdown className="dashboard-lang-dropdown" />
 
             {/* Devenir Partenaire */}
             <button className="tl-btn-partner" onClick={() => navigate("/client/partner-request")}>
@@ -113,23 +109,6 @@ const ClientNavbar = ({ darkMode, toggleDarkMode }) => {
                 <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
               </svg>
               <span>{t("Devenir Partenaire", "Become a Partner", "كن شريكا")}</span>
-            </button>
-
-            {/* Dark mode */}
-            <button className="tl-icon-btn" onClick={handleToggleDarkMode} title={isDarkMode ? t("Mode clair", "Light mode", "الوضع الفاتح") : t("Mode sombre", "Dark mode", "الوضع الداكن") }>
-              {isDarkMode ? (
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="17" height="17">
-                  <circle cx="12" cy="12" r="5" />
-                  <line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" />
-                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-                  <line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" />
-                  <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-                </svg>
-              ) : (
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="17" height="17">
-                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                </svg>
-              )}
             </button>
 
             {/* Notifications */}
@@ -240,9 +219,6 @@ const ClientNavbar = ({ darkMode, toggleDarkMode }) => {
                 </button>
               ))}
               <div className="tl-mobile-menu__divider" />
-              <button className="tl-mobile-menu__item" onClick={handleToggleDarkMode}>
-                {isDarkMode ? t("☀️  Mode Clair", "☀️  Light Mode", "☀️  الوضع الفاتح") : t("🌙  Mode Sombre", "🌙  Dark Mode", "🌙  الوضع الداكن")}
-              </button>
               <div className="tl-mobile-menu__lang">
                 <LanguageDropdown className="dashboard-lang-dropdown" />
               </div>

@@ -6,17 +6,16 @@ import {
 import { useNavigate, useLocation } from "react-router-dom";
 import { Authcontext } from "../../../authentication/Auth";
 import LanguageDropdown from "../../../common/Language/LanguageDropdown";
-import { useTheme } from "../../../common/DarkMode/ThemeContext";
 import { useLanguage } from "../../../common/Language/LanguageContext";
 import { getInitials, resolveAvatarUrl } from "../../../common/Avatar/profileUtils";
 import NotificationBell from "../../../common/notifications/NotificationBell";
+import logo from "../../../../assets/logo.png";
 import "./PartnerNavbar.css";
 
 const PartnerNavbar = () => {
   const navigate   = useNavigate();
   const location   = useLocation();
   const { user, logout } = useContext(Authcontext);
-  const { darkMode, toggleDarkMode } = useTheme();
   const { t } = useLanguage();
   const [profileOpen, setProfileOpen] = useState(false);
   const [mobileOpen, setMobileOpen]   = useState(false);
@@ -54,15 +53,8 @@ const PartnerNavbar = () => {
 
           {/* ── Logo ── */}
           <div className="tl-navbar__logo pn-logo" onClick={() => navigate("/partner/partnerhomepage")}>
-            <div className="pn-logo-icon">
-              {/* Handshake SVG icon */}
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M9 11l3 3L22 4"/>
-                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
-              </svg>
-            </div>
+            <img src={logo} alt="TuniLoc" className="tl-logo-img" />
             <div className="pn-logo-text-wrap">
-              <span className="pn-logo-title">TuniLoc</span>
               <span className="pn-partner-chip">{t("Partenaire", "Partner", "شريك")}</span>
             </div>
           </div>
@@ -72,25 +64,7 @@ const PartnerNavbar = () => {
 
           {/* ── Actions droite ── */}
           <div className="tl-navbar__actions">
-            <LanguageDropdown onDark className="dashboard-lang-dropdown" />
-
-            {/* Dark mode toggle */}
-            <button className="tl-icon-btn" onClick={toggleDarkMode}
-              title={darkMode ? t("Mode clair", "Light mode", "الوضع الفاتح") : t("Mode sombre", "Dark mode", "الوضع الداكن")}>
-              {darkMode ? (
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="16" height="16">
-                  <circle cx="12" cy="12" r="5"/>
-                  <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
-                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-                  <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
-                  <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-                </svg>
-              ) : (
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="16" height="16">
-                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-                </svg>
-              )}
-            </button>
+            <LanguageDropdown className="dashboard-lang-dropdown" />
 
             {/* Add property CTA */}
             <button className="pn-cta-btn" onClick={() => navigate("/partner/listings/create")}>
@@ -186,10 +160,6 @@ const PartnerNavbar = () => {
                 );
               })}
               <div className="tl-mobile-menu__divider" />
-              <button className="tl-mobile-menu__item" onClick={toggleDarkMode}>
-                <span style={{ fontSize: 17 }}>{darkMode ? "☀️" : "🌙"}</span>
-                <span>{darkMode ? t("Mode clair", "Light mode", "الوضع الفاتح") : t("Mode sombre", "Dark mode", "الوضع الداكن")}</span>
-              </button>
               <div className="tl-mobile-menu__lang">
                 <LanguageDropdown className="dashboard-lang-dropdown" />
               </div>

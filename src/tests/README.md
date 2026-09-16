@@ -49,7 +49,7 @@ vitest.config.js
   données cohérentes avec le contrat API (`factories.js`). N'importe pas des routes/props inventées.
 - **MSW** : handlers centralisés dans `mocks/handlers.js`. Pour des données tests, assigner
   `globalThis.__TEST_SERVICES__` / `globalThis.__TEST_REVIEWS__` avant le rendu.
-- **Providers** : tout composant utilisant `@toast`, `useAuth`, `useLanguage` ou `useTheme` est monté
+- **Providers** : tout composant utilisant `@toast`, `useAuth` ou `useLanguage` est monté
   via `renderWithProviders` / `AllProviders` (MemoryRouter inclus).
 - **Isolation** : `localStorage` est nettoyé avant chaque test ; la mini-DB MSW (`resetDb`) aussi.
 

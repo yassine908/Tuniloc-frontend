@@ -4,26 +4,23 @@ import React from "react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import RequireAuth from "../../components/common/RequireAuth";
 import { AuthProvider } from "../../components/authentication/Auth";
-import { ThemeProvider } from "../../components/common/DarkMode/ThemeContext";
 import { LanguageProvider } from "../../components/common/Language/LanguageContext";
 import { seedUser } from "../testUtils";
 
 function mountWithAuth(ui, initialEntries = ["/protected"]) {
   return render(
     <AuthProvider>
-      <ThemeProvider>
-        <LanguageProvider>
-          <MemoryRouter initialEntries={initialEntries}>
-            <Routes>
-              <Route path="/protected" element={ui} />
-              <Route path="/auth/signin" element={<div data-testid="signin-page">signin</div>} />
-              <Route path="/admin/adminhomepage" element={<div>admin-home</div>} />
-              <Route path="/client/clienthomepage" element={<div>client-home</div>} />
-              <Route path="/partner/partnerhomepage" element={<div>partner-home</div>} />
-            </Routes>
-          </MemoryRouter>
-        </LanguageProvider>
-      </ThemeProvider>
+      <LanguageProvider>
+        <MemoryRouter initialEntries={initialEntries}>
+          <Routes>
+            <Route path="/protected" element={ui} />
+            <Route path="/auth/signin" element={<div data-testid="signin-page">signin</div>} />
+            <Route path="/admin/adminhomepage" element={<div>admin-home</div>} />
+            <Route path="/client/clienthomepage" element={<div>client-home</div>} />
+            <Route path="/partner/partnerhomepage" element={<div>partner-home</div>} />
+          </Routes>
+        </MemoryRouter>
+      </LanguageProvider>
     </AuthProvider>
   );
 }

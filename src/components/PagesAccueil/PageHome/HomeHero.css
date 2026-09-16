@@ -1,0 +1,345 @@
+/* ============================================================
+   HOME HERO v3 — TuniLoc Premium Light
+   Palette : pétrole #0A3D62 / bleu méditerranéen #1A3A5A
+             cyan #82CCDD / turquoise #78C9BA
+             saumon #FAD4C0 / beige sable #F4E9D9
+   Scope  : hhr- (Home HeRo) — aucune classe globale
+   Fonts  : "Playfair Display" (display) / "DM Sans" (texte)
+
+   Composition : le contenu est superposé à l'illustration
+   (hero2.png, 1584×672) grâce à des calques absolus dont les
+   positions en % suivent les proportions réelles de l'image :
+     · badge + sous-titre + titre → ciel, au-dessus des toits
+     · barre de recherche         → hauteur des cheminées
+     · boutons CTA                → trottoir, entre les 2 maisons
+   Les tailles en cqw (container queries) suivent la largeur de
+   la scène : la composition reste identique à toute échelle.
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+/* ── Section ─────────────────────────────────────────────── */
+.hhr-section {
+  /* Brand tokens (local scope) */
+  --hhr-petrol:     #0A3D62;
+  --hhr-petrol-md:  #0E5080;
+  --hhr-petrol-dk:  #072B46;
+  --hhr-blue:       #1A3A5A;
+  --hhr-cyan:       #82CCDD;
+  --hhr-cyan-lt:    #D6EEF5;
+  --hhr-turquoise:  #78C9BA;
+  --hhr-turq-lt:    #DCF0EB;
+  --hhr-salmon:     #FAD4C0;
+  --hhr-sand:       #F4E9D9;
+  --hhr-ink:        #12303F;
+  --hhr-mid:        #55707F;
+
+  position: relative;
+  display: flex;
+  align-items: flex-end;      /* scène ancrée en bas de la section */
+  justify-content: center;
+  min-height: 100vh;          /* fill full viewport height */
+  min-height: 100dvh;         /* mobile viewport units fallback */
+  background: var(--hdp-color-navy); /* fond de secours sous la video */
+  overflow: hidden;
+  font-family: 'DM Sans', 'Segoe UI', sans-serif;
+}
+
+/* Touches décoratives supprimées */
+
+
+/* ── Scène : illustration + calques superposés ───────────── */
+.hhr-stage {
+  position: relative;
+  z-index: 1;
+  width: min(1500px, 100%);
+  aspect-ratio: 1584 / 672;   /* proportions réelles de hero2.png */
+  container-type: inline-size; /* 1 cqw = 1 % de la largeur de la scène */
+}
+
+.hhr-illustration {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  line-height: 0;
+}
+
+.hhr-illustration img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Entrées animées ─────────────────────────────────────── */
+.hhr-hero-text > *,
+.hhr-cta-group {
+  animation: hhr-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hhr-hero-text > *:nth-child(2) { animation-delay: 0.08s; }
+.hhr-hero-text > *:nth-child(3) { animation-delay: 0.16s; }
+.hhr-cta-group { animation-delay: 0.32s; }
+
+@keyframes hhr-rise {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── Zone 1 : ciel au-dessus des toits ───────────────────── */
+.hhr-hero-text {
+  position: absolute;
+  z-index: 2;
+  top: 1%;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  pointer-events: none; /* bloc non interactif : ne bloque pas l'image */
+}
+
+/* Badge pilule — teinte turquoise douce */
+.hhr-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65cqw;
+  padding: 0.55cqw 1.45cqw;
+  border-radius: 999px;
+  background: rgba(120, 201, 186, 0.20);
+  border: 1px solid rgba(120, 201, 186, 0.55);
+  color: var(--hhr-petrol);
+  font-size: clamp(0.66rem, 0.84cqw, 0.78rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  line-height: 1.4;
+}
+
+.hhr-eyebrow-dot {
+  width: 0.55cqw;
+  height: 0.55cqw;
+  min-width: 7px;
+  min-height: 7px;
+  border-radius: 50%;
+  background: var(--hhr-turquoise);
+  box-shadow: 0 0 0 4px rgba(120, 201, 186, 0.26);
+  flex-shrink: 0;
+}
+
+/* L'espacement des lettres casse la ligature arabe */
+[dir="rtl"] .hhr-eyebrow {
+  letter-spacing: 0;
+}
+
+/* Sous-titre — removed to reduce text volume */
+.hhr-subtext {
+  display: none;
+}
+
+/* Titre principal — largeur limitée pour rester entre les cheminées */
+.hhr-title {
+  margin: 0.65cqw 0 0;
+  max-width: 46cqw;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(1.2rem, 2.3cqw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.14;
+  color: var(--hhr-petrol);
+}
+
+/* ── Zone 2 : barre de recherche supprimée ── */
+
+
+/* ── Zone 3 : CTA sur le trottoir, entre les deux maisons ── */
+.hhr-cta-group {
+  position: absolute;
+  z-index: 3;
+  top: 58%;  /* positionné plus haut pour une meilleure répartition verticale */
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.95cqw;
+}
+
+.hhr-btn-primary,
+.hhr-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.3cqw;
+  padding: 0.8cqw 2.35cqw;
+  border-radius: 999px;
+  font-size: clamp(0.8rem, 1.02cqw, 0.98rem);
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease,
+              color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+/* Primaire : pétrole plein → hover plus profond + halo turquoise */
+.hhr-btn-primary {
+  background: var(--hhr-petrol);
+  border: 2px solid var(--hhr-petrol);
+  color: #ffffff;
+}
+
+.hhr-btn-primary:hover {
+  background: var(--hhr-petrol-dk);
+  border-color: var(--hhr-petrol-dk);
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(10, 61, 98, 0.30),
+              0 0 0 4px rgba(130, 204, 221, 0.22);
+}
+
+/* Secondaire : contour pétrole → hover rempli d'une teinte cyan claire */
+.hhr-btn-secondary {
+  background: rgba(255, 255, 255, 0.88);
+  border: 2px solid rgba(10, 61, 98, 0.35);
+  color: var(--hhr-petrol);
+}
+
+.hhr-btn-secondary:hover {
+  background: var(--hhr-cyan-lt);
+  border-color: var(--hhr-cyan);
+  color: var(--hhr-petrol-dk);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(130, 204, 221, 0.35);
+}
+
+.hhr-btn-primary:focus-visible,
+.hhr-btn-secondary:focus-visible {
+  outline: 2px solid var(--hhr-petrol);
+  outline-offset: 3px;
+}
+
+/* ── Fallback empilé : tablettes étroites & mobiles ──────── */
+/* Sous ~1100 px, la composition superposée devient illisible :
+   on repasse en flux normal, illustration sous le contenu.   */
+@media (max-width: 1100px) {
+  .hhr-section {
+    display: block;
+    min-height: 0;
+    padding-top: clamp(2.5rem, 6vh, 4rem);
+  }
+
+  .hhr-stage {
+    width: 100%;
+    aspect-ratio: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .hhr-hero-text {
+    position: static;
+    pointer-events: auto;
+    padding-inline: 1rem;
+  }
+
+  .hhr-eyebrow {
+    gap: 9px;
+    padding: 8px 18px;
+    font-size: 0.74rem;
+  }
+
+  .hhr-eyebrow-dot {
+    width: 8px;
+    height: 8px;
+  }
+
+  .hhr-subtext {
+    margin-top: 14px;
+    max-width: 560px;
+    font-size: 1rem;
+  }
+
+  .hhr-title {
+    margin-top: 12px;
+    max-width: 720px;
+    font-size: clamp(1.8rem, 5.2vw, 2.75rem);
+  }
+
+  /* Barre de recherche supprimée en responsive */
+
+  .hhr-cta-group {
+    position: static;
+    margin-top: 1.4rem;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .hhr-btn-primary,
+  .hhr-btn-secondary {
+    min-height: 50px;
+    padding: 13px 32px;
+    font-size: 0.95rem;
+  }
+
+  .hhr-illustration {
+    position: static;
+    margin-top: clamp(1.75rem, 5vh, 3rem);
+  }
+
+  .hhr-illustration img {
+    width: 100%;
+    height: auto;
+  }
+}
+
+@media (max-width: 576px) {
+  .hhr-eyebrow {
+    font-size: 0.68rem;
+    letter-spacing: 2px;
+    padding: 8px 15px;
+  }
+
+  [dir="rtl"] .hhr-eyebrow {
+    letter-spacing: 0;
+  }
+
+  .hhr-subtext {
+    font-size: 0.95rem;
+    padding: 0 8px;
+  }
+
+  /* Barre de recherche supprimée en mobile */
+
+  .hhr-cta-group {
+    width: 100%;
+    padding-inline: 1rem;
+  }
+
+  .hhr-btn-primary,
+  .hhr-btn-secondary {
+    flex: 1 1 auto;
+    padding: 12px 24px;
+    font-size: 0.92rem;
+  }
+}
+
+/* ── Accessibilité : mouvement réduit ────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .hhr-hero-text > *,
+  .hhr-cta-group {
+    animation: none;
+  }
+
+  .hhr-btn-primary,
+  .hhr-btn-secondary {
+    transition-duration: 0.01ms !important;
+  }
+}

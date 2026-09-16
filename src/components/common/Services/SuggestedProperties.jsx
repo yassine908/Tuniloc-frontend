@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { fileUrl, httpGet } from "../http";
+import { httpGet } from "../http";
+import { coverImageUrl } from "../cloudinaryUrl";
 
 /* ─── Inline styles as JS object (drop SuggestedProperties.css entirely) ─── */
 const S = {
@@ -352,11 +353,8 @@ const PropertyCard = ({ property, serviceUrl }) => {
   const isBest    = property.is_best_match === true;
   const bestLabel = labelMap[property.match_reason] || { text: "Best match", icon: "⭐" };
 
-  const imgSrc = property.images?.length > 0
-    ? `${fileUrl}uploads/services/small/${property.images[0].name}`
-    : property.image
-      ? `${fileUrl}uploads/services/main/${property.image}`
-      : "https://placehold.co/400x300/e2e8f0/94a3b8?text=Photo";
+  const imgSrc = coverImageUrl(property, "small")
+    || "https://placehold.co/400x300/e2e8f0/94a3b8?text=Photo";
 
   return (
     <Link

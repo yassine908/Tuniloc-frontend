@@ -3,20 +3,17 @@ import { Outlet } from "react-router-dom";
 import ClientNavbar from "./Navbar/ClientNavbar";
 import ClientSidebar from "./SideBar/ClientSidebar";
 import GuestAccountBanner from "./GuestAccountBanner";
-import { useTheme } from "../../common/DarkMode/ThemeContext";
 import "./Clientlayout.css";
 
 const AdminLayout = () => {
-  const { darkMode, toggleDarkMode } = useTheme();
-
   return (
-    <div className={`tl-root${darkMode ? " tl-dark" : ""}`}>
-      <ClientNavbar darkMode={darkMode} toggleDarkMode={toggleDarkMode} />
+    <div className="tl-root">
+      <ClientNavbar />
       <div className="tl-body">
-        <ClientSidebar darkMode={darkMode} />
+        <ClientSidebar />
         <main className="tl-main">
           <GuestAccountBanner />
-          <Outlet context={{ darkMode, toggleDarkMode }} />
+          <Outlet />
         </main>
       </div>
     </div>

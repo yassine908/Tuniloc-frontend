@@ -59,7 +59,6 @@ import AdminSchedule from './components/interfaces/adminInterface/Dashboard/Admi
 import AmenitiesAdmin from './components/interfaces/adminInterface/Amenities/AmenitiesAdmin.jsx';
 import ReviewsManagement from './components/interfaces/adminInterface/ListeReviews/ReviewsManagement.jsx';
 import { LanguageProvider } from './components/common/Language/LanguageContext.jsx';
-import { ThemeProvider } from './components/common/DarkMode/ThemeContext.jsx';
 import { MyToastRegion } from './components/common/toast/index.jsx';
 
 
@@ -287,11 +286,9 @@ const router = createBrowserRouter([
 
 createRoot(document.getElementById('root')).render(
   <AuthProvider>
-    <ThemeProvider>
-      <LanguageProvider>
-        <RouterProvider router={router} />
-        <MyToastRegion />
-      </LanguageProvider>
-    </ThemeProvider>
+    <LanguageProvider>
+      <RouterProvider router={router} />
+      <MyToastRegion />
+    </LanguageProvider>
   </AuthProvider>
 );

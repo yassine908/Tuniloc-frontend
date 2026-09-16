@@ -15,7 +15,6 @@
   transition: width .32s cubic-bezier(.4,0,.2,1);
   box-shadow: 2px 0 22px rgba(10,61,98,.06);
 }
-.tl-dark .tl-sidebar { box-shadow: 2px 0 22px rgba(0,0,0,.35); }
 
 /* Réduit */
 .tl-sidebar--collapsed { width: 74px; }
@@ -115,11 +114,6 @@
   font-weight: 700 !important;
   border-left: 3px solid var(--c-primary);
 }
-.tl-dark .tl-sidebar__item--active {
-  background: rgba(50,120,224,.12) !important;
-  color: var(--c-light) !important;
-  border-left-color: var(--c-light);
-}
 
 /* Icône */
 .tl-sidebar__item-icon {
@@ -158,8 +152,6 @@
   background: var(--c-primary); opacity: .3;
   animation: tl-pulse-ring 2s ease-out infinite;
 }
-.tl-dark .tl-sidebar__item-dot { background: var(--c-light); }
-.tl-dark .tl-sidebar__item-dot::after { background: var(--c-light); }
 
 /* ── Pied de page ──────────────────────────────────────────────── */
 .tl-sidebar__footer {

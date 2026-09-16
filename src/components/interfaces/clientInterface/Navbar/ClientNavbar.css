@@ -63,6 +63,15 @@
   text-shadow: 0 1px 8px rgba(0,0,0,.18);
 }
 
+.tl-logo-img {
+  height: 40px;
+  width: auto;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+  transition: var(--spring);
+}
+.tl-navbar__logo:hover .tl-logo-img { transform: scale(1.08); }
+
 /* ── Barre de recherche ────────────────────────────────────────── */
 .tl-navbar__search {
   flex: 1;
@@ -332,7 +341,6 @@
   color: var(--c-primary); font-weight: 700; font-size: .875rem;
   cursor: pointer; transition: var(--ease); margin-bottom: .375rem;
 }
-.tl-dark .tl-mobile-menu__partner { color: var(--c-light); }
 .tl-mobile-menu__partner:hover { background: rgba(50,120,224,.1); }
 
 .tl-mobile-menu__item {

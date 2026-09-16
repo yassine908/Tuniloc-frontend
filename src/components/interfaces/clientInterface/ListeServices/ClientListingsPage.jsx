@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate, useOutletContext } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { fileUrl, httpGet, httpPost, httpDelete } from "../../../common/http";
 import MapView from "../../../common/Services/MapView";
 import "./ClientListingsPage.css";
@@ -74,7 +74,6 @@ const SkeletonCard = () => (
 
 const ClientListingsPage = () => {
   const navigate = useNavigate();
-  const { darkMode } = useOutletContext?.() || {};
 
   const [services, setServices] = useState([]);
   const [favorites, setFavorites] = useState([]);
@@ -188,7 +187,7 @@ const ClientListingsPage = () => {
   const hasActiveFilter = activeAddress !== "" || typeFilter !== "Tous";
 
   return (
-    <div className={`tl-page${darkMode ? " tl-dark" : ""}`}>
+    <div className="tl-page">
 
       {/* ── Search header ── */}
       <div className="tl-lc-search-wrap">

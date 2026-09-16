@@ -1,7 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { fileUrl, httpGet, httpDelete } from "../../../common/http";
-import { useNavigate, useOutletContext } from "react-router-dom";
 import { httpGet, httpDelete } from "../../../common/http";
 import { serviceImageUrl } from "../../../common/cloudinaryUrl";
 import "../ListeServices/ClientListingsPage.css";

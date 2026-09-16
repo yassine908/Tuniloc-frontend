@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate, useOutletContext } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { httpGet, httpPost, httpDelete } from "../../../common/http";
 import { serviceImageUrl } from "../../../common/cloudinaryUrl";
 import MapView from "../../../common/Services/MapView";

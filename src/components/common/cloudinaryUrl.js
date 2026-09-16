@@ -37,6 +37,14 @@ const buildFromPublicId = (publicId, transformation) => {
   return `https://res.cloudinary.com/${CLOUD_NAME}/${resType}/upload/${transformation}/${publicId}`;
 };
 
+const isLocalStoragePath = (value) =>
+  value.startsWith("storage/") || value.startsWith("uploads/");
+
+const localStorageUrl = (value) => {
+  const clean = value.startsWith("/") ? value.slice(1) : value;
+  return `${fileUrl}${clean}`;
+};
+
 /**
  * Resolve an arbitrary string value (legacy filename, full Cloudinary URL,
  * or raw public_id) to a display URL with the requested transformation.
@@ -57,6 +65,11 @@ const resolveStringUrl = (value, transformation) => {
     return value;
   }
 
+  // Laravel storage paths are relative in the API response and must point
+  // to the backend host, not to the Vite frontend host.
+  if (isLocalStoragePath(value)) {
+    return localStorageUrl(value);
+  }
   const clean = value.startsWith("/") ? value.slice(1) : value;
 
   // Local storage paths (e.g. storage/proprieté/...)
@@ -93,12 +106,9 @@ export const serviceImageUrl = (img, size = "large") => {
   // 2. Cloudinary secure_url or local storage URL — inject a transformation if possible
   if (img.secure_url) {
     if (img.secure_url.startsWith("http://") || img.secure_url.startsWith("https://")) {
-      return transformation && img.secure_url.includes("/upload/")
-        ? insertTransformation(img.secure_url, transformation)
-        : img.secure_url;
+      return transformation ? insertTransformation(img.secure_url, transformation) : img.secure_url;
     }
-    const cleanSecure = img.secure_url.startsWith("/") ? img.secure_url.slice(1) : img.secure_url;
-    return `${fileUrl}${cleanSecure}`;
+    return localStorageUrl(img.secure_url);
   }
 
   // 3. Legacy local storage

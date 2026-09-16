@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate, useOutletContext } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { httpGet, httpDelete } from "../../../common/http";
 import { serviceImageUrl } from "../../../common/cloudinaryUrl";
 import "../ListeServices/ClientListingsPage.css";
@@ -7,7 +7,6 @@ import "./ClientFavoritesPage.css";
 
 const ClientFavoritesPage = () => {
   const navigate = useNavigate();
-  const { darkMode } = useOutletContext?.() || {};
 
   const [favorites, setFavorites] = useState([]);
   const [removing, setRemoving] = useState([]);
@@ -71,7 +70,7 @@ const ClientFavoritesPage = () => {
   );
 
   return (
-    <div className={`tl-page${darkMode ? " tl-dark" : ""}`}>
+    <div className="tl-page">
       {/* ── En-tête ── */}
       <div className="tl-page-header">
         <div>

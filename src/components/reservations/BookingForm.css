@@ -1,10 +1,10 @@
-/* ══════════════════════════════════════════════════════════════
+﻿/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 @import '../../../styles/spinners.css';
    BookingForm.css - Premium Booking Card (Airbnb/Booking inspired)
    Prefix: bkf- (Booking Form)
-   ══════════════════════════════════════════════════════════════ */
+   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
-/* ─── CSS Variables ───────────────────────────────────────────── */
+/* â”€â”€â”€ CSS Variables â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 :root {
   --bkf-primary: #0A3D62;
   --bkf-primary-hover: #0d4f7c;
@@ -29,7 +29,7 @@
   --bkf-transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* ─── Main Card ───────────────────────────────────────────────── */
+/* â”€â”€â”€ Main Card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .bkf-card {
   background: var(--bkf-bg);
   border-radius: var(--bkf-radius);
@@ -49,7 +49,7 @@
   border: 1px solid #bae6fd;
 }
 
-/* ─── Owner Block (when viewing own property) ─────────────────── */
+/* â”€â”€â”€ Owner Block (when viewing own property) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .bkf-owner-block {
   display: flex;
   align-items: center;
@@ -90,7 +90,7 @@
   color: var(--bkf-text-muted);
 }
 
-/* ─── Price Block (Header) ────────────────────────────────────── */
+/* â”€â”€â”€ Price Block (Header) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .bkf-price-block {
   padding: 28px 26px 22px;
   border-bottom: 2px solid var(--bkf-border);
@@ -126,7 +126,7 @@
   margin-left: 2px;
 }
 
-/* ─── Badges ──────────────────────────────────────────────────── */
+/* â”€â”€â”€ Badges â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .bkf-badge-avail,
 .bkf-badge-reserved {
   display: inline-flex;
@@ -156,7 +156,7 @@
   border: 1.5px solid rgba(245, 158, 11, 0.25);
 }
 
-/* ─── Toggle Pills ────────────────────────────────────────────── */
+/* â”€â”€â”€ Toggle Pills â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .bkf-toggle-pills {
   display: flex;
   gap: 8px;
@@ -200,7 +200,7 @@
   font-size: 15px;
 }
 
-/* ─── Secure Note ─────────────────────────────────────────────── */
+/* â”€â”€â”€ Secure Note â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .bkf-secure-note {
   display: flex;
   align-items: center;
@@ -217,12 +217,12 @@
   font-size: 15px;
 }
 
-/* ─── Form ────────────────────────────────────────────────────── */
+/* â”€â”€â”€ Form â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .bkf-form {
   padding: 26px 24px 28px;
 }
 
-/* ─── Guest Section ───────────────────────────────────────────── */
+/* â”€â”€â”€ Guest Section â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .bkf-guest-section {
   margin-bottom: 22px;
   padding: 22px;
@@ -247,7 +247,7 @@
   font-size: 17px;
 }
 
-/* ─── Input Group ─────────────────────────────────────────────── */
+/* â”€â”€â”€ Input Group â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .bkf-input-group {
   position: relative;
   margin-bottom: 14px;
@@ -299,7 +299,7 @@
   box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.12);
 }
 
-/* ─── Error Message ───────────────────────────────────────────── */
+/* â”€â”€â”€ Error Message â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .bkf-error-msg {
   display: flex;
   align-items: center;
@@ -330,7 +330,7 @@
   color: #fff;
 }
 
-/* ─── Guest Note ──────────────────────────────────────────────── */
+/* â”€â”€â”€ Guest Note â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .bkf-guest-note {
   display: flex;
   align-items: flex-start;
@@ -348,7 +348,7 @@
   flex-shrink: 0;
 }
 
-/* ─── User Block (Authenticated) ──────────────────────────────── */
+/* â”€â”€â”€ User Block (Authenticated) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .bkf-user-block {
   display: flex;
   align-items: center;
@@ -406,7 +406,7 @@
   flex-shrink: 0;
 }
 
-/* ─── Form Fields ─────────────────────────────────────────────── */
+/* â”€â”€â”€ Form Fields â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .bkf-field {
   margin-bottom: 22px;
 }
@@ -427,7 +427,7 @@
   font-size: 16px;
 }
 
-/* ─── Date Input ──────────────────────────────────────────────── */
+/* â”€â”€â”€ Date Input â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .bkf-date-input {
   width: 100%;
   padding: 15px 16px;
@@ -457,7 +457,7 @@
   opacity: 1;
 }
 
-/* ─── Stepper ─────────────────────────────────────────────────── */
+/* â”€â”€â”€ Stepper â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .bkf-stepper {
   display: flex;
   align-items: center;
@@ -503,7 +503,7 @@
   letter-spacing: 0.01em;
 }
 
-/* ─── Summary Box ─────────────────────────────────────────────── */
+/* â”€â”€â”€ Summary Box â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .bkf-summary-box {
   padding: 22px;
   margin-bottom: 22px;
@@ -557,7 +557,7 @@
   letter-spacing: -0.02em;
 }
 
-/* ─── Unavailable Message ─────────────────────────────────────── */
+/* â”€â”€â”€ Unavailable Message â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .bkf-unavailable-msg {
   display: flex;
   align-items: flex-start;
@@ -592,7 +592,7 @@
   color: #b45309;
 }
 
-/* ─── CTA Button ──────────────────────────────────────────────── */
+/* â”€â”€â”€ CTA Button â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .bkf-cta-btn {
   width: 100%;
   height: 54px;
@@ -641,7 +641,7 @@
   box-shadow: none;
 }
 
-/* ─── Spinner ─────────────────────────────────────────────────── */
+/* â”€â”€â”€ Spinner â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .bkf-spinner {
   width: 20px;
   height: 20px;
@@ -657,9 +657,9 @@
   }
 }
 
-/* ═══════════════════════════════════════════════════════════════
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
    RESPONSIVE DESIGN
-   ═══════════════════════════════════════════════════════════════ */
+   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
 /* Tablet */
 @media (max-width: 991px) {
@@ -794,176 +794,3 @@
   }
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   DARK MODE SUPPORT (optional - when parent has .dark class)
-   ═══════════════════════════════════════════════════════════════ */
-
-.dark .bkf-card {
-  background: #1e293b;
-  border-color: #334155;
-}
-
-.dark .bkf-price-block {
-  background: linear-gradient(to bottom, #1e293b 0%, #1a2535 100%);
-  border-color: #334155;
-}
-
-.dark .bkf-price-amount {
-  color: #e2e8f0;
-}
-
-.dark .bkf-price-period {
-  color: #94a3b8;
-}
-
-.dark .bkf-badge-avail {
-  background: rgba(16, 185, 129, 0.15);
-  border-color: rgba(16, 185, 129, 0.25);
-}
-
-.dark .bkf-badge-reserved {
-  background: rgba(245, 158, 11, 0.15);
-  border-color: rgba(245, 158, 11, 0.25);
-}
-
-.dark .bkf-toggle-pills {
-  background: #0f172a;
-  border-color: #334155;
-}
-
-.dark .bkf-pill {
-  color: #94a3b8;
-}
-
-.dark .bkf-pill:hover:not(.bkf-pill--active) {
-  background: rgba(255, 255, 255, 0.05);
-  color: #e2e8f0;
-}
-
-.dark .bkf-secure-note {
-  color: #64748b;
-}
-
-.dark .bkf-guest-section,
-.dark .bkf-user-block,
-.dark .bkf-summary-box {
-  background: #0f172a;
-  border-color: #334155;
-}
-
-.dark .bkf-section-label {
-  color: #60a5fa;
-}
-
-.dark .bkf-input,
-.dark .bkf-date-input {
-  background: #1e293b;
-  border-color: #334155;
-  color: #e2e8f0;
-}
-
-.dark .bkf-input:focus,
-.dark .bkf-date-input:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
-}
-
-.dark .bkf-input::placeholder {
-  color: #64748b;
-}
-
-.dark .bkf-label {
-  color: #e2e8f0;
-}
-
-.dark .bkf-label i {
-  color: #60a5fa;
-}
-
-.dark .bkf-user-name {
-  color: #e2e8f0;
-}
-
-.dark .bkf-user-email {
-  color: #94a3b8;
-}
-
-.dark .bkf-stepper {
-  border-color: #334155;
-  background: #1e293b;
-}
-
-.dark .bkf-stepper-btn {
-  background: #0f172a;
-  border-color: #334155;
-  color: #60a5fa;
-}
-
-.dark .bkf-stepper-btn:hover:not(:disabled) {
-  background: #3b82f6;
-  border-color: #3b82f6;
-  color: #fff;
-}
-
-.dark .bkf-stepper-val {
-  color: #e2e8f0;
-}
-
-.dark .bkf-summary-label {
-  color: #94a3b8;
-}
-
-.dark .bkf-summary-value {
-  color: #e2e8f0;
-}
-
-.dark .bkf-summary-divider {
-  background: #334155;
-}
-
-.dark .bkf-summary-total .bkf-summary-label {
-  color: #e2e8f0;
-}
-
-.dark .bkf-summary-total .bkf-summary-value {
-  color: #60a5fa;
-}
-
-.dark .bkf-unavailable-msg {
-  background: rgba(245, 158, 11, 0.1);
-  border-color: rgba(245, 158, 11, 0.2);
-}
-
-.dark .bkf-unavailable-msg strong {
-  color: #fbbf24;
-}
-
-.dark .bkf-unavailable-msg span {
-  color: #fcd34d;
-}
-
-.dark .bkf-cta-btn--disabled {
-  background: #334155;
-  color: #64748b;
-}
-
-.dark .bkf-card--info {
-  background: linear-gradient(135deg, #1e3a5f 0%, #1a2e4a 100%);
-  border-color: #2d4a6f;
-}
-
-.dark .bkf-owner-title {
-  color: #60a5fa;
-}
-
-.dark .bkf-owner-text {
-  color: #94a3b8;
-}
-
-.dark .bkf-guest-note {
-  color: #94a3b8;
-}
-
-.dark .bkf-guest-note i {
-  color: #60a5fa;
-}

@@ -14,7 +14,6 @@ import gsap from 'gsap';
    from the children count during render on purpose (GSAP integration). Refactoring to a callback
    ref / effect-based init would alter the animation timing. Intentional. */
 import Footer from "../../common/Footer/footer.jsx";
-import SponsorsBar from '../../common/SponsorsBar';
 import Header from "../../common/Header/Header.jsx";
 import { httpGet } from '../../common/http';
 import { useLanguage } from '../../common/Language/LanguageContext';
@@ -586,7 +585,6 @@ function Partnership() {
                 </section>
             </div>
 
-            <SponsorsBar />
             <Footer />
         </>
     );

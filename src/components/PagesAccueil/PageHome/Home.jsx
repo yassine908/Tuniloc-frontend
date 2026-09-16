@@ -1,15 +1,29 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import TextType from "./text-type";
 import Header from "../../common/Header/Header.jsx";
 import Footer from "../../common/Footer/footer.jsx";
-import SponsorsBar from "../../common/SponsorsBar";
 import Features_Section from "./Features";
 import Testimonials from "./Testimonials";
+import CtaCards from "./CtaCards";
 import LatestServices from "./LatestService";
+import TrustSection from "./TrustSection";
 import { useLanguage } from "../../common/Language/LanguageContext";
+import heroVideo from "../../../assets/HEROVIDEO.mp4";
 
 const Home = () => {
     const { t } = useLanguage();
+    const heroVideoRef = useRef(null);
+
+    useEffect(() => {
+        const video = heroVideoRef.current;
+        if (!video) return;
+        video.muted = true;
+        video.defaultMuted = true;
+        const playPromise = video.play();
+        if (playPromise !== undefined) {
+            playPromise.catch(() => {});
+        }
+    }, []);
 
     useEffect(() => {
         const observer = new IntersectionObserver(
@@ -33,6 +47,20 @@ const Home = () => {
                 {/* Hero section */}
                 <div className="section-1">
                     <div className="hero d-flex align-items-center justify-content-center">
+                        <video
+                            ref={heroVideoRef}
+                            className="hero-video"
+                            src={heroVideo}
+                            muted
+                            playsInline
+                            preload="auto"
+                            aria-hidden="true"
+                            tabIndex="-1"
+                            onEnded={(e) => {
+                                e.currentTarget.pause();
+                                e.currentTarget.currentTime = e.currentTarget.duration;
+                            }}
+                        />
                         <div className="container">
                             <div className="hero-content">
                                 <TextType
@@ -71,12 +99,21 @@ const Home = () => {
                     <Features_Section />
                 </div>
 
+                {/* Trust Section */}
+                <div className="reveal">
+                    <TrustSection />
+                </div>
+
                 {/* Testimonials Section */}
                 <div className="reveal">
                     <Testimonials />
                 </div>
+
+                {/* CTA Section */}
+                <div className="reveal">
+                    <CtaCards />
+                </div>
             </main>
-            <SponsorsBar />
             <Footer />
         </>
     );

@@ -6,7 +6,6 @@ import { Authcontext } from "../../authentication/Auth";
 import { toast } from "@toast";
 import Header from "../../common/Header/Header.jsx";
 import Footer from "../../common/Footer/footer.jsx";
-import SponsorsBar from "../../common/SponsorsBar";
 import SuggestedProperties from "../../common/Services/SuggestedProperties";
 import AmenitiesSection from "../../common/Amenities/AmenitiesSection";
 import BookingForm from "../../reservations/BookingForm";
@@ -459,7 +458,6 @@ const HomeDetails = () => {
           </div>
         </div>
       </div>
-      <SponsorsBar /><Footer />
     </>
   );
 
@@ -475,7 +473,6 @@ const HomeDetails = () => {
           <i className="bi bi-arrow-left" /> Retour aux hébergements
         </Link>
       </div>
-      <SponsorsBar /><Footer />
     </>
   );
 
@@ -832,7 +829,6 @@ const HomeDetails = () => {
         <SuggestedProperties serviceId={id} currentPath="/home" />
       </div>
 
-      <SponsorsBar />
       <Footer />
     </>
   );

@@ -42,42 +42,40 @@ const PropertyCard = ({ service, index, isVisible }) => {
       : { amount: parseFloat(service.price_per_month || 0).toFixed(0), unit: "/mois" };
 
   return (
-    <div
-      className={`ls2-card ${isVisible ? "ls2-card--visible" : ""}`}
-      style={{ transitionDelay: `${index * 0.12}s` }}
-    >
-      {/* Image */}
-      <div className="ls2-card__img-wrap">
-        {imgSrc ? (
-          <img
-            src={imgSrc}
-            alt={service.title || "Image du bien"}
-            className={`ls2-card__img ${imgLoaded ? "ls2-card__img--loaded" : ""}`}
-            onLoad={() => setImgLoaded(true)}
-            onError={(e) => {
-              e.target.onerror = null;
-              e.target.style.visibility = "hidden";
-              setImgLoaded(true);
-            }}
-            loading="lazy"
-            decoding="async"
-          />
-        ) : (
-          <div className="ls2-card__img ls2-card__img--placeholder">
-            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-              <rect x="3" y="3" width="18" height="18" rx="2" />
-              <circle cx="8.5" cy="8.5" r="1.5" />
-              <path d="M21 15l-5-5L5 21" />
-            </svg>
-          </div>
-        )}
+    <div className={`tn-card ${isVisible ? "tn-card--visible" : ""}`} style={{ transitionDelay: `${index * 0.12}s` }}>
+      <div className="tn-card__arch">
+        <div className="tn-card__arch-mask">
+          {imgSrc ? (
+            <img
+              src={imgSrc}
+              alt={service.title || "Image du bien"}
+              className={`tn-card__img ${imgLoaded ? "tn-card__img--loaded" : ""}`}
+              onLoad={() => setImgLoaded(true)}
+              onError={(e) => {
+                e.target.onerror = null;
+                e.target.style.visibility = "hidden";
+                setImgLoaded(true);
+              }}
+              loading="lazy"
+              decoding="async"
+            />
+          ) : (
+            <div className="tn-card__img tn-card__img--placeholder">
+              <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <path d="M21 15l-5-5L5 21" />
+              </svg>
+            </div>
+          )}
+        </div>
 
-        {/* Overlay gradient */}
-        <div className="ls2-card__overlay" />
+        <div className="tn-card__arch-overlay" aria-hidden="true" />
 
-        {/* Wishlist */}
+        {service.type && <div className="tn-card__badge">{service.type}</div>}
+
         <button
-          className={`ls2-card__wish ${saved ? "ls2-card__wish--saved" : ""}`}
+          className={`tn-card__wish ${saved ? "tn-card__wish--saved" : ""}`}
           onClick={(e) => { e.preventDefault(); setSaved(s => !s); }}
           aria-label="Sauvegarder"
         >
@@ -87,21 +85,15 @@ const PropertyCard = ({ service, index, isVisible }) => {
           </svg>
         </button>
 
-        {/* Status badge */}
-        <div className={`ls2-card__status ${isReserved ? "ls2-card__status--reserved" : "ls2-card__status--available"}`}>
-          <span className="ls2-card__status-dot" />
+        <div className={`tn-card__status ${isReserved ? "tn-card__status--reserved" : "tn-card__status--available"}`}>
+          <span className="tn-card__status-dot" />
           {isReserved ? "Réservé" : "Disponible"}
         </div>
-
-        {/* Type badge */}
-        {service.type && (
-          <div className="ls2-card__type">{service.type}</div>
-        )}
       </div>
 
       {/* Body */}
-      <div className="ls2-card__body">
-        <div className="ls2-card__location">
+      <div className="tn-card__body">
+        <div className="tn-card__location">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
             <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" stroke="currentColor" strokeWidth="2"/>
             <circle cx="12" cy="10" r="3" stroke="currentColor" strokeWidth="2"/>
@@ -109,20 +101,19 @@ const PropertyCard = ({ service, index, isVisible }) => {
           {service.localisation || service.location || "Tunisie"}
         </div>
 
-        <h3 className="ls2-card__title">{service.title}</h3>
+        <h3 className="tn-card__title">{service.title}</h3>
 
-        <p className="ls2-card__desc">
+        <p className="tn-card__desc">
           {desc.length > 80 ? desc.slice(0, 80) + "…" : desc}
         </p>
 
-        <div className="ls2-card__footer">
-          <div className="ls2-card__price">
-            <span className="ls2-card__price-amount">{price.amount} DT</span>
-            <span className="ls2-card__price-unit">{price.unit}</span>
+        <div className="tn-card__footer">
+          <div className="tn-card__price">
+            <span className="tn-card__price-amount">{price.amount} DT</span>
+            <span className="tn-card__price-unit">{price.unit}</span>
           </div>
-          <Link to={`/service/${service.id}`} className="ls2-card__cta">
-            Voir
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+          <Link to={`/service/${service.id}`} className="tn-card__cta" aria-label="Voir le bien">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
               <path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>
           </Link>
@@ -179,10 +170,6 @@ const LatestServices = () => {
         {/* Header */}
         <div className={`ls2-header ${isVisible ? "ls2-header--visible" : ""}`}>
           <div className="ls2-header__left">
-            <span className="ls2-header__eyebrow">
-              <span className="ls2-header__eyebrow-dot" />
-              {t("DISPONIBLE MAINTENANT", "AVAILABLE NOW", "متاح الآن")}
-            </span>
             <h2 className="ls2-header__title">
               {t("Séjours prêts à", "Ready-to-Book", "إقامات جاهزة")}{" "}
               <em className="ls2-header__title-em">
@@ -197,12 +184,6 @@ const LatestServices = () => {
               )}
             </p>
           </div>
-          <Link to="/homes" className="ls2-header__viewall">
-            {t("Voir tout", "View all", "عرض الكل")}
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-              <path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-          </Link>
         </div>
 
         {/* Grid */}

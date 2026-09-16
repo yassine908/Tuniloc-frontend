@@ -1,61 +1,128 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { useLanguage } from "../../common/Language/LanguageContext";
-
+import familleImg from "../../../assets/famille.png";
+import maisonImg from "../../../assets/maison.png";
 
 function Features_Section() {
-  const { t } = useLanguage();
+  const { t, isArabic } = useLanguage();
 
-  const features = [
+  const advantages = [
     {
       id: 1,
-      icon: "fas fa-search",
-      title: t("Recherche facile", "Easy Search", "بحث سهل"),
-      description: t("Trouvez rapidement des biens grace a nos filtres avances", "Find properties quickly with our advanced search filters", "اعثر بسرعة على العقارات عبر فلاتر بحث متقدمة"),
+      label: t(
+        "Transactions 100% sécurisées",
+        "100% Secure Transactions",
+        "معاملات آمنة 100%"
+      ),
     },
     {
       id: 2,
-      icon: "fas fa-shield-alt",
-      title: t("Transactions securisees", "Secure Transactions", "معاملات آمنة"),
-      description: t("Des methodes de paiement fiables et securisees pour chaque transaction", "Safe and secure payment methods for all transactions", "وسائل دفع آمنة وموثوقة لكل المعاملات"),
+      label: t(
+        "Large choix de biens",
+        "Wide Range of Properties",
+        "مجموعة واسعة من العقارات"
+      ),
     },
     {
       id: 3,
-      icon: "fas fa-headset",
-      title: t("Support 24/7", "24/7 Support", "دعم 24/7"),
-      description: t("Notre equipe support est toujours disponible pour vous aider", "Our customer support team is always here to help", "فريق الدعم متاح دائما لمساعدتك"),
+      label: t(
+        "Support 24/7",
+        "24/7 Support",
+        "دعم على مدار الساعة"
+      ),
     },
     {
       id: 4,
-      icon: "fas fa-map-marker-alt",
-      title: t("Couverture etendue", "Wide Coverage", "تغطية واسعة"),
-      description: t("Des biens disponibles dans toutes les regions de Tunisie", "Properties available across all regions of Tunisia", "عقارات متاحة في جميع مناطق تونس"),
+      label: t(
+        "Couverture toute la Tunisie",
+        "Nationwide Coverage",
+        "تغطية لكامل تراب تونس"
+      ),
     },
   ];
 
   return (
     <section className="features-section">
       <div className="container">
-        <div className="features-header">
-          <span className="section-kicker">{t("POURQUOI TUNILOC", "WHY TUNILOC", "لماذا تونيلوك")}</span>
-          <h2>{t("Pourquoi choisir TuniLoc ?", "Why Choose TuniLoc?", "لماذا تختار تونيلوك؟")}</h2>
-          <p className="section-subtitle">
-            {t(
-              "Tout ce dont vous avez besoin pour trouver, louer et vous installer dans le bien ideal partout en Tunisie.",
-              "Everything you need to find, rent and settle in your ideal property across Tunisia.",
-              "كل ما تحتاجه للعثور على العقار المثالي واستئجاره والاستقرار فيه عبر تونس."
-            )}
-          </p>
-        </div>
-        <div className="row g-4">
-          {features.map((feature) => (
-            <div key={feature.id} className="col-lg-3 col-md-6">
-              <div className="feature-card text-center">
-                <i className={`${feature.icon} feature-icon`}></i>
-                <h4>{feature.title}</h4>
-                <p>{feature.description}</p>
+        <div className="features-grid">
+          <div className="features-collage">
+            <div className="features-collage-col">
+              <div className="features-collage-family">
+                <img
+                  src={familleImg}
+                  alt={t(
+                    "Famille heureuse",
+                    "Happy family",
+                    "عائلة سعيدة"
+                  )}
+                  className="features-img features-img--family"
+                />
+                <div className="features-badge">
+                  <span className="features-badge-icon">
+                    <i className="fas fa-home"></i>
+                  </span>
+                  <span className="features-badge-label">
+                    {t(
+                      "Biens disponibles",
+                      "Properties Available",
+                      "عقارات متوفرة"
+                    )}
+                  </span>
+                  <span className="features-badge-value">2 500+</span>
+                </div>
               </div>
             </div>
-          ))}
+            <div className="features-collage-col features-collage-col--offset">
+              <img
+                src={maisonImg}
+                alt={t(
+                  "Belle maison",
+                  "Beautiful home",
+                  "منزل جميل"
+                )}
+                className="features-img features-img--house"
+              />
+            </div>
+          </div>
+
+          <div className="features-content">
+            <span className="section-kicker">
+              {t("POURQUOI TUNILOC", "WHY TUNILOC", "لماذا تونيلوك")}
+            </span>
+            <h2>
+              {t("Trouvez votre bien idéal", "Find Your Ideal", "اعثر على عقارك المثالي")}
+              <br />
+              {t("en toute confiance", "Home with Confidence", "بكل ثقة")}
+            </h2>
+            <p className="features-subtitle">
+              {t(
+                "Tout ce dont vous avez besoin pour trouver, louer et vous installer dans le bien idéal partout en Tunisie.",
+                "Everything you need to find, rent and settle in your ideal property across Tunisia.",
+                "كل ما تحتاجه للعثور على العقار المثالي واستئجاره والاستقرار فيه عبر تونس."
+              )}
+            </p>
+
+            <ul className="features-points">
+              {advantages.map((item) => (
+                <li key={item.id}>
+                  <span className="features-check">
+                    <i className="fas fa-check"></i>
+                  </span>
+                  <span className="features-points-label">{item.label}</span>
+                </li>
+              ))}
+            </ul>
+
+            <Link to="/homes" className="features-cta">
+              {t(
+                "Découvrir nos biens",
+                "Explore Properties",
+                "اكتشف عقاراتنا"
+              )}
+              <i className={`fas fa-arrow-${isArabic ? "left" : "right"}`}></i>
+            </Link>
+          </div>
         </div>
       </div>
     </section>

@@ -137,7 +137,6 @@
   transition: color .18s;
 }
 .tl-recent-row:hover .tl-recent-row__title { color: var(--c-primary); }
-.tl-dark .tl-recent-row:hover .tl-recent-row__title { color: var(--c-light); }
 .tl-recent-row__sub { font-size: .78rem; color: var(--c-sub); margin-top: 3px; font-weight: 500; }
 
 /* Montant mis en avant */

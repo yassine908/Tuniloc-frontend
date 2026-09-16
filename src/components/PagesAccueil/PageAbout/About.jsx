@@ -1,7 +1,6 @@
 import React from "react";
 import Header from "../../common/Header/Header.jsx";
 import Footer from "../../common/Footer/footer.jsx";
-import SponsorsBar from "../../common/SponsorsBar";
 import AboutPage from "./AboutPage";
 
 function About() {
@@ -9,7 +8,6 @@ function About() {
     <>
       <Header />
       <AboutPage />
-      <SponsorsBar />
       <Footer />
     </>
   );

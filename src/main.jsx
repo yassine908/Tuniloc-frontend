@@ -62,7 +62,6 @@ import AdminReservations from './components/interfaces/adminInterface/ListeReser
 import PartnerClients from './components/interfaces/partnerInterface/ListeClients/PartnerClients.jsx';
 import PartnerReviews from './components/interfaces/partnerInterface/ListeReviews/PartnerReviews.jsx';
 import { LanguageProvider } from './components/common/Language/LanguageContext.jsx';
-import { ThemeProvider } from './components/common/DarkMode/ThemeContext.jsx';
 import { MyToastRegion } from './components/common/toast/index.jsx';
 
 
@@ -294,11 +293,9 @@ const router = createBrowserRouter([
 
 createRoot(document.getElementById('root')).render(
   <AuthProvider>
-    <ThemeProvider>
-      <LanguageProvider>
-        <RouterProvider router={router} />
-        <MyToastRegion />
-      </LanguageProvider>
-    </ThemeProvider>
+    <LanguageProvider>
+      <RouterProvider router={router} />
+      <MyToastRegion />
+    </LanguageProvider>
   </AuthProvider>
 );

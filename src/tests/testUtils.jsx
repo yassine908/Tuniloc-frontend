@@ -3,7 +3,6 @@ import React from "react";
 import { render } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "../components/authentication/Auth";
-import { ThemeProvider } from "../components/common/DarkMode/ThemeContext";
 import { LanguageProvider } from "../components/common/Language/LanguageContext";
 import { buildUser } from "./mocks/factories.js";
 
@@ -16,9 +15,7 @@ export function AllProviders({ children, initialEntries }) {
   );
   return (
     <AuthProvider>
-      <ThemeProvider>
-        <LanguageProvider>{router}</LanguageProvider>
-      </ThemeProvider>
+      <LanguageProvider>{router}</LanguageProvider>
     </AuthProvider>
   );
 }

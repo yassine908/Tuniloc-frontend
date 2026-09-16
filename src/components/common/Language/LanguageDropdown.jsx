@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { LANGUAGE_OPTIONS, useLanguage } from './LanguageContext';
 
-const LanguageDropdown = ({ onDark = false, className = '' }) => {
+const LanguageDropdown = ({ className = '' }) => {
     const { language, setLanguage, t } = useLanguage();
     const [open, setOpen] = useState(false);
     const wrapperRef = useRef(null);
@@ -25,7 +25,7 @@ const LanguageDropdown = ({ onDark = false, className = '' }) => {
     return (
         <div
             ref={wrapperRef}
-            className={`tl-lang-dropdown ${onDark ? 'tl-lang-dropdown--dark' : 'tl-lang-dropdown--light'} ${className}`.trim()}
+            className={`tl-lang-dropdown tl-lang-dropdown--light ${className}`.trim()}
         >
             <button
                 type="button"

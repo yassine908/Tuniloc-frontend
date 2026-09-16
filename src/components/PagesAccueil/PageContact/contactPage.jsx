@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import axios from "axios";
 import Footer from "../../common/Footer/footer.jsx";
-import SponsorsBar from "../../common/SponsorsBar";
 import Header from "../../common/Header/Header.jsx";
 import { useLanguage } from "../../common/Language/LanguageContext";
 import { apiUrl } from "../../common/http";
@@ -354,7 +353,6 @@ function ContactPage() {
                 </div>
             </section>
             
-            <SponsorsBar />
             <Footer />
         </>
     );

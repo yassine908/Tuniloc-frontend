@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef, useCallback } from "react";
-import { useNavigate, useOutletContext } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { toast } from "@toast";
 import {
   httpGet,
@@ -133,7 +133,6 @@ const initErrors = {};
 
 const PartnerRequestFlow = () => {
   const navigate = useNavigate();
-  const { darkMode } = useOutletContext?.() || {};
   const { t } = useLanguage();
 
   const STEPS = [
@@ -377,7 +376,7 @@ const PartnerRequestFlow = () => {
   // ── Écran de succès ──
   if (submitted) {
     return (
-      <div className={`tl-page${darkMode ? " tl-dark" : ""}`}>
+      <div className="tl-page">
         <div className="tl-card">
           <div className="tl-partner-success">
             <span className="tl-partner-success__icon">🎉</span>
@@ -436,7 +435,7 @@ const PartnerRequestFlow = () => {
     const cfg = STATUS_MAP[existingRequest.status] || STATUS_MAP.pending;
 
     return (
-      <div className={`tl-page${darkMode ? " tl-dark" : ""}`}>
+      <div className="tl-page">
         <div className="tl-page-header">
           <div>
             <h1 className="tl-page-title">
@@ -585,7 +584,7 @@ const PartnerRequestFlow = () => {
   }
 
   return (
-    <div className={`tl-page${darkMode ? " tl-dark" : ""}`}>
+    <div className="tl-page">
       {/* En-tête */}
       <div className="tl-page-header">
         <div>

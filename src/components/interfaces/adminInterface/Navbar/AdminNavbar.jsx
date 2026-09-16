@@ -3,15 +3,14 @@ import { Search, User, Settings, LogOut, Menu, X, Bell } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Authcontext } from "../../../authentication/Auth";
 import LanguageDropdown from "../../../common/Language/LanguageDropdown";
-import { useTheme } from "../../../common/DarkMode/ThemeContext";
 import { useLanguage } from "../../../common/Language/LanguageContext";
 import { getInitials, readStoredUser, resolveAvatarUrl } from "../../../common/Avatar/profileUtils";
 import NotificationBell from "../../../common/notifications/NotificationBell";
+import logo from "../../../../assets/logo.png";
 
 const AdminNavbar = ({ onSearchChange, searchQuery = "" }) => {
   const navigate = useNavigate();
   const { user, logout } = useContext(Authcontext);
-  const { darkMode, toggleDarkMode } = useTheme();
   const { t } = useLanguage();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -56,8 +55,7 @@ const AdminNavbar = ({ onSearchChange, searchQuery = "" }) => {
         <div style={styles.content}>
           {/* Logo avec effet de dégradé */}
           <div style={styles.logo}>
-            
-            <span style={styles.logoText}>TuniLoc</span>
+            <img src={logo} alt="TuniLoc" style={{ height: "40px", width: "auto", objectFit: "contain" }} />
           </div>
 
           {/* Search Bar - Desktop avec effet glassmorphism */}
@@ -85,23 +83,7 @@ const AdminNavbar = ({ onSearchChange, searchQuery = "" }) => {
 
           {/* Navigation Items - Desktop */}
           <div style={styles.navItemsDesktop} className="nav-items-desktop">
-            <LanguageDropdown onDark className="dashboard-lang-dropdown" />
-
-            <button className="tl-icon-btn" onClick={toggleDarkMode} title={darkMode ? t("Mode clair", "Light mode", "الوضع الفاتح") : t("Mode sombre", "Dark mode", "الوضع الداكن")}>
-              {darkMode ? (
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="17" height="17">
-                  <circle cx="12" cy="12" r="5" />
-                  <line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" />
-                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-                  <line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" />
-                  <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-                </svg>
-              ) : (
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="17" height="17">
-                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                </svg>
-              )}
-            </button>
+            <LanguageDropdown className="dashboard-lang-dropdown" />
 
             {/* Notifications */}
             <NotificationBell />
@@ -221,27 +203,8 @@ const AdminNavbar = ({ onSearchChange, searchQuery = "" }) => {
               {/* Mobile Notifications - Hide since NotificationBell handles both */}
 
               <div style={{ padding: "0.75rem 1rem" }}>
-                <LanguageDropdown onDark className="dashboard-lang-dropdown" />
+                <LanguageDropdown className="dashboard-lang-dropdown" />
               </div>
-
-              <button style={styles.mobileMenuItem} className="mobile-item" onClick={toggleDarkMode}>
-                <span>
-                  {darkMode ? (
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="17" height="17">
-                      <circle cx="12" cy="12" r="5" />
-                      <line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" />
-                      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-                      <line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" />
-                      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-                    </svg>
-                  ) : (
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="17" height="17">
-                      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                    </svg>
-                  )}
-                </span>
-                <span>{darkMode ? t("Mode clair", "Light mode", "الوضع الفاتح") : t("Mode sombre", "Dark mode", "الوضع الداكن")}</span>
-              </button>
 
               <button style={styles.mobileMenuItem} className="mobile-item">
                 <Settings size={20} />

@@ -1,0 +1,243 @@
+{
+  "${apiUrl}user": [
+    "GET in src\\components\\authentication\\Auth.jsx",
+    "UNKNOWN in src\\components\\authentication\\Auth.jsx"
+  ],
+  "${apiUrl}forgot-password": [
+    "POST in src\\components\\authentication\\ForgotPassword\\ForgotPassword.jsx",
+    "UNKNOWN in src\\components\\authentication\\ForgotPassword\\ForgotPassword.jsx"
+  ],
+  "${apiUrl}reset-password": [
+    "POST in src\\components\\authentication\\ResetPassword\\ResetPassword.jsx",
+    "UNKNOWN in src\\components\\authentication\\ResetPassword\\ResetPassword.jsx"
+  ],
+  "${apiUrl}auth/verify-set-password-token?token=${token}": [
+    "GET in src\\components\\authentication\\SetPassword\\SetPassword.jsx",
+    "UNKNOWN in src\\components\\authentication\\SetPassword\\SetPassword.jsx"
+  ],
+  "${apiUrl}auth/set-password": [
+    "GET in src\\components\\authentication\\SetPassword\\SetPassword.jsx",
+    "UNKNOWN in src\\components\\authentication\\SetPassword\\SetPassword.jsx"
+  ],
+  "${apiUrl}authenticate": [
+    "GET in src\\components\\authentication\\SignIn\\signin.jsx",
+    "UNKNOWN in src\\components\\authentication\\SignIn\\signin.jsx"
+  ],
+  "${apiUrl}auth/google": [
+    "UNKNOWN in src\\components\\authentication\\SignIn\\signin.jsx",
+    "UNKNOWN in src\\components\\authentication\\SignUp\\signup.jsx"
+  ],
+  "${apiUrl}auth/facebook": [
+    "UNKNOWN in src\\components\\authentication\\SignIn\\signin.jsx",
+    "UNKNOWN in src\\components\\authentication\\SignUp\\signup.jsx"
+  ],
+  "${apiUrl}signup": [
+    "GET in src\\components\\authentication\\SignUp\\signup.jsx",
+    "UNKNOWN in src\\components\\authentication\\SignUp\\signup.jsx"
+  ],
+  "${apiUrl}amenities": [
+    "GET in src\\components\\common\\Amenities\\AmenitiesSelector.jsx",
+    "UNKNOWN in src\\components\\common\\Amenities\\AmenitiesSelector.jsx"
+  ],
+  "${apiUrl}suggestions/${serviceId}?limit=12": [
+    "GET in src\\components\\common\\Services\\SuggestedProperties.jsx",
+    "UNKNOWN in src\\components\\common\\Services\\SuggestedProperties.jsx"
+  ],
+  "${apiUrl}services/${serviceId}/share": [
+    "GET in src\\components\\common\\ShareService\\ServiceSharePanel.jsx",
+    "UNKNOWN in src\\components\\common\\ShareService\\ServiceSharePanel.jsx"
+  ],
+  "${apiUrl}admin/amenities": [
+    "GET in src\\components\\interfaces\\adminInterface\\Amenities\\AmenitiesAdmin.jsx",
+    "POST in src\\components\\interfaces\\adminInterface\\Amenities\\AmenitiesAdmin.jsx",
+    "UNKNOWN in src\\components\\interfaces\\adminInterface\\Amenities\\AmenitiesAdmin.jsx",
+    "UNKNOWN in src\\components\\interfaces\\adminInterface\\Amenities\\AmenitiesAdmin.jsx"
+  ],
+  "${apiUrl}admin/amenities/${amenity.id}": [
+    "PATCH in src\\components\\interfaces\\adminInterface\\Amenities\\AmenitiesAdmin.jsx",
+    "UNKNOWN in src\\components\\interfaces\\adminInterface\\Amenities\\AmenitiesAdmin.jsx"
+  ],
+  "${apiUrl}admin/amenities/${currentAmenity.id}": [
+    "PUT in src\\components\\interfaces\\adminInterface\\Amenities\\AmenitiesAdmin.jsx",
+    "UNKNOWN in src\\components\\interfaces\\adminInterface\\Amenities\\AmenitiesAdmin.jsx"
+  ],
+  "${apiUrl}admin/reservations": [
+    "GET in src\\components\\interfaces\\adminInterface\\Dashboard\\AdminSchedule.jsx",
+    "UNKNOWN in src\\components\\interfaces\\adminInterface\\Dashboard\\AdminSchedule.jsx",
+    "GET in src\\components\\interfaces\\adminInterface\\Dashboard\\dashboard.jsx",
+    "UNKNOWN in src\\components\\interfaces\\adminInterface\\Dashboard\\dashboard.jsx"
+  ],
+  "${apiUrl}services": [
+    "GET in src\\components\\interfaces\\adminInterface\\Dashboard\\dashboard.jsx",
+    "UNKNOWN in src\\components\\interfaces\\adminInterface\\Dashboard\\dashboard.jsx",
+    "GET in src\\components\\interfaces\\partnerInterface\\Dashboard\\PartnerDashboard.jsx",
+    "UNKNOWN in src\\components\\interfaces\\partnerInterface\\Dashboard\\PartnerDashboard.jsx"
+  ],
+  "${apiUrl}getClients": [
+    "GET in src\\components\\interfaces\\adminInterface\\Dashboard\\dashboard.jsx",
+    "UNKNOWN in src\\components\\interfaces\\adminInterface\\Dashboard\\dashboard.jsx"
+  ],
+  "${apiUrl}getPartners": [
+    "GET in src\\components\\interfaces\\adminInterface\\Dashboard\\dashboard.jsx",
+    "UNKNOWN in src\\components\\interfaces\\adminInterface\\Dashboard\\dashboard.jsx"
+  ],
+  "${apiUrl}admin/partner-requests": [
+    "GET in src\\components\\interfaces\\adminInterface\\Dashboard\\dashboard.jsx",
+    "UNKNOWN in src\\components\\interfaces\\adminInterface\\Dashboard\\dashboard.jsx"
+  ],
+  "${apiUrl}admin/contact-messages": [
+    "GET in src\\components\\interfaces\\adminInterface\\Dashboard\\dashboard.jsx",
+    "UNKNOWN in src\\components\\interfaces\\adminInterface\\Dashboard\\dashboard.jsx"
+  ],
+  "${apiUrl}${endpoint}": [
+    "UNKNOWN in src\\components\\interfaces\\adminInterface\\ListeContact\\ContactTable.jsx"
+  ],
+  "${apiUrl}admin/partner-requests/${requestId}/documents/${documentId}/download": [
+    "UNKNOWN in src\\components\\interfaces\\adminInterface\\ListePartnersRequests\\ListPartnerRequest.jsx"
+  ],
+  "${apiUrl}admin/reviews?page=${currentPage}${statusParam}": [
+    "GET in src\\components\\interfaces\\adminInterface\\ListeReviews\\ReviewsManagement.jsx",
+    "UNKNOWN in src\\components\\interfaces\\adminInterface\\ListeReviews\\ReviewsManagement.jsx"
+  ],
+  "${apiUrl}admin/reviews/${reviewId}/status": [
+    "GET in src\\components\\interfaces\\adminInterface\\ListeReviews\\ReviewsManagement.jsx",
+    "UNKNOWN in src\\components\\interfaces\\adminInterface\\ListeReviews\\ReviewsManagement.jsx"
+  ],
+  "${apiUrl}my-messages": [
+    "GET in src\\components\\interfaces\\clientInterface\\Contact\\ClientContacts.jsx",
+    "UNKNOWN in src\\components\\interfaces\\clientInterface\\Contact\\ClientContacts.jsx"
+  ],
+  "${apiUrl}contact": [
+    "GET in src\\components\\interfaces\\clientInterface\\Contact\\ClientContacts.jsx",
+    "UNKNOWN in src\\components\\interfaces\\clientInterface\\Contact\\ClientContacts.jsx"
+  ],
+  "${apiUrl}user/${user.id}/reservations": [
+    "GET in src\\components\\interfaces\\clientInterface\\Dashboard\\ClientDashboard.jsx",
+    "UNKNOWN in src\\components\\interfaces\\clientInterface\\Dashboard\\ClientDashboard.jsx"
+  ],
+  "${apiUrl}favorites": [
+    "GET in src\\components\\interfaces\\clientInterface\\Dashboard\\ClientDashboard.jsx",
+    "UNKNOWN in src\\components\\interfaces\\clientInterface\\Dashboard\\ClientDashboard.jsx",
+    "GET in src\\components\\interfaces\\clientInterface\\Favoris\\ClientFavoris.jsx",
+    "UNKNOWN in src\\components\\interfaces\\clientInterface\\Favoris\\ClientFavoris.jsx",
+    "GET in src\\components\\interfaces\\clientInterface\\ListeServices\\ClientListingsPage.jsx",
+    "GET in src\\components\\interfaces\\clientInterface\\ListeServices\\ClientListingsPage.jsx",
+    "UNKNOWN in src\\components\\interfaces\\clientInterface\\ListeServices\\ClientListingsPage.jsx",
+    "UNKNOWN in src\\components\\interfaces\\clientInterface\\ListeServices\\ClientListingsPage.jsx"
+  ],
+  "${apiUrl}favorites/${serviceId}": [
+    "GET in src\\components\\interfaces\\clientInterface\\Favoris\\ClientFavoris.jsx",
+    "UNKNOWN in src\\components\\interfaces\\clientInterface\\Favoris\\ClientFavoris.jsx",
+    "GET in src\\components\\interfaces\\clientInterface\\ListeServices\\ClientListingsPage.jsx",
+    "UNKNOWN in src\\components\\interfaces\\clientInterface\\ListeServices\\ClientListingsPage.jsx"
+  ],
+  "${apiUrl}auth/resend-set-password": [
+    "GET in src\\components\\interfaces\\clientInterface\\GuestAccountBanner.jsx",
+    "UNKNOWN in src\\components\\interfaces\\clientInterface\\GuestAccountBanner.jsx"
+  ],
+  "${apiUrl}get-services": [
+    "GET in src\\components\\interfaces\\clientInterface\\ListeServices\\ClientListingsPage.jsx",
+    "UNKNOWN in src\\components\\interfaces\\clientInterface\\ListeServices\\ClientListingsPage.jsx",
+    "GET in src\\components\\PagesAccueil\\PageHome\\AllHomes.jsx",
+    "UNKNOWN in src\\components\\PagesAccueil\\PageHome\\AllHomes.jsx"
+  ],
+  "${apiUrl}service-detail/${id}": [
+    "GET in src\\components\\interfaces\\clientInterface\\ListeServices\\ServiceDetails.jsx",
+    "UNKNOWN in src\\components\\interfaces\\clientInterface\\ListeServices\\ServiceDetails.jsx",
+    "GET in src\\components\\PagesAccueil\\PageHome\\HomeDetails.jsx",
+    "UNKNOWN in src\\components\\PagesAccueil\\PageHome\\HomeDetails.jsx"
+  ],
+  "${apiUrl}my-reservations?service_id=${id}&status=completed": [
+    "GET in src\\components\\interfaces\\clientInterface\\ListeServices\\ServiceDetails.jsx",
+    "UNKNOWN in src\\components\\interfaces\\clientInterface\\ListeServices\\ServiceDetails.jsx"
+  ],
+  "${apiUrl}client/partner-request": [
+    "GET in src\\components\\interfaces\\clientInterface\\PartnerRequest\\PartnerRequestFlow.jsx",
+    "GET in src\\components\\interfaces\\clientInterface\\PartnerRequest\\PartnerRequestFlow.jsx",
+    "GET in src\\components\\interfaces\\clientInterface\\PartnerRequest\\PartnerRequestFlow.jsx",
+    "UNKNOWN in src\\components\\interfaces\\clientInterface\\PartnerRequest\\PartnerRequestFlow.jsx",
+    "UNKNOWN in src\\components\\interfaces\\clientInterface\\PartnerRequest\\PartnerRequestFlow.jsx",
+    "UNKNOWN in src\\components\\interfaces\\clientInterface\\PartnerRequest\\PartnerRequestFlow.jsx"
+  ],
+  "${apiUrl}client/partner-request/documents": [
+    "GET in src\\components\\interfaces\\clientInterface\\PartnerRequest\\PartnerRequestFlow.jsx",
+    "UNKNOWN in src\\components\\interfaces\\clientInterface\\PartnerRequest\\PartnerRequestFlow.jsx"
+  ],
+  "${apiUrl}partner/reservations": [
+    "GET in src\\components\\interfaces\\partnerInterface\\Dashboard\\PartnerDashboard.jsx",
+    "UNKNOWN in src\\components\\interfaces\\partnerInterface\\Dashboard\\PartnerDashboard.jsx"
+  ],
+  "${apiUrl}partner/cancellation-status": [
+    "GET in src\\components\\interfaces\\partnerInterface\\Dashboard\\PartnerDashboard.jsx",
+    "UNKNOWN in src\\components\\interfaces\\partnerInterface\\Dashboard\\PartnerDashboard.jsx"
+  ],
+  "${apiUrl}partner/request-cancellation": [
+    "GET in src\\components\\interfaces\\partnerInterface\\Dashboard\\PartnerDashboard.jsx",
+    "UNKNOWN in src\\components\\interfaces\\partnerInterface\\Dashboard\\PartnerDashboard.jsx"
+  ],
+  "${apiUrl}partner/reservations?page=${page}${statusParam}": [
+    "GET in src\\components\\interfaces\\partnerInterface\\ListeReservations\\PartnerReservations.jsx",
+    "UNKNOWN in src\\components\\interfaces\\partnerInterface\\ListeReservations\\PartnerReservations.jsx"
+  ],
+  "${apiUrl}partner/reservations/${reservation.id}/status": [
+    "GET in src\\components\\interfaces\\partnerInterface\\ListeReservations\\PartnerReservations.jsx",
+    "UNKNOWN in src\\components\\interfaces\\partnerInterface\\ListeReservations\\PartnerReservations.jsx"
+  ],
+  "http://127.0.0.1:8000/api/contact": [
+    "POST in src\\components\\PagesAccueil\\PageContact\\contactPage.jsx"
+  ],
+  "${apiUrl}services/${id}/reviews": [
+    "GET in src\\components\\PagesAccueil\\PageHome\\HomeDetails.jsx",
+    "UNKNOWN in src\\components\\PagesAccueil\\PageHome\\HomeDetails.jsx"
+  ],
+  "${apiUrl}reviews": [
+    "GET in src\\components\\PagesAccueil\\PageHome\\HomeDetails.jsx",
+    "UNKNOWN in src\\components\\PagesAccueil\\PageHome\\HomeDetails.jsx",
+    "GET in src\\components\\reviews\\useReviews.js",
+    "UNKNOWN in src\\components\\reviews\\useReviews.js"
+  ],
+  "${apiUrl}latestServices?limit=3": [
+    "GET in src\\components\\PagesAccueil\\PageHome\\LatestService.jsx",
+    "UNKNOWN in src\\components\\PagesAccueil\\PageHome\\LatestService.jsx"
+  ],
+  "${apiUrl}testimonials?limit=6": [
+    "GET in src\\components\\PagesAccueil\\PageHome\\Testimonials.jsx",
+    "UNKNOWN in src\\components\\PagesAccueil\\PageHome\\Testimonials.jsx"
+  ],
+  "${apiUrl}partners-public": [
+    "GET in src\\components\\PagesAccueil\\PagePartnership\\Partnership.jsx",
+    "UNKNOWN in src\\components\\PagesAccueil\\PagePartnership\\Partnership.jsx"
+  ],
+  "${apiUrl}reservations${buildQueryString(filters)}": [
+    "GET in src\\components\\reservations\\useReservations.js",
+    "UNKNOWN in src\\components\\reservations\\useReservations.js"
+  ],
+  "${apiUrl}my-reservations${buildQueryString(filters)}": [
+    "GET in src\\components\\reservations\\useReservations.js",
+    "UNKNOWN in src\\components\\reservations\\useReservations.js"
+  ],
+  "${apiUrl}reservations": [
+    "GET in src\\components\\reservations\\useReservations.js",
+    "UNKNOWN in src\\components\\reservations\\useReservations.js"
+  ],
+  "${apiUrl}reservations/${id}/cancel": [
+    "GET in src\\components\\reservations\\useReservations.js",
+    "UNKNOWN in src\\components\\reservations\\useReservations.js"
+  ],
+  "${apiUrl}partner/reservations${buildQueryString(filters)}": [
+    "GET in src\\components\\reservations\\useReservations.js",
+    "UNKNOWN in src\\components\\reservations\\useReservations.js"
+  ],
+  "${apiUrl}partner/reservations/${id}/status": [
+    "GET in src\\components\\reservations\\useReservations.js",
+    "UNKNOWN in src\\components\\reservations\\useReservations.js"
+  ],
+  "${apiUrl}services/${serviceId}/reviews?page=${pageNum}": [
+    "GET in src\\components\\reviews\\useReviews.js",
+    "UNKNOWN in src\\components\\reviews\\useReviews.js"
+  ],
+  "${apiUrl}reviews/can-review/${reservationId}": [
+    "GET in src\\components\\reviews\\useReviews.js",
+    "UNKNOWN in src\\components\\reviews\\useReviews.js"
+  ]
+}

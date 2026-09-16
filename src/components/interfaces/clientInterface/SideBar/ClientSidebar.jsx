@@ -5,7 +5,7 @@ import { useLanguage } from "../../../common/Language/LanguageContext";
 import { getInitials, readStoredUser, resolveAvatarUrl } from "../../../common/Avatar/profileUtils";
 import "./Clientsidebar.css";
 
-const ClientSidebar = ({ darkMode }) => {
+const ClientSidebar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user: authUser, logout } = useContext(Authcontext);
@@ -91,7 +91,7 @@ const ClientSidebar = ({ darkMode }) => {
   ];
 
   return (
-    <aside className={`tl-sidebar${isCollapsed ? " tl-sidebar--collapsed" : ""}${darkMode ? " tl-dark" : ""}`}>
+    <aside className={`tl-sidebar${isCollapsed ? " tl-sidebar--collapsed" : ""}`}>
       {/* Toggle collapse */}
       <button className="tl-sidebar__toggle" onClick={() => setIsCollapsed(!isCollapsed)} title={isCollapsed ? t("Deplier", "Expand", "توسيع") : t("Reduire", "Collapse", "تصغير") }>
         {isCollapsed ? (

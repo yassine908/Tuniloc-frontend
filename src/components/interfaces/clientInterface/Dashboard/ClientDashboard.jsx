@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useContext } from "react";
-import { useNavigate, useOutletContext } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { httpGet } from "../../common/http";
 import { Authcontext } from "../../authentication/Auth";
 import { useLanguage } from "../../common/Language/LanguageContext";
@@ -9,7 +9,6 @@ const ClientDashboardPage = () => {
   const navigate = useNavigate();
   const { user } = useContext(Authcontext);
   const { language, t } = useLanguage();
-  const { darkMode } = useOutletContext?.() || {};
   const locale = language === "ar" ? "ar-TN" : language === "en" ? "en-US" : "fr-FR";
 
   const [reservations, setReservations] = useState([]);
@@ -125,7 +124,7 @@ const ClientDashboardPage = () => {
   );
 
   return (
-    <div className={`tl-page${darkMode ? " tl-dark" : ""}`}>
+    <div className="tl-page">
 
       {/* ── Bannière de bienvenue ── */}
       <div className="tl-welcome-banner">

@@ -69,6 +69,7 @@ const resolveStringUrl = (value, transformation) => {
   // to the backend host, not to the Vite frontend host.
   if (isLocalStoragePath(value)) {
     return localStorageUrl(value);
+  }
   const clean = value.startsWith("/") ? value.slice(1) : value;
 
   // Local storage paths (e.g. storage/proprieté/...)
@@ -108,12 +109,6 @@ export const serviceImageUrl = (img, size = "large") => {
       return transformation ? insertTransformation(img.secure_url, transformation) : img.secure_url;
     }
     return localStorageUrl(img.secure_url);
-      return transformation && img.secure_url.includes("/upload/")
-        ? insertTransformation(img.secure_url, transformation)
-        : img.secure_url;
-    }
-    const cleanSecure = img.secure_url.startsWith("/") ? img.secure_url.slice(1) : img.secure_url;
-    return `${fileUrl}${cleanSecure}`;
   }
 
   // 3. Legacy local storage

@@ -428,6 +428,7 @@ const HomeDetails = () => {
 
   /* Lightbox helpers */
   const imgs = homeDetails?.images ?? [];
+  const videos = homeDetails?.videos ?? [];
   const openLightbox = (i) => setLightbox({ open: true, index: i });
   const closeLightbox = () => setLightbox({ open: false, index: 0 });
   const prevImg = () => setLightbox((lb) => ({ ...lb, index: (lb.index - 1 + imgs.length) % imgs.length }));
@@ -511,6 +512,17 @@ const HomeDetails = () => {
               <i className="bi bi-images" /> Photos
               <span className="pmap-tab-count">{imgs.length}</span>
             </button>
+            {videos.length > 0 && (
+              <button
+                className={`pmap-tab${activeTab === "video" ? " active" : ""}`}
+                onClick={() => setActiveTab("video")}
+                type="button"
+                aria-pressed={activeTab === "video"}
+              >
+                <i className="bi bi-play-circle-fill" /> Vidéo
+                <span className="pmap-tab-count">{videos.length}</span>
+              </button>
+            )}
             <button
               className={`pmap-tab${activeTab === "map" ? " active" : ""}`}
               onClick={() => setActiveTab("map")}
@@ -526,6 +538,18 @@ const HomeDetails = () => {
               imgs={imgs} title={homeDetails.title}
               homeDetails={homeDetails} onOpen={openLightbox}
             />
+          ) : activeTab === "video" && videos.length > 0 ? (
+            <div className="hdp-video-wrap">
+              <video
+                src={videos[0].secure_url}
+                poster={videos[0].thumbnail_url}
+                controls
+                className="hdp-video-player-hero"
+                preload="metadata"
+              >
+                Votre navigateur ne prend pas en charge la lecture vidéo.
+              </video>
+            </div>
           ) : (
             <PropertyMap
               latitude={homeDetails.latitude ?? null}
@@ -569,6 +593,31 @@ const HomeDetails = () => {
                     </h3>
                     <div className="hdp-desc-content"
                       dangerouslySetInnerHTML={{ __html: homeDetails.full_description }} />
+                  </div>
+                )}
+
+                {/* Section Vidéo de la maison (uniquement si le partenaire en a ajouté) */}
+                {videos.length > 0 && (
+                  <div className="hdp-section hdp-video-section">
+                    <h3 className="hdp-section-title">
+                      <span className="hdp-section-icon"><i className="bi bi-camera-video-fill" /></span>
+                      Vidéo de la maison
+                    </h3>
+                    <div className="hdp-video-container">
+                      {videos.map((vid, idx) => (
+                        <div key={vid.id || idx} className="hdp-video-item">
+                          <video
+                            src={vid.secure_url}
+                            poster={vid.thumbnail_url}
+                            controls
+                            className="hdp-video-player"
+                            preload="metadata"
+                          >
+                            Votre navigateur ne prend pas en charge la lecture vidéo.
+                          </video>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
 

@@ -58,6 +58,9 @@ import AdminContactMessages from './components/interfaces/adminInterface/ListeCo
 import AdminSchedule from './components/interfaces/adminInterface/Dashboard/AdminSchedule.jsx';
 import AmenitiesAdmin from './components/interfaces/adminInterface/Amenities/AmenitiesAdmin.jsx';
 import ReviewsManagement from './components/interfaces/adminInterface/ListeReviews/ReviewsManagement.jsx';
+import AdminReservations from './components/interfaces/adminInterface/ListeReservations/AdminReservations.jsx';
+import PartnerClients from './components/interfaces/partnerInterface/ListeClients/PartnerClients.jsx';
+import PartnerReviews from './components/interfaces/partnerInterface/ListeReviews/PartnerReviews.jsx';
 import { LanguageProvider } from './components/common/Language/LanguageContext.jsx';
 import { MyToastRegion } from './components/common/toast/index.jsx';
 
@@ -197,6 +200,14 @@ const router = createBrowserRouter([
         element: <PartnerReservations />
       },
       {
+        path: 'clients',
+        element: <PartnerClients />
+      },
+      {
+        path: 'reviews',
+        element: <PartnerReviews />
+      },
+      {
         path: 'settings',
         element: <SettingsPage />
       },
@@ -231,12 +242,8 @@ const router = createBrowserRouter([
         element: <ListingsTable /> // ⚠️ ListingsTable s'affiche dans <Outlet />
       },
       {
-        path: 'listings/create',
-        element: <Create /> // ⚠️ ListingsTable s'affiche dans <Outlet />
-      },
-      {
-        path: 'listings/edit/:id',
-        element: <Edit /> // ⚠️ ListingsTable s'affiche dans <Outlet />
+        path: 'reservations',
+        element: <AdminReservations />
       },
       {
         path: 'clients',

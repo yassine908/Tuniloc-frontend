@@ -69,6 +69,11 @@ const resolveStringUrl = (value, transformation) => {
   // to the backend host, not to the Vite frontend host.
   if (isLocalStoragePath(value)) {
     return localStorageUrl(value);
+  const clean = value.startsWith("/") ? value.slice(1) : value;
+
+  // Local storage paths (e.g. storage/proprieté/...)
+  if (clean.startsWith("storage/") || clean.startsWith("proprieté/") || clean.startsWith("propriete/")) {
+    return `${fileUrl}${clean}`;
   }
 
   // Looks like a Cloudinary public_id (contains a folder, no extension, or
@@ -79,24 +84,12 @@ const resolveStringUrl = (value, transformation) => {
   }
 
   // Legacy local-storage path (filename or "services/xxx.jpg")
-  const clean = value.startsWith("/") ? value.slice(1) : value;
   const legacyPath = clean.startsWith("uploads/") ? clean : `uploads/services/large/${clean}`;
   return `${fileUrl}${legacyPath}`;
 };
 
 /**
  * Resolve a service image (or raw image descriptor) to a display URL.
- *
- * Priority:
- *   1. Optimised Cloudinary URL built from `public_id` (best — enables
- *      f_auto/q_auto/format negotiation + on-the-fly resizing).
- *   2. `secure_url` returned by Cloudinary (still optimised when present).
- *   3. Legacy local-storage path `${fileUrl}uploads/services/<size>/<name>`
- *      — kept for backward compatibility with pre-Cloudinary listings.
- *
- * @param {{public_id?:string, secure_url?:string, name?:string, resource_type?:string}} img
- * @param {"thumb"|"small"|"large"|"full"} size
- * @returns {string|null}
  */
 export const serviceImageUrl = (img, size = "large") => {
   if (!img) return null;
@@ -109,16 +102,26 @@ export const serviceImageUrl = (img, size = "large") => {
     if (fromPublic) return fromPublic;
   }
 
-  // 2. Cloudinary secure_url — inject a transformation if possible
+  // 2. Cloudinary secure_url or local storage URL — inject a transformation if possible
   if (img.secure_url) {
     if (img.secure_url.startsWith("http://") || img.secure_url.startsWith("https://")) {
       return transformation ? insertTransformation(img.secure_url, transformation) : img.secure_url;
     }
     return localStorageUrl(img.secure_url);
+      return transformation && img.secure_url.includes("/upload/")
+        ? insertTransformation(img.secure_url, transformation)
+        : img.secure_url;
+    }
+    const cleanSecure = img.secure_url.startsWith("/") ? img.secure_url.slice(1) : img.secure_url;
+    return `${fileUrl}${cleanSecure}`;
   }
 
   // 3. Legacy local storage
   if (img.name) {
+    if (img.name.includes("/")) {
+      const cleanName = img.name.startsWith("/") ? img.name.slice(1) : img.name;
+      return `${fileUrl}${cleanName}`;
+    }
     return `${LEGACY_BASE}${size}/${img.name}`;
   }
 

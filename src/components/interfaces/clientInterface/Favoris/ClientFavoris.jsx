@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { fileUrl, httpGet, httpDelete } from "../../../common/http";
+import { useNavigate, useOutletContext } from "react-router-dom";
+import { httpGet, httpDelete } from "../../../common/http";
+import { serviceImageUrl } from "../../../common/cloudinaryUrl";
 import "../ListeServices/ClientListingsPage.css";
 import "./ClientFavoritesPage.css";
 
@@ -126,10 +129,12 @@ const ClientFavoritesPage = () => {
               >
                 {/* Image */}
                 <div className="tl-property-card__img-wrap" onClick={() => navigate(`/client/service/${s.id}`)}>
-                  {s.images?.[0]?.name ? (
+                  {s.images?.[0] || s.image ? (
                     <img
                       className="tl-property-card__img"
-                      src={`${fileUrl}uploads/services/small/${s.images[0].name}`}
+                      src={s.images?.[0]
+                        ? serviceImageUrl(s.images[0], "small")
+                        : serviceImageUrl(s.image, "small")}
                       alt={s.title}
                       onError={(e) => { e.target.style.display = "none"; }}
                     />

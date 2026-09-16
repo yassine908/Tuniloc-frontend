@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { fileUrl, httpGet, httpPost, httpDelete } from "../../../common/http";
+import { useNavigate, useOutletContext } from "react-router-dom";
+import { httpGet, httpPost, httpDelete } from "../../../common/http";
+import { serviceImageUrl } from "../../../common/cloudinaryUrl";
 import MapView from "../../../common/Services/MapView";
 import "./ClientListingsPage.css";
 
@@ -32,7 +33,7 @@ const TLCarousel = ({ images, title }) => {
     <div className="tl-carousel">
       <img
         className="tl-carousel__img"
-        src={`${fileUrl}uploads/services/small/${images[idx].name}`}
+        src={serviceImageUrl(images[idx], "small") || "https://placehold.co/800x600/0A3D62/ffffff?text=Photo"}
         alt={title || "Hébergement"}
         onError={(e) => { e.target.style.display = "none"; }}
       />

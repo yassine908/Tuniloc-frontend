@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { Authcontext } from "../../../authentication/Auth";
 import {
   LayoutDashboard, Home, Calendar, Settings,
-  ChevronLeft, ChevronRight, LogOut, PlusCircle,
+  ChevronLeft, ChevronRight, LogOut, PlusCircle, Users, Star,
 } from "lucide-react";
 import { useLanguage } from "../../../common/Language/LanguageContext";
 import { getInitials, resolveAvatarUrl } from "../../../common/Avatar/profileUtils";
@@ -45,6 +45,8 @@ const PartnerSidebar = () => {
         { label: t("Mes propriétés", "My properties", "عقاراتي"),     icon: Home,            path: "/partner/properties" },
         { label: t("Ajouter un bien","Add property",  "اضافة عقار"), icon: PlusCircle,      path: "/partner/listings/create" },
         { label: t("Réservations",   "Bookings",      "الحجوزات"),    icon: Calendar,        path: "/partner/reservations", badge: true },
+        { label: t("Mes clients",    "My clients",    "عملائي"),         icon: Users,           path: "/partner/clients" },
+        { label: t("Avis clients",   "Reviews",       "التقييمات"),       icon: Star,            path: "/partner/reviews" },
       ],
     },
     {

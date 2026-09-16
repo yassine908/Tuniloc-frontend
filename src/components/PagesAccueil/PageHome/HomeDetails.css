@@ -1142,3 +1142,50 @@
     font-size: 1.15rem;
   }
 }
+
+/* =============================================
+   VIDEO PLAYER & SECTION
+============================================= */
+.hdp-video-wrap {
+  width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #000000;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+  margin-top: 10px;
+}
+
+.hdp-video-player-hero {
+  width: 100%;
+  max-height: 520px;
+  display: block;
+  object-fit: contain;
+  background: #000000;
+}
+
+.hdp-video-section {
+  margin-top: 2rem;
+}
+
+.hdp-video-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-top: 1rem;
+}
+
+.hdp-video-item {
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #05070d;
+  box-shadow: 0 4px 20px rgba(10, 61, 98, 0.12);
+}
+
+.hdp-video-player {
+  width: 100%;
+  max-height: 480px;
+  display: block;
+  outline: none;
+  background: #000000;
+}

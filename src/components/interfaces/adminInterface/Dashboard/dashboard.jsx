@@ -270,8 +270,15 @@ export default function AdminDashboard() {
       (s) => s.status === "available" || !s.status,
     ).length;
     const reserved = total - available;
-    const revenue = properties.reduce(
-      (s, p) => s + (parseFloat(p.price) || 0),
+    const confirmedOrCompletedRes = reservations.filter(
+      (r) =>
+        r.status === "confirmed" ||
+        r.status === "completed" ||
+        r.status?.value === "confirmed" ||
+        r.status?.value === "completed",
+    );
+    const revenue = confirmedOrCompletedRes.reduce(
+      (s, r) => s + (parseFloat(r.total_price || r.price || 0) * 0.10),
       0,
     );
     const totalClients = clients.length;
@@ -349,10 +356,21 @@ export default function AdminDashboard() {
     () => groupByMonth(reservations, "created_at", monthLabels),
     [reservations, monthLabels],
   );
-  const revenueByMonth = useMemo(
-    () => groupByMonth(properties, "created_at", monthLabels),
-    [properties, monthLabels],
-  );
+  const revenueByMonth = useMemo(() => {
+    const validRes = reservations
+      .filter(
+        (r) =>
+          r.status === "confirmed" ||
+          r.status === "completed" ||
+          r.status?.value === "confirmed" ||
+          r.status?.value === "completed",
+      )
+      .map((r) => ({
+        ...r,
+        price: (parseFloat(r.total_price || r.price || 0) * 0.10),
+      }));
+    return groupByMonth(validRes, "created_at", monthLabels);
+  }, [reservations, monthLabels]);
   const clientsByMonth = useMemo(
     () => groupByMonth(clients, "created_at", monthLabels),
     [clients, monthLabels],
@@ -583,9 +601,9 @@ export default function AdminDashboard() {
         />
         <KpiCard
           icon={<DollarSign size={22} color="#fff" />}
-          label={t("Revenus", "Revenue", "الارباح")}
+          label={t("Frais Plateforme (10%)", "Platform Fees (10%)", "عمولة المنصة (10%)")}
           value={`${Math.round(stats.revenue).toLocaleString(locale)} TND`}
-          sub={t("Portefeuille total", "Total portfolio", "المحفظة")}
+          sub={t("Commission sur réservations", "Commission on bookings", "عمولة الحجوزات")}
           colorClass="danger"
           delay={3}
         />

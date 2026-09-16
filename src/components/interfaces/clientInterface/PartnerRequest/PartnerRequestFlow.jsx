@@ -6,6 +6,7 @@ import {
   httpPost,
   httpDelete,
 } from "../../../common/http";
+import { signedUpload } from "../../../common/cloudinary";
 import { useLanguage } from "../../../common/Language/LanguageContext";
 import "./PartnerRequestFlow.css";
 
@@ -291,8 +292,8 @@ const PartnerRequestFlow = () => {
     setSubmitting(true);
     try {
       const res = await httpPost(`client/partner-request`, form);
-      const data = await res.json();
-      if (!res.ok)
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok && res.status !== 409) {
         throw new Error(
           data.message ||
             t(
@@ -301,15 +302,26 @@ const PartnerRequestFlow = () => {
               "حدث خطا اثناء انشاء الطلب",
             ),
         );
+      }
 
       // 2 — Uploader documents (Cloudinary signed direct upload, then register)
-      const { signedUpload } = await import("../../../common/cloudinary");
       const uploadDoc = async (file, type) => {
         const asset = await signedUpload(file, "document");
-        await httpPost(`client/partner-request/documents`, {
+        const docRes = await httpPost(`client/partner-request/documents`, {
           public_id: asset.public_id,
           type,
         });
+        if (!docRes.ok) {
+          const docData = await docRes.json().catch(() => ({}));
+          throw new Error(
+            docData.message ||
+              t(
+                "Erreur lors de l'enregistrement du document",
+                "Error registering document",
+                "خطأ في حفظ المستند",
+              ),
+          );
+        }
       };
 
       if (cinFile) await uploadDoc(cinFile, "cin");

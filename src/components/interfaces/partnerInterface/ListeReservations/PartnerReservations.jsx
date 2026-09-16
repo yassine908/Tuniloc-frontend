@@ -6,7 +6,8 @@ import React, {
   useCallback,
 } from "react";
 import { toast } from "@toast";
-import { fileUrl, httpGet, httpPatch } from "../../../common/http";
+import { httpGet, httpPatch } from "../../../common/http";
+import { serviceImageUrl } from "../../../common/cloudinaryUrl";
 import { Authcontext } from "../../../authentication/Auth";
 import "./PartnerReservations.css";
 
@@ -163,10 +164,9 @@ const PartnerReservations = () => {
 
   // Helper functions
   const getImageUrl = (reservation) => {
-    if (reservation.service?.images?.length > 0) {
-      return `${fileUrl}uploads/services/large/${reservation.service.images[0].name}`;
-    }
-    return null;
+    return reservation.service?.images?.[0]
+      ? serviceImageUrl(reservation.service.images[0], "large")
+      : serviceImageUrl(reservation.service?.image, "large");
   };
 
   const getInitial = (title) => {
